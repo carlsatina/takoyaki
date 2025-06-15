@@ -1,0 +1,114 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model UserInfo {
+  id          Int         @id @default(autoincrement())
+  facebook_id String?     @unique
+  google_id   String?     @unique
+  full_name   String?
+  email       String?     @unique
+  password    String?
+  is_admin    Boolean     @default(false)
+  is_guest    Boolean     @default(false)
+  Products    Products[]
+  Sales       Sales[]
+  Expense     Expense[]
+  Suppliers   Suppliers[]
+  Purchases   Purchases[]
+  Inventory   Inventory[]
+
+  @@map("user_info")
+}
+
+model Products {
+  product_id        Int      @id @default(autoincrement())
+  user_info         UserInfo @relation(fields: [user_id], references: [id])
+  user_id           Int
+  product_name      String?
+  cost              Int
+  sell_price        Int
+  quantity          Int
+  short_description String?
+  image             String?
+  is_stock_low      Boolean  @default(false)
+  Sales             Sales[]
+
+  @@map("products")
+}
+
+model Sales {
+  sales_id     Int       @id @default(autoincrement())
+  products     Products  @relation(fields: [product_id], references: [product_id])
+  product_id   Int
+  user_info    UserInfo  @relation(fields: [user_id], references: [id])
+  user_id      Int
+  quantity     Int
+  notes        String?
+  total_amount Int
+  sales_date   DateTime?
+
+  @@map("sales")
+}
+
+model Expense {
+  expense_id   Int       @id @default(autoincrement())
+  expense_desc String?
+  user_info    UserInfo  @relation(fields: [user_id], references: [id])
+  user_id      Int
+  quantity     Int
+  cost         Int
+  total_amount Int
+  expense_date DateTime?
+
+  @@map("expense")
+}
+
+model Suppliers {
+  supplier_id              Int         @id @default(autoincrement())
+  user_info                UserInfo    @relation(fields: [user_id], references: [id])
+  user_id                  Int
+  supplier_name            String
+  supplier_address         String
+  supplier_email           String
+  supplier_contact_numbers String[]
+  website                  String?
+  Purchases                Purchases[]
+
+  @@map("suppliers")
+}
+
+model Purchases {
+  purchase_id   Int       @id @default(autoincrement())
+  suppliers     Suppliers @relation(fields: [supplier_id], references: [supplier_id])
+  supplier_id   Int
+  user_info     UserInfo  @relation(fields: [user_id], references: [id])
+  user_id       Int
+  quantity      Int
+  cost          Int
+  total_amount  Int
+  purchase_date DateTime?
+
+  @@map("purchases")
+}
+
+model Inventory {
+  inventory_id Int      @id @default(autoincrement())
+  particulars  String
+  user_info    UserInfo @relation(fields: [user_id], references: [id])
+  user_id      Int
+  opening_inv  Int
+  unit         String
+  delivered    Int
+  total        Int
+  ending_inv   Int
+  total_used   Int
+
+  @@map("inventory")
+}
