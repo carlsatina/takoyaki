@@ -3,27 +3,27 @@
     <div class="bloc-icon w-100">
       <router-link to="/"  class="icon w-100 p-3 text-center">
         <mdicon name="home-outline" size="30"/><br>
-        <!-- <span>Qfind</span> -->
+        <span>Dashboard</span>
       </router-link>
     </div>
 
     <div class="bloc-icon w-100" v-if="store.state.isUserAdmin">
       <router-link to="/" class="icon w-100 p-3 text-center">
         <mdicon name="folder-plus"  size="30"/><br>
-        <!-- <span>Service Requests</span> -->
+        <span>Service Requests</span>
       </router-link>
     </div>
     <div class="bloc-icon w-100" v-else>
       <router-link to="/" class="icon w-100 p-3 text-center">
         <mdicon name="playlist-check" size="30" /><br>
-        <!-- <span>Services</span> -->
+        <span>Items</span>
       </router-link>
     </div>
 
     <div class="bloc-icon w-100">
-      <router-link to="/" class="icon w-100 p-3 text-center" :class="route.name === 'subCategories' || route.name === 'categoryResults' ? 'router-link-active':''">
-        <mdicon name="magnify" size="30" /><br>
-        <!-- <span>Services</span> -->
+      <router-link to="/account" class="icon w-100 p-3 text-center" :class="route.name === 'subCategories' || route.name === 'categoryResults' ? 'router-link-active':''">
+        <mdicon name="account-settings" size="30" /><br>
+        <span>Settings</span>
       </router-link>
     </div>
     

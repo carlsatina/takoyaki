@@ -1,5 +1,6 @@
 import express, { Express, Request, Response } from 'express';
 import dotenv from 'dotenv';
+import productRouter from './src/routes/products'
 import authRouter from './src/routes/auth'
 import { PrismaClient} from '@prisma/client';
 import cors from 'cors'
@@ -43,7 +44,7 @@ function authenticateUser (req:any, res:any , next: any) {
     })
 }
 
-//app.use('/api/v1/services', servicesRouter(dbClient, authenticateUser, uploadLogo))
+app.use('/api/v1/products', productRouter(dbClient, authenticateUser, uploadLogo))
 app.use('/api/v1/auth', authRouter(dbClient, authenticateUser))
 
 const options = {

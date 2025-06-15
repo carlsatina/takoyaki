@@ -25,9 +25,6 @@
  *         password:
  *           type: string
  *           description: User password
- *         contact_number:
- *           type: string
- *           description: user contact number
  *         status:
  *           type: integer
  *           description: User status if active or not
@@ -208,9 +205,6 @@
  *                              full_name:
  *                                  type: string
  *                                  example: fullname
- *                              contact_number:
- *                                  type: string
- *                                  example: contact number
  *          responses:
  *              201:
  *                  description: Success

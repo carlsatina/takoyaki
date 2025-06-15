@@ -9,27 +9,7 @@
                     <div class="d-flex persons align-center">
                         <div><img src="@/assets/wallpaper.png" width="60" style="border-radius: 80%;"/></div>
                         <div class="d-flex flex-column w-100">
-                            <div>RC Satina</div>
-                            <div>Phone no: 12341234</div>
-                            <div>email: rc@email.com</div>
-                        </div>
-                        <div class="align-items-center">
-                            <mdicon name="dots-vertical"  size="30"/><br>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-2"></div>
-            </div>
-
-            <div class="row p-1">
-                <div class="col-md-2"></div>
-                <div class="col-md-8 bg-white border border-radius rounded pt-2 pb-2">
-                    <div class="d-flex persons align-center">
-                        <div><img src="@/assets/wallpaper.png" width="60" style="border-radius: 80%;"/></div>
-                        <div class="d-flex flex-column w-100">
-                            <div>RC Satina</div>
-                            <div>Phone no: 12341234</div>
-                            <div>email: rc@email.com</div>
+                            <div>Welcome {{user.email}}</div>
                         </div>
                         <div class="align-items-center">
                             <mdicon name="dots-vertical"  size="30"/><br>
@@ -55,6 +35,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import Modal from '@/components/Modal.vue'
 import Loading from '@/components/Loading.vue'
+import getProfile from '@/composables/getProfile'
 import store from '@/store'
 import Datepicker from 'vuejs3-datepicker'
 
@@ -73,12 +54,25 @@ export default {
         const router = useRouter()
         const viewResults = ref(false)
         const loading = ref(false)
+        const user = ref(null)
 
+        const userToken = localStorage.getItem('token')
         const toggleModal = () => {
             modalActive.value = !modalActive
             serviceDetails.value = null
         }
 
+        provide('store', store)
+
+        onBeforeMount(async() => {
+            loading.value = true
+            const { response, error } = await getProfile(userToken)
+            loading.value = false
+            if (error.value === null) {
+                user.value = response.value.userInfo
+                console.log("profile: ", user.value)
+            }
+        })
 
         const onScroll = ({target: {scrollTop, clientHeight, scrollHeight}}) => {
             if (scrollTop > 60) {
@@ -96,7 +90,8 @@ export default {
             filteredData,
             viewResults,
             loading,
-            onScroll
+            onScroll,
+            user
         }
     }
 }

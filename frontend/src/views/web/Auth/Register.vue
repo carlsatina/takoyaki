@@ -89,7 +89,6 @@ export default {
         const validated = ref(null)
         const userInfo = ref({
             full_name: '',
-            contact_number: '',
             email: '',
             password: '',
             verifyPassword: ''

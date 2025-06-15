@@ -1,7 +1,7 @@
 <template>
     <TopNav/>
     <router-view/>
-    <!-- <BottomNav v-if="!route.path.includes('serviceDetails') && route.path != '/search'" /> -->
+    <BottomNav v-if="store.state.isUserLoggedIn" />
 </template>
 
 

@@ -1,8 +1,7 @@
 <template>
 <nav class="navbar sticky-top navbar-expand-lg" style="background-color: white;">
         <div class="container-fluid">
-            <!-- <router-link to="/" class="navbar-brand" href="#">
-                 <span>Medical Records : {{ full_name }}</span>
+            <router-link to="/" class="navbar-brand" href="#">
             </router-link>
 
             <div v-if="!store.state.isUserLoggedIn">
@@ -11,7 +10,7 @@
 
             <div>
                 <mdicon name="logout"  size="30"/>
-            </div> -->
+            </div>
         </div>
     </nav>
 </template>

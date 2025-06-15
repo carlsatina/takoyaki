@@ -4,6 +4,8 @@ import Home from '@/views/LandingPage/Home.vue'
 // Auth 
 import Login from '@/views/LandingPage/Login.vue'
 import Register from '@/views/LandingPage/Register.vue'
+import AddProduct from '@/views/LandingPage/AddProduct.vue'
+import Account from '@/views/LandingPage/Account.vue'
 
 
 const routes: Array<RouteRecordRaw> = [
@@ -22,6 +24,17 @@ const routes: Array<RouteRecordRaw> = [
     name: 'register',
     component: Register
   },
+  {
+    path: '/addProduct',
+    name: 'addProduct',
+    component: AddProduct
+  },
+  {
+    path: '/account',
+    name: 'account',
+    component: Account
+  },
+
 
 ]
 
