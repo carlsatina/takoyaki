@@ -7,7 +7,6 @@ CREATE TABLE "user_info" (
     "email" TEXT,
     "password" TEXT,
     "is_admin" BOOLEAN NOT NULL DEFAULT false,
-    "is_guest" BOOLEAN NOT NULL DEFAULT false,
 
     CONSTRAINT "user_info_pkey" PRIMARY KEY ("id")
 );
@@ -17,6 +16,7 @@ CREATE TABLE "products" (
     "product_id" SERIAL NOT NULL,
     "user_id" INTEGER NOT NULL,
     "product_name" TEXT,
+    "category" TEXT NOT NULL,
     "cost" INTEGER NOT NULL,
     "sell_price" INTEGER NOT NULL,
     "quantity" INTEGER NOT NULL DEFAULT 0,
