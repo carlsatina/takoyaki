@@ -41,6 +41,7 @@ export default {
     provide('store', store)
     const route = useRoute()
 
+    console.log("Bottomnav: ")
     return {
         store,
         route

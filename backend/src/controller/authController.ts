@@ -25,7 +25,7 @@ const googleLogin = async (req: any, res: any) => {
             google_id: user.google_id,
             full_name: user.full_name,
             email: user.email,
-            is_admin: user.is_admin
+            role: user.is_admin
         }
         const accessToken = jwt.sign(userObj, process.env.ACCESS_TOKEN_SECRET || 'defaultSecret1234')
         res.status(201).json({

@@ -53,6 +53,10 @@ export default {
         const user = ref(null)
 
         const userToken = localStorage.getItem('token')
+
+        if (!userToken) {
+            router.push('/login')
+        }
         const toggleModal = () => {
             modalActive.value = !modalActive
             serviceDetails.value = null

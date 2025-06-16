@@ -1,4 +1,5 @@
 <template>
+    <form @submit.prevent="saveProduct">
     <div class="card border-0 home-container" @scroll="onScroll">
         <!-- New UI starts here -->
         <div class="card-body home-inner" style="background-color: aliceblue;">
@@ -7,7 +8,7 @@
                 <div class="col-md-2"></div>
                 <div class="col-md-8 d-flex flex-column justify-content-start">
                     <span style="font-size: 12px; text-align: left;">Product Name</span>
-                    <input type="text" class="service-form form-control lh-1" placeholder="" required/>
+                    <input type="text" class="service-form form-control lh-1" placeholder="" v-model="productInfo.product_name" required/>
                 </div>
                 <div class="col-md-2"></div>
             </div>
@@ -15,23 +16,37 @@
                 <div class="col-md-2"></div>
                 <div class="col-md-8 d-flex flex-column justify-content-start">
                     <span style="font-size: 12px; text-align: left;">Short Description</span>
-                    <input type="text" class="service-form form-control lh-1" placeholder="" required/>
+                    <input type="text" class="service-form form-control lh-1" placeholder="" v-model="productInfo.short_description" required/>
                 </div>
                 <div class="col-md-2"></div>
             </div>
             <div class="row mt-3">
+                <div class="col-md-2"></div>
+                <div class="col-md-8 d-flex flex-column justify-content-start">
+                    <span style="font-size: 12px; text-align: left;">Category</span>
+                    <div class="input-group mt-1" >
+                        <select class="form-select form-select service-form" v-model="productInfo.category">
+                            <option value="Select" selected>Select Sub Category</option>
+                            <option value="Buko">Buko</option>
+                            <option value="Takoyaki">Takoyaki</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-2"></div>
+            </div>
+            <!-- <div class="row mt-3">
                 <div class="col-md-2"></div>
                 <div class="col-md-8 d-flex flex-column justify-content-start">
                     <span style="font-size: 12px; text-align: left;">Upload Image</span>
                     <input type="text" class="service-form form-control lh-1" placeholder="" required/>
                 </div>
                 <div class="col-md-2"></div>
-            </div>
+            </div> -->
             <div class="row mt-3">
                 <div class="col-md-2"></div>
                 <div class="col-md-8 d-flex flex-column justify-content-start">
                     <span style="font-size: 12px; text-align: left;">Selling price</span>
-                    <input type="text" class="service-form form-control lh-1" placeholder="" required/>
+                    <input type="text" class="service-form form-control lh-1" placeholder="" v-model="productInfo.sell_price"/>
                 </div>
                 <div class="col-md-2"></div>
             </div>
@@ -39,7 +54,7 @@
                 <div class="col-md-2"></div>
                 <div class="col-md-8 d-flex flex-column justify-content-start">
                     <span style="font-size: 12px; text-align: left;">Cost</span>
-                    <input type="text" class="service-form form-control lh-1" placeholder="" required/>
+                    <input type="text" class="service-form form-control lh-1" placeholder="" v-model="productInfo.cost"/>
                 </div>
                 <div class="col-md-2"></div>
             </div>
@@ -53,9 +68,10 @@
         </div>
         <!-- New UI ends here -->
 
-        <!-- Loading Modal -->
-        <Loading v-if="loading"/>
     </div>
+    </form>
+    <!-- Loading Modal -->
+    <Loading v-if="loading"/>
 </template>
 
 <script>
@@ -64,6 +80,7 @@ import { useRouter } from 'vue-router'
 import Modal from '@/components/Modal.vue'
 import Loading from '@/components/Loading.vue'
 import getProfile from '@/composables/getProfile'
+import addProduct from '@/composables/products/addProduct'
 import store from '@/store'
 import Datepicker from 'vuejs3-datepicker'
 
@@ -83,6 +100,14 @@ export default {
         const viewResults = ref(false)
         const loading = ref(false)
         const user = ref(null)
+        const isEdit = ref(false)
+        const productInfo = ref({
+            product_name: '',
+            short_description: '',
+            sell_price: 0,
+            cost: 0,
+            category: ''
+        })
 
         const userToken = localStorage.getItem('token')
         const toggleModal = () => {
@@ -108,6 +133,23 @@ export default {
                 store.methods.setSearchIcon(false)
             }
         }
+
+        const saveProduct = async() => {
+            if (isEdit.value) {
+                console.log("Editing product");
+            } else {
+                console.log("saveProduct")
+                loading.value = true;
+                const {response, error} = await addProduct(productInfo.value, userToken)
+                loading.value = false
+                console.log("error: ", error);
+                if (error.value === null) {
+                    console.log("response: ", response)
+                    // route to where?
+                    // router.push('//' + response.value.id)
+                }
+            }
+        }
         return {
             router,
             services,
@@ -118,7 +160,9 @@ export default {
             viewResults,
             loading,
             onScroll,
-            user
+            user,
+            productInfo,
+            saveProduct
         }
     }
 }

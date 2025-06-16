@@ -16,7 +16,6 @@ model UserInfo {
   email       String?     @unique
   password    String?
   is_admin    Boolean     @default(false)
-  is_guest    Boolean     @default(false)
   Products    Products[]
   Sales       Sales[]
   Expense     Expense[]
@@ -32,6 +31,7 @@ model Products {
   user_info         UserInfo @relation(fields: [user_id], references: [id])
   user_id           Int
   product_name      String?
+  category          String
   cost              Int
   sell_price        Int
   quantity          Int      @default(0)

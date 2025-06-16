@@ -28,7 +28,7 @@
  *         status:
  *           type: integer
  *           description: User status if active or not
- *         is_admin:
+ *         role:
  *           type: integer
  *           description: flag if user is admin or not
  *         store_info:

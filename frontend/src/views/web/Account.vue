@@ -32,6 +32,12 @@
             <div class="row"><AccountMenu menu="Support" iconName="lifebuoy"/></div>
             <div class="row"><AccountMenu menu="Privacy Policy" iconName="lock-outline"/></div>
     
+            <div class="row mt-5">
+                <div class="col-md-12 fw-bold fs-5">
+                    <span>Others</span>
+                </div>
+            </div>
+            <div class="row" @click="logout"><AccountMenu menu="Logout" iconName="logout"/></div>
         </div>
     
     </div>
@@ -64,10 +70,24 @@
                     router.push('/accountDetails')
                 }, 400)
             }
+            const logout = async () => {
+                store.methods.logoutUser()
+                FB.logout(function(reponse) {
+                    console.log("FB Logout")
+                })
+                // googleLogout()
+                // const device = await Device.getInfo()
+                // if (device.platform === 'android') {
+                //     GoogleAuth.signOut()
+                // }
+                router.push('/')
+            }
+
             return {
                 store,
                 router,
-                gotoAddProducts
+                gotoAddProducts,
+                logout
             }
         }
     }
