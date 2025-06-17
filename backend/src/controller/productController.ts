@@ -22,7 +22,6 @@ const addProduct = async(req: ExtendedRequest, res: any) => {
             }
         })
 
-        console.log("Created from backend: ", created)
         res.status(200).json(created)
         // res.status(200).json("{message: done}")
     } catch (err) {
@@ -30,7 +29,21 @@ const addProduct = async(req: ExtendedRequest, res: any) => {
     }
 }
 
+const getAllProduct = async(req: any, res: any) => {
+    
+    const result = await prisma.products.findMany({
+        orderBy: {
+            product_id: 'asc'
+        },
+        where: {
+            user_id: req.user.id
+        }
+    })
+    res.status(200).json(result)
+}
+
 
 export {
-    addProduct
+    addProduct,
+    getAllProduct
 }

@@ -1,0 +1,23 @@
+{
+    "products": [
+        { "product_name": "Buko Juice 12 oz" },
+        { "product_name": "Buko Juice 16 oz" },
+        { "product_name": "Buko Juice 22 oz" },
+        { "product_name": "Buko Juice Large" },
+        { "product_name": "Buko Juice Medium" },
+        { "product_name": "Buko Juice Small" },
+        { "product_name": "Buko Shake 12 oz" },
+        { "product_name": "Buko Shake 16 oz" },
+        { "product_name": "Buko Shake 22 oz" },
+        { "product_name": "Buko Juice Large" },
+        { "product_name": "Buko Juice Medium" },
+        { "product_name": "Buko Juice Small" },
+        { "product_name": "Cheese Bomb" },
+        { "product_name": "Cheesy Bacon" },
+        { "product_name": "Kani Corn" },
+        { "product_name": "Octocheese" },
+        { "product_name": "Original Octopus" },
+        { "product_name": "Takoi Chizuiyaki" },
+        { "product_name": "Yasai" }
+    ]
+}

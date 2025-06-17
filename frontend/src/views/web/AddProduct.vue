@@ -144,9 +144,7 @@ export default {
                 loading.value = false
                 console.log("error: ", error);
                 if (error.value === null) {
-                    console.log("response: ", response)
-                    // route to where?
-                    // router.push('//' + response.value.id)
+                    router.push('/')
                 }
             }
         }

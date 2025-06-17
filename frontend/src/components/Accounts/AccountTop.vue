@@ -9,7 +9,7 @@
                     <span style="font-size: 14px;">Welcome to Quickworks</span>
                 </div>
                 <div v-else>
-                    <span class="fw-bold">rc</span>
+                    <span class="fw-bold" v-if="user">{{user.full_name}}</span>
                 </div>
             </div>
         </div>
@@ -50,6 +50,7 @@ export default {
         const router = useRouter()
         const route = useRoute()
         const userToken = localStorage.getItem('token')
+        const user = ref({})
 
         if (userToken) {
             store.methods.loginUser(userToken)
@@ -57,6 +58,7 @@ export default {
             .then((data) => {
                 if (data.error.value === null) {
                     store.methods.setUserAdmin(data.response.value.userInfo.is_admin)
+                    user.value = data.response.value
                 }
             })
         }
@@ -86,7 +88,8 @@ export default {
             router,
             store,
             logout,
-            isPlatformMobile
+            isPlatformMobile,
+            user
         }
     }
 }

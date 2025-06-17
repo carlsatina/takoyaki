@@ -2,6 +2,7 @@ import { RequestHandler, Router }from 'express'
 import { Prisma, PrismaClient } from '@prisma/client'
 import {
     addProduct,
+    getAllProduct
 } from '../controller/productController'
 
 const makeRouter = (
@@ -13,6 +14,9 @@ const makeRouter = (
 
     // Add Product
     router.post('/', authenticateUser, addProduct)
+
+    // Get All Products
+    router.get('/', authenticateUser, getAllProduct)
 
     return router
 }

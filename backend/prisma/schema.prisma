@@ -52,6 +52,7 @@ model Sales {
   quantity      Int
   notes         String?
   total_amount  Int
+  payment_mode  String
   sales_date    DateTime?
 
   @@map("sales")

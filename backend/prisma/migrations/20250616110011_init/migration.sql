@@ -35,6 +35,7 @@ CREATE TABLE "sales" (
     "quantity" INTEGER NOT NULL,
     "notes" TEXT,
     "total_amount" INTEGER NOT NULL,
+    "payment_mode" TEXT NOT NULL,
     "sales_date" TIMESTAMP(3),
 
     CONSTRAINT "sales_pkey" PRIMARY KEY ("sales_id")
