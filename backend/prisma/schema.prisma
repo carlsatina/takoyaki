@@ -16,8 +16,7 @@ model UserInfo {
   email       String?     @unique
   password    String?
   is_admin    Boolean     @default(false)
-  Products    Products[]
-  Sales       Sales[]
+  Sales       Sale[]
   Expense     Expense[]
   Suppliers   Suppliers[]
   Purchases   Purchases[]
@@ -26,36 +25,43 @@ model UserInfo {
   @@map("user_info")
 }
 
-model Products {
+model Product {
   product_id        Int      @id @default(autoincrement())
-  user_info         UserInfo @relation(fields: [user_id], references: [id])
-  user_id           Int
   product_name      String?
   category          String
   cost              Int
-  sell_price        Int
+  price             Float
   quantity          Int      @default(0)
-  short_description String?
   image             String?
   is_stock_low      Boolean  @default(false)
-  sales_info        Sales?   @relation(fields: [sales_id], references: [sales_id])
-  sales_id     Int?
+  saleItems         SaleItem[]
 
-  @@map("products")
+  @@map("product")
 }
 
-model Sales {
-  sales_id      Int        @id @default(autoincrement())
-  products_list Products[]
-  user_info     UserInfo   @relation(fields: [user_id], references: [id])
-  user_id       Int
-  quantity      Int
-  notes         String?
-  total_amount  Int
-  payment_mode  String
-  sales_date    DateTime?
+model Sale {
+    id            Int         @id @default(autoincrement())
+    date          DateTime    @default(now())
+    user_info     UserInfo    @relation(fields: [user_id], references: [id])
+    user_id       Int
+    total         Float
+    payment_mode  String
+    saleItems     SaleItem[]
 
-  @@map("sales")
+    @@map("sale")
+}
+
+model SaleItem {
+    id          Int     @id @default(autoincrement())
+    sale        Sale    @relation(fields: [sale_id], references: [id])
+    sale_id     Int
+    product     Product @relation(fields: [product_id], references: [product_id])
+    product_id  Int
+    quantity    Int
+    unit_price  Float
+
+    @@map("sale_item")
+
 }
 
 model Expense {

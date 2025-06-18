@@ -6,19 +6,13 @@ const addProduct = async(req: ExtendedRequest, res: any) => {
     let params = req.body
 
     try {
-        const created = await prisma.products.create({
+        const created = await prisma.product.create({
             data: {
                 product_name: params.Products.product_name,
-                short_description: params.Products.short_description,
                 category: params.Products.category,
-                sell_price: 0,
-                cost: 0,
-                quantity: 0,
-                user_info: {
-                    connect: {
-                        id: req.user.id
-                    }
-                }
+                price: params.Products.sell_price,
+                cost: params.Products.cost,
+                quantity: 0
             }
         })
 
@@ -31,12 +25,9 @@ const addProduct = async(req: ExtendedRequest, res: any) => {
 
 const getAllProduct = async(req: any, res: any) => {
     
-    const result = await prisma.products.findMany({
+    const result = await prisma.product.findMany({
         orderBy: {
             product_id: 'asc'
-        },
-        where: {
-            user_id: req.user.id
         }
     })
     res.status(200).json(result)

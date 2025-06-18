@@ -12,33 +12,39 @@ CREATE TABLE "user_info" (
 );
 
 -- CreateTable
-CREATE TABLE "products" (
+CREATE TABLE "product" (
     "product_id" SERIAL NOT NULL,
-    "user_id" INTEGER NOT NULL,
     "product_name" TEXT,
     "category" TEXT NOT NULL,
     "cost" INTEGER NOT NULL,
-    "sell_price" INTEGER NOT NULL,
+    "price" DOUBLE PRECISION NOT NULL,
     "quantity" INTEGER NOT NULL DEFAULT 0,
-    "short_description" TEXT,
     "image" TEXT,
     "is_stock_low" BOOLEAN NOT NULL DEFAULT false,
-    "sales_id" INTEGER,
 
-    CONSTRAINT "products_pkey" PRIMARY KEY ("product_id")
+    CONSTRAINT "product_pkey" PRIMARY KEY ("product_id")
 );
 
 -- CreateTable
-CREATE TABLE "sales" (
-    "sales_id" SERIAL NOT NULL,
+CREATE TABLE "sale" (
+    "id" SERIAL NOT NULL,
+    "date" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "user_id" INTEGER NOT NULL,
-    "quantity" INTEGER NOT NULL,
-    "notes" TEXT,
-    "total_amount" INTEGER NOT NULL,
+    "total" DOUBLE PRECISION NOT NULL,
     "payment_mode" TEXT NOT NULL,
-    "sales_date" TIMESTAMP(3),
 
-    CONSTRAINT "sales_pkey" PRIMARY KEY ("sales_id")
+    CONSTRAINT "sale_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "SaleItem" (
+    "id" SERIAL NOT NULL,
+    "sale_id" INTEGER NOT NULL,
+    "product_id" INTEGER NOT NULL,
+    "quantity" INTEGER NOT NULL,
+    "unit_price" DOUBLE PRECISION NOT NULL,
+
+    CONSTRAINT "SaleItem_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -105,13 +111,13 @@ CREATE UNIQUE INDEX "user_info_google_id_key" ON "user_info"("google_id");
 CREATE UNIQUE INDEX "user_info_email_key" ON "user_info"("email");
 
 -- AddForeignKey
-ALTER TABLE "products" ADD CONSTRAINT "products_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "user_info"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "sale" ADD CONSTRAINT "sale_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "user_info"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "products" ADD CONSTRAINT "products_sales_id_fkey" FOREIGN KEY ("sales_id") REFERENCES "sales"("sales_id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "SaleItem" ADD CONSTRAINT "SaleItem_sale_id_fkey" FOREIGN KEY ("sale_id") REFERENCES "sale"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "sales" ADD CONSTRAINT "sales_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "user_info"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "SaleItem" ADD CONSTRAINT "SaleItem_product_id_fkey" FOREIGN KEY ("product_id") REFERENCES "product"("product_id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "expense" ADD CONSTRAINT "expense_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "user_info"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
