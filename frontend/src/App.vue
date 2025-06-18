@@ -26,10 +26,8 @@ export default {
 
         const userToken = localStorage.getItem('token')
 
-        console.log("usertoken: ", userToken)
         if (userToken) {
             store.methods.loginUser(userToken)
-            console.log("app main: ", store.state.isUserLoggedIn)
         }
 
         document.querySelector('body').style.height = '60%'

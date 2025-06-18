@@ -1,25 +1,20 @@
 <template>
-    <div class="card border-0 home-container" @scroll="onScroll">
-        <!-- New UI starts here -->
-        <div class="card-body home-inner" style="background-color: aliceblue;">
-
-            <div class="row p-1">
-                <div class="col-md-2"></div>
-                <div class="col-md-8 bg-white border border-radius rounded pt-2 pb-2">
-                    <div class="d-flex persons align-center">
-                        <div><img src="@/assets/wallpaper.png" width="60" style="border-radius: 80%;"/></div>
-                        <div class="d-flex flex-column w-100" v-if="user">
-                            <div>Welcome {{user.full_name}}</div>
-                        </div>
-                        <div class="align-items-center">
-                            <mdicon name="dots-vertical"  size="30"/><br>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-2"></div>
+    <div class="card view-container">
+        <div>
+            <div class="container bg-primary">
+                container 1
             </div>
         </div>
-        <!-- New UI ends here -->
+        <div>
+            <div class="container bg-danger">
+                container 2
+            </div>
+        </div>
+        <div>
+            <div class="container bg-success">
+                container 3
+            </div>
+        </div>
 
         <!-- Loading Modal -->
         <Loading v-if="loading"/>
@@ -146,8 +141,13 @@ export default {
     background-color: #F1F0E8;
 }
 
+.view-container {
+    display: grid;
+    grid-template-columns: 33% 33% 33%;
+    justify-content:center;
+}
 .home-container {
-    height: 80vh;
+    height: 90vh;
     overflow: scroll;
 }
 

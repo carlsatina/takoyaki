@@ -3,11 +3,11 @@
         <!-- New UI starts here -->
         <div>
             <div class="container">
-                <div class="row p-2">
-                    <div class="col-sm-2 card m-3 ripple" @click="handleClick(item)" v-for="item in productLists" :key="item.product_id" :class="item.category==='Buko' ? 'bg-light' : 'bg-danger'">
-                        <div class="card-body">
+                <div class="row p-2" v-if="productLists != null">
+                    <div class="col-sm-2 card m-3 ripple" @click="handleClick(item)" v-for="item in productLists" :key="item.product_id" :class="item.category==='Buko' ? 'bg-light' : 'bg-danger text-light'">
+                        <div class="card-body d-flex justify-content-center">
                             <h5 class="card-title">{{item.product_name}}</h5>
-                            <p class="text-muted">₱{{item.sell_price}}</p>
+                            <!-- <p class="text-muted">₱{{item.sell_price}}</p> -->
                         </div>
                     </div>
                 </div>
@@ -18,10 +18,16 @@
                 <div class="row p-2">
                     <div class="col-sm-11 bg-light m-3 border rounded">
                         <div class="card-body">
-                            <h5 class="card-title">Items</h5>
-                            <div class="row" v-for="sold in salesInfo" :key="sold.product_id">
-                                <div class="col-sm-10">{{sold.product_name}} &ensp; x{{sold.sold}}</div>
-                                <div class="col-sm-2 text-danger" @click="deleteItem(sold)"><mdicon name="trash-can-outline" size="20"/></div>
+                            <div class="row">
+                                <div class="col-sm-8"><h5 class="card-title">Items</h5></div>
+                                <div class="col-sm-4">
+                                    <h5>{{currentDate}}</h5>
+                                    <input id="startDate" type="date" hidden/>
+                                </div>
+                            </div>
+                            <div class="row" v-for="item in cartItems" :key="item.product_id">
+                                <div class="col-sm-10">{{item.product_name}} &ensp; x{{item.quantity}}</div>
+                                <div class="col-sm-2 text-danger" @click="deleteItem(item)"><mdicon name="trash-can-outline" size="20"/></div>
                             </div>
                             <hr>
                             <div class="fw-bold text-success">
@@ -29,27 +35,27 @@
                             </div>
                             <hr>
                             <div class="row">
-                                <div class="col-sm-6">
+                                <div class="col-sm-12">
                                     <span style="font-size: 12px; text-align: left;">Payment Mode</span>
                                     <div class="input-group mt-1" >
-                                        <select class="form-select form-select service-form">
+                                        <select class="form-select form-select service-form" v-model="payment_mode">
                                             <option value="Cash" selected>Cash</option>
                                             <option value="GCash">G-Cash</option>
                                             <option value="FoodPanda">Food Panda</option>
                                         </select>
                                     </div>
                                 </div>
-                                <div class="col-sm-6">
+                                <!-- <div class="col-sm-6">
                                     <span style="font-size: 12px; text-align: left;">Cash Paid</span>
                                     <input type="number" class="form-control" placeholder="" v-model="cashPaid" @input="calculateChange"/>
                                 </div>
                                 <p></p>
                                 <div class="col-sm-6 text-dark">
                                     <h3>Change: ₱{{change}}</h3>
-                                </div>
+                                </div> -->
                             </div>
                             <div class="row mt-5">
-                                <button type="submit" class="btn btn-primary shadow-sm w-100">Submit</button>
+                                <button type="submit" class="btn btn-primary shadow-sm w-100" @click="handleSubmit">Submit</button>
                             </div>
                         </div>
                     </div>
@@ -71,6 +77,8 @@ import Modal from '@/components/Modal.vue'
 import Loading from '@/components/Loading.vue'
 import getProfile from '@/composables/getProfile'
 import getAllProduct from '@/composables/products/getAllProduct'
+import getLatestSalesId from '@/composables/sales/getLatestSalesId'
+import addSales from '@/composables/sales/addSales'
 import store from '@/store'
 
 export default {
@@ -82,58 +90,88 @@ export default {
         const router = useRouter()
         const loading = ref(false)
         const user = ref(null)
-        const productLists = ref({});
+        const productLists = ref(null);
         const userToken = localStorage.getItem('token')
-        const salesInfo = ref({})
+        const cartItems = ref([])
         const total = ref(0)
         const cashPaid = ref(0)
         const change = ref(0)
+        const currentDate = ref(new Date().toLocaleDateString());
+        const payment_mode = ref('Cash')
+        const sales_id = ref(0)
 
         onBeforeMount(async() => {
+
             if (!store.state.isUserLoggedIn) {
                 router.push('/login')
             }
 
             loading.value = true
+
             const { response, error } = await getAllProduct(userToken)
             if (error.value === null) {
                 productLists.value = response.value
             }
+
+            // // Second request
+            // const sales = await getLatestSalesId(userToken);
+            // if (sales.response.value != null) {
+            //     if (sales.error.value === null) {
+            //         sales_id.value = sales.response.value.sales_id++
+            //         console.log("beforemount: salesID: ", sales_id.value)
+            //     }
+            // }
+
             loading.value = false
         })
 
         const deleteItem = (param) => {
             let id = param.product_id
-            salesInfo.value[id].sold--
-            total.value -= param.sell_price
 
-            if (salesInfo.value[id].sold == 0) {
-                const {[id]:_, ...rest} = salesInfo.value
-                salesInfo.value = rest
+            const product = productLists.value.find(item => item.product_id === id)
+
+            const index = cartItems.value.findIndex(item => item.product_id === id)
+            if (index !== -1) {
+                total.value -= product.price
+                cartItems.value[index].quantity--
+
+                if (cartItems.value[index].quantity === 0) {
+                    cartItems.value.splice(index, 1)
+                }
             }
+
         }
 
         const handleClick = (param) => {
             let id = param.product_id
-            // if (salesInfo.value.hasOwnProperty(param.product_id)) {
-            //     alert("exist")
-            // }
-            
-            if (param.product_id in salesInfo.value) {
-                salesInfo.value[id].sold++
-                total.value += salesInfo.value[id].sell_price
+
+            const index = cartItems.value.findIndex(item => item.product_id === id)
+
+            if (index !== -1) {
+                cartItems.value[index].quantity++
+                total.value += param.price
             } else {
-                salesInfo.value[id] = param
-                salesInfo.value[id].sold = 1
-                total.value += salesInfo.value[id].sell_price
+                cartItems.value.push({
+                    product_id: id,
+                    product_name: param.product_name,
+                    quantity: 1
+                })
+                total.value += param.price
             }
-            console.log("salesInfo: ", salesInfo.value[param.product_id])
         }
 
-        const calculateChange = (event) => {
-            let value = parseFloat(event.target.value)
+        // const calculateChange = (event) => {
+        //     let value = parseFloat(event.target.value)
 
-            change.value = value - total.value
+        //     change.value = value - total.value
+        // }
+
+        const handleSubmit = async () => {
+            alert("submitted");
+            const { response, error } = await addSales(cartItems.value, total.value, payment_mode.value, userToken)
+            if (error.value === null) {
+                router.go(0)
+            }
         }
 
         return {
@@ -142,12 +180,14 @@ export default {
             user,
             handleClick,
             productLists,
-            salesInfo,
+            cartItems,
             total,
             deleteItem,
             cashPaid,
             change,
-            calculateChange
+            currentDate,
+            handleSubmit,
+            payment_mode
         }
     }
 }
