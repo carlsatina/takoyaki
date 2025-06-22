@@ -200,17 +200,9 @@ export default {
                     netSales.value = response.value.reduce((sum, item) => sum + item.totalRevenue, 0)
                     salesReport.value = response.value
 
-                    salesReport.value.forEach(product => {
-                        if (!stats.value[product.category]) {
-                            stats.value[product.category] = {
-                                totalSold: 0,
-                                totalRevenue: 0
-                            };
-                        }
-                        
-                        stats.value[product.category].totalSold += product.totalSold;
-                        stats.value[product.category].totalRevenue += product.totalRevenue;
-                    });
+                    if (salesReport.value.length > 0) {
+                        updateSales()
+                    }
                     salesReport.value = response.value.slice(0, 2)
                 }
 
@@ -233,6 +225,9 @@ export default {
                 if (error.value === null) {
                     netSales.value = response.value.reduce((sum, item) => sum + item.totalRevenue, 0)
                     salesReport.value = response.value
+
+                    updateSales()
+                    salesReport.value = response.value.slice(0, 2)
                 }
 
                 const recptCount = await getNumberOfReceipts(start, end, userToken)
@@ -249,6 +244,9 @@ export default {
                 if (error.value === null) {
                     netSales.value = response.value.reduce((sum, item) => sum + item.totalRevenue, 0)
                     salesReport.value = response.value
+
+                    updateSales()
+                    salesReport.value = response.value.slice(0, 2)
                 }
 
                 const recptCount = await getNumberOfReceipts(start, end, userToken)
@@ -258,6 +256,21 @@ export default {
             }
 
         })
+
+        const updateSales = () => {
+            salesReport.value.forEach(product => {
+                if (!stats.value[product.category]) {
+                    stats.value[product.category] = {
+                        totalSold: 0,
+                        totalRevenue: 0
+                    };
+                }
+                
+                stats.value[product.category].totalSold += product.totalSold;
+                stats.value[product.category].totalRevenue += product.totalRevenue;
+            });
+        }
+
         const formatDate = (date) => {
             return date.toISOString().split('T')[0]
         }
