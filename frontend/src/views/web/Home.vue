@@ -23,205 +23,363 @@
       </div>
   
       <!-- Sales Cards -->
-      <div class="dashboard">
-        <div
-          v-for="(card, index) in aggregatedCards"
-          :key="index"
-          class="card"
-          :style="{ borderLeft: `6px solid ${card.color}` }"
-        >
-          <div class="icon" :style="{ color: card.color }">
-            <mdicon :name="card.icon" size="40"></mdicon>
-          </div>
-          <div class="info">
-            <div class="label">{{ card.label }}</div>
-            <div class="value">{{ card.value.toLocaleString() }}</div>
-          </div>
+    <div class="container p-3">
+        <div class="row">
+            <div class="col-1"></div>
+            <div class="col-10">
+
+                <div class="dashboard">
+                <div class="card" style="borderLeft: 6px solid #28a745">
+                    <div class="d-flex flex-row mt-2 align-items-center">
+                        <div><mdicon name="currency-usd" size="30" style="color: #28a745;"></mdicon> </div>
+                        <div class="value fw-bold fs-3">{{ netSales }}</div>
+                    </div>
+                    <div class="info pt-2">
+                        <div class="label text-muted" style="font-size: 13px">Total Sales</div>
+                    </div>
+                </div>
+
+                <div class="card" style="borderLeft: 6px solid #ffc107">
+                    <div class="d-flex flex-row mt-2 align-items-center">
+                        <div><mdicon name="receipt-text" size="30" style="color: #ffc107;"></mdicon> </div>
+                        <div class="value fw-bold fs-3 ms-1">{{ receipts }}</div>
+                    </div>
+                    <div class="info pt-2">
+                        <div class="label text-muted" style="font-size: 13px">Receipts</div>
+                    </div>
+                </div>
+
+                <div class="card" style="borderLeft: 6px solid #007bff">
+                    <div class="d-flex flex-row mt-2 align-items-center">
+                        <div> <mdicon name="finance" size="30" style="color: #007bff"></mdicon></div>
+                        <div class="value fw-bold fs-3 ms-1">{{ 0 }}</div>
+                    </div>
+                    <div class="info">
+                        <div class="label">Profit</div>
+                    </div>
+                </div>
+
+            </div>
+            </div>
+            <div class="col-1"></div>
         </div>
-      </div>
     </div>
-  </template>
+
+    <!-- Items sold  -->
+    <div class="container p-3">
+        <h5 class="text-center">-- Items sold --</h5>
+        <div class="row" v-for="item in salesReport" :key="item.product_id">
+            <div class="col-1"></div>
+            <div class="col-10 text-center">
+                <hr>
+                <div class="items-container text-start">
+                    <div v-if="item.category === 'Takoyaki'">
+                        <img src="@/assets/takoyaki-circle.png" width="50">
+                    </div>
+                    <div v-else>
+                        <img src="@/assets/Buko.png" width="50">
+                    </div>
+                    <div class="">
+                        {{item.name}} ₱{{item.price}}
+                        <div class="text-muted" v-if="item.category === 'Takoyaki'">
+                            x{{item.totalSold}} ({{item.totalSold * 3}})
+                        </div>
+                        <div class="text-muted" v-else>
+                            x{{item.totalSold}}
+                        </div>
+                    </div>
+                    <div class="fw-bold text-center">₱ {{item.price * item.totalSold}} </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sold by Category -->
+    <div class="container p-3">
+        <h5 class="text-center">-- Sold by Category --</h5>
+        <div class="row">
+            <div class="col-1"></div>
+            <div class="col-10 text-center">
+                <hr>
+                <div class="items-container text-start">
+                    <div><img src="@/assets/takoyaki-circle.png" width="50"></div>
+                    <div class="">
+                        Takoyaki
+                        <div class="text-muted">
+                            x{{stats.Takoyaki.totalSold}} ({{stats.Takoyaki.totalSold * 3}})
+                        </div>
+                    </div>
+                    <div class="fw-bold text-center">₱{{stats.Takoyaki.totalRevenue}} </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-1"></div>
+            <div class="col-10 text-center">
+                <hr>
+                <div class="items-container text-start">
+                    <div><img src="@/assets/Buko.png" width="50"></div>
+                    <div class="">
+                        Buko
+                        <div class="text-muted">
+                            x{{stats.Buko.totalSold}}
+                        </div>
+                    </div>
+                    <div class="fw-bold text-center">₱{{stats.Buko.totalRevenue}} </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Loading Modal -->
+    <Loading v-if="loading"/>
+    </div>
+</template>
   
-  <script setup>
-  import { ref, computed } from 'vue'
-  
-  // Sample data
-  const salesData = [
-    // 5 days of data
-    { date: '2025-06-14', label: 'Revenue', value: 120000, icon: 'currency-usd', color: '#28a745' },
-    { date: '2025-06-14', label: 'Profit', value: 30000, icon: 'finance', color: '#007bff' },
-    { date: '2025-06-14', label: 'Receipts', value: 1200, icon: 'receipt-text', color: '#ffc107' },
-    { date: '2025-06-15', label: 'Revenue', value: 125000, icon: 'currency-usd', color: '#28a745' },
-    { date: '2025-06-15', label: 'Profit', value: 32000, icon: 'finance', color: '#007bff' },
-    { date: '2025-06-15', label: 'Receipts', value: 1250, icon: 'receipt-text', color: '#ffc107' },
-    { date: '2025-06-16', label: 'Revenue', value: 130000, icon: 'currency-usd', color: '#28a745' },
-    { date: '2025-06-16', label: 'Profit', value: 35000, icon: 'finance', color: '#007bff' },
-    { date: '2025-06-16', label: 'Receipts', value: 1300, icon: 'receipt-text', color: '#ffc107' },
-    { date: '2025-06-17', label: 'Revenue', value: 140000, icon: 'currency-usd', color: '#28a745' },
-    { date: '2025-06-17', label: 'Profit', value: 37000, icon: 'finance', color: '#007bff' },
-    { date: '2025-06-17', label: 'Receipts', value: 1400, icon: 'receipt-text', color: '#ffc107' },
-    { date: '2025-06-18', label: 'Revenue', value: 150000, icon: 'currency-usd', color: '#28a745' },
-    { date: '2025-06-18', label: 'Profit', value: 40000, icon: 'finance', color: '#007bff' },
-    { date: '2025-06-18', label: 'Receipts', value: 1500, icon: 'receipt-text', color: '#ffc107' },
-  ]
-  
-  const viewOptions = [
-    { label: 'Daily', value: 'daily' },
-    { label: 'Weekly', value: 'weekly' },
-    { label: 'Monthly', value: 'monthly' },
-  ]
-  
-  const currentDate = ref(new Date())
-  const viewMode = ref('daily')
-  
-  function formatDate(date) {
-    return date.toISOString().split('T')[0]
-  }
-  
-  function prevPeriod() {
-    const d = new Date(currentDate.value)
-    if (viewMode.value === 'daily') d.setDate(d.getDate() - 1)
-    if (viewMode.value === 'weekly') d.setDate(d.getDate() - 7)
-    if (viewMode.value === 'monthly') d.setMonth(d.getMonth() - 1)
-    currentDate.value = new Date(d)
-  }
-  
-  function nextPeriod() {
-    const d = new Date(currentDate.value)
-    if (viewMode.value === 'daily') d.setDate(d.getDate() + 1)
-    if (viewMode.value === 'weekly') d.setDate(d.getDate() + 7)
-    if (viewMode.value === 'monthly') d.setMonth(d.getMonth() + 1)
-    currentDate.value = new Date(d)
-  }
-  
-  const formattedRange = computed(() => {
-    const d = new Date(currentDate.value)
-  
-    if (viewMode.value === 'daily') {
-      return d.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' })
-    }
-  
-    if (viewMode.value === 'weekly') {
-      const start = new Date(d)
-      const end = new Date(d)
-      start.setDate(d.getDate() - d.getDay()) // Sunday
-      end.setDate(start.getDate() + 6) // Saturday
-      return `${start.toLocaleDateString()} – ${end.toLocaleDateString()}`
-    }
-  
-    if (viewMode.value === 'monthly') {
-      return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long' })
-    }
-  })
-  
-  const aggregatedCards = computed(() => {
-    const d = new Date(currentDate.value)
-    let start, end
-  
-    if (viewMode.value === 'daily') {
-      const target = formatDate(d)
-      return salesData.filter(e => e.date === target)
-    }
-  
-    if (viewMode.value === 'weekly') {
-      start = new Date(d)
-      start.setDate(d.getDate() - d.getDay()) // Sunday
-      end = new Date(start)
-      end.setDate(start.getDate() + 6)
-    }
-  
-    if (viewMode.value === 'monthly') {
-      start = new Date(d.getFullYear(), d.getMonth(), 1)
-      end = new Date(d.getFullYear(), d.getMonth() + 1, 0)
-    }
-  
-    // Aggregate values by label
-    const resultMap = new Map()
-    for (const entry of salesData) {
-      const entryDate = new Date(entry.date)
-      if (entryDate >= start && entryDate <= end) {
-        const key = entry.label
-        if (!resultMap.has(key)) {
-          resultMap.set(key, { ...entry, value: 0 })
+<script>
+import { ref, computed, onBeforeMount, watchEffect } from 'vue'
+import Loading from '@/components/Loading.vue'
+import getSalesReport from '@/composables/reports/getSalesReport'
+import getNumberOfReceipts from '@/composables/reports/getNumberOfReceipts'
+import store from '@/store'
+
+export default {
+    name: "HomeWeb",
+    components: {
+        Loading
+    },
+    setup() {
+        
+        const viewOptions = [
+            { label: 'Daily', value: 'daily' },
+            { label: 'Weekly', value: 'weekly' },
+            { label: 'Monthly', value: 'monthly' },
+        ]
+        
+        const currentDate = ref(new Date())
+        const viewMode = ref('daily')
+        const salesReport = ref()
+        const loading = ref(false)
+        const userToken = localStorage.getItem('token')
+        const receipts = ref(0)
+        const netSales = ref(0)
+        
+        const stats = ref({
+            "Buko": 0,
+            "Takoyaki": 0
+        })
+
+
+        onBeforeMount(async() => {
+
+            if (!store.state.isUserLoggedIn) {
+                router.push('/login')
+            }
+
+            loading.value = true
+            // const st = new Date(currentDate.value)
+            // st.setDate(st.getDate() - 1)
+
+            // const { response, error } = await getSalesReport(st, st, userToken)
+            // if (error.value === null) {
+            //     salesReport.value = response.value
+            // }
+            loading.value = false
+        })
+
+        watchEffect(async() => {
+            const d = new Date(currentDate.value)
+            if (viewMode.value === 'daily') {
+                Object.keys(stats.value).forEach(key => {
+                    stats.value[key] = 0;
+                });
+                const target = d.toISOString().split('T')[0]
+                const { response, error } = await getSalesReport(target, target, userToken)
+                if (error.value === null) {
+                    netSales.value = response.value.reduce((sum, item) => sum + item.totalRevenue, 0)
+                    salesReport.value = response.value
+
+                    salesReport.value.forEach(product => {
+                        if (!stats.value[product.category]) {
+                            stats.value[product.category] = {
+                                totalSold: 0,
+                                totalRevenue: 0
+                            };
+                        }
+                        
+                        stats.value[product.category].totalSold += product.totalSold;
+                        stats.value[product.category].totalRevenue += product.totalRevenue;
+                    });
+                    salesReport.value = response.value.slice(0, 2)
+                }
+
+                const recptCount = await getNumberOfReceipts(target, target, userToken)
+                if (recptCount.error.value === null) {
+                    receipts.value = recptCount.response.value
+                }
+
+            }
+
+            let start, end
+
+            if (viewMode.value === 'weekly') {
+                start = new Date(d)
+                start.setDate(d.getDate() - d.getDay()) // Sunday
+                end = new Date(start)
+                end.setDate(start.getDate() + 6)
+
+                const { response, error } = await getSalesReport(start, end, userToken)
+                if (error.value === null) {
+                    netSales.value = response.value.reduce((sum, item) => sum + item.totalRevenue, 0)
+                    salesReport.value = response.value
+                }
+
+                const recptCount = await getNumberOfReceipts(start, end, userToken)
+                if (recptCount.error.value === null) {
+                    receipts.value = recptCount.response.value
+                }
+            }
+
+            if (viewMode.value === 'monthly') {
+                start = new Date(d.getFullYear(), d.getMonth(), 1)
+                end = new Date(d.getFullYear(), d.getMonth() + 1, 0)
+                
+                const { response, error } = await getSalesReport(start, end, userToken)
+                if (error.value === null) {
+                    netSales.value = response.value.reduce((sum, item) => sum + item.totalRevenue, 0)
+                    salesReport.value = response.value
+                }
+
+                const recptCount = await getNumberOfReceipts(start, end, userToken)
+                if (recptCount.error.value === null) {
+                    receipts.value = recptCount.response.value
+                }
+            }
+
+        })
+        const formatDate = (date) => {
+            return date.toISOString().split('T')[0]
         }
-        resultMap.get(key).value += entry.value
-      }
+        
+        const prevPeriod = () => {
+            const d = new Date(currentDate.value)
+            if (viewMode.value === 'daily') d.setDate(d.getDate() - 1)
+            if (viewMode.value === 'weekly') d.setDate(d.getDate() - 7)
+            if (viewMode.value === 'monthly') d.setMonth(d.getMonth() - 1)
+            currentDate.value = new Date(d)
+        }
+        
+        const nextPeriod = () => {
+            const d = new Date(currentDate.value)
+            if (viewMode.value === 'daily') d.setDate(d.getDate() + 1)
+            if (viewMode.value === 'weekly') d.setDate(d.getDate() + 7)
+            if (viewMode.value === 'monthly') d.setMonth(d.getMonth() + 1)
+            currentDate.value = new Date(d)
+        }
+        
+        const formattedRange = computed(() => {
+            const d = new Date(currentDate.value)
+
+            if (viewMode.value === 'daily') {
+                const f = formatDate(d)
+                return f
+            }
+
+            if (viewMode.value === 'weekly') {
+                const start = new Date(d)
+                const end = new Date(d)
+                start.setDate(d.getDate() - d.getDay()) // Sunday
+                end.setDate(start.getDate() + 6) // Saturday
+                return `${start.toLocaleDateString()} – ${end.toLocaleDateString()}`
+            }
+
+            if (viewMode.value === 'monthly') {
+                return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long' })
+            }
+        })
+        
+
+        return {
+            formattedRange,
+            nextPeriod,
+            prevPeriod,
+            viewOptions,
+            viewMode,
+            loading,
+            salesReport,
+            receipts,
+            netSales,
+            stats
+
+        }
     }
-    return Array.from(resultMap.values())
-  })
-  </script>
+}
+</script>
   
-  <style scoped>
-  
-  .dashboard-container {
+<style scoped>
+
+.sales-container {
+    display: grid;
+    grid-template-columns: 33% 33% 33%;
+}
+.items-container {
+    display: grid;
+    grid-template-columns: 20% 50% 30%;
+    justify-content:start;
+}
+
+.dashboard-container {
     padding: 20px;
     font-family: Arial, sans-serif;
-  }
-  
-  .view-selector {
+}
+
+.view-selector {
     display: flex;
     gap: 12px;
     margin-bottom: 16px;
     justify-content: center;
-  }
-  
-  .view-selector label {
+}
+
+.view-selector label {
     font-size: 14px;
     cursor: pointer;
-  }
-  
-  .date-nav {
+}
+
+.date-nav {
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 16px;
     margin-bottom: 20px;
-  }
-  
-  .date-nav button {
+}
+
+.date-nav button {
     padding: 8px 12px;
     font-size: 14px;
     cursor: pointer;
-  }
-  
-  .date-label {
+}
+
+.date-label {
     font-weight: bold;
     font-size: 16px;
-  }
-  
-  .dashboard {
+}
+
+.dashboard {
     display: flex;
     gap: 16px;
     flex-wrap: wrap;
     justify-content: center;
-  }
-  
-  .card {
+}
+
+.card {
     display: flex;
     align-items: center;
     background: #fff;
-    padding: 16px;
+    padding: 5px;
     border-radius: 8px;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
-    min-width: 220px;
     flex: 1;
-    max-width: 300px;
-  }
-  
-  .icon {
-    font-size: 32px;
-    margin-right: 16px;
-  }
-  
-  .info .label {
-    font-size: 14px;
-    color: #666;
-  }
-  
-  .info .value {
-    font-size: 20px;
-    font-weight: bold;
-    color: #333;
-  }
-  </style>
-  
+}
+
+</style>

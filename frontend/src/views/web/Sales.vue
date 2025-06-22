@@ -113,15 +113,6 @@ export default {
                 productLists.value = response.value
             }
 
-            // // Second request
-            // const sales = await getLatestSalesId(userToken);
-            // if (sales.response.value != null) {
-            //     if (sales.error.value === null) {
-            //         sales_id.value = sales.response.value.sales_id++
-            //         console.log("beforemount: salesID: ", sales_id.value)
-            //     }
-            // }
-
             loading.value = false
         })
 
@@ -167,7 +158,6 @@ export default {
         // }
 
         const handleSubmit = async () => {
-            alert("submitted");
             const { response, error } = await addSales(cartItems.value, total.value, payment_mode.value, userToken)
             if (error.value === null) {
                 router.go(0)
