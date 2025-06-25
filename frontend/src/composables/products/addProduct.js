@@ -16,7 +16,6 @@ const addProduct = async(products, token) => {
         // const data = await fetch("http://localhost:5000/services", reqOptions)
         const data = await fetch(process.env.VUE_APP_BACKEND_API + '/api/v1/products/', reqOptions)
 
-        console.log("composables: ", data)
         response.value = await data.json()
 
     } catch (err) {

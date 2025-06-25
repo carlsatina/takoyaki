@@ -14,6 +14,11 @@ const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
     name: 'home',
+    component: Sales
+  },
+  {
+    path: '/admin',
+    name: 'admin',
     component: Home
   },
   {

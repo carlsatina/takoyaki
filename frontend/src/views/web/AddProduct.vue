@@ -138,11 +138,9 @@ export default {
             if (isEdit.value) {
                 console.log("Editing product");
             } else {
-                console.log("saveProduct")
                 loading.value = true;
                 const {response, error} = await addProduct(productInfo.value, userToken)
                 loading.value = false
-                console.log("error: ", error);
                 if (error.value === null) {
                     router.push('/')
                 }

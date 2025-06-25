@@ -2,6 +2,41 @@ import { stringify } from './../../../frontend/node_modules/postcss/lib/postcss.
 import { ExtendedRequest } from '../../extendedRequest'
 import prisma from '../../lib/prisma'
 
+const getSalesByPaymentMode = async(req: any, res: any) => {
+    const { startDate, endDate } = req.query
+
+    const startDateObj = new Date(startDate)
+    startDateObj.setHours(0, 0, 0, 0)
+
+    const adjustedEndDate = new Date(endDate)
+    adjustedEndDate.setHours(23, 59, 59, 999)
+
+    const revenueByPaymentMode = await prisma.sale.groupBy({
+        by: ['payment_mode'],
+        where: {
+            date: {
+                gte: startDateObj,
+                lt: adjustedEndDate
+            }
+        },
+        _sum: {
+          total: true
+        },
+        _count: {
+          _all: true
+        }
+      });
+  
+      const result = revenueByPaymentMode.map(item => ({
+        paymentMode: item.payment_mode,
+        totalRevenue: item._sum.total,
+        transactionCount: item._count._all
+      }));
+
+    // const jsonData = JSON.parse(`{"revenue":${revenue},"receipts":${numOfReceipts}}`)
+    res.status(200).json(result)  
+}
+
 const getNumberOfReceipts = async(req: any, res: any) => {
     const { startDate, endDate } = req.query
 
@@ -86,7 +121,6 @@ const getSalesReport = async(req: any, res: any) => {
         };
       });
 
-      console.log("finalresult: ", finalResult)
     // const jsonData = JSON.parse(`{"revenue":${revenue},"receipts":${numOfReceipts}}`)
     res.status(200).json(finalResult)  
 
@@ -95,5 +129,6 @@ const getSalesReport = async(req: any, res: any) => {
 
 export {
     getSalesReport,
-    getNumberOfReceipts
+    getNumberOfReceipts,
+    getSalesByPaymentMode
 }

@@ -23,55 +23,45 @@
       </div>
   
       <!-- Sales Cards -->
-    <div class="container p-3">
-        <div class="row">
-            <div class="col-1"></div>
-            <div class="col-10">
 
-                <div class="dashboard">
-                <div class="card" style="borderLeft: 6px solid #28a745">
-                    <div class="d-flex flex-row mt-2 align-items-center">
-                        <div><mdicon name="currency-usd" size="30" style="color: #28a745;"></mdicon> </div>
-                        <div class="value fw-bold fs-3">{{ netSales }}</div>
-                    </div>
-                    <div class="info pt-2">
-                        <div class="label text-muted" style="font-size: 13px">Total Sales</div>
-                    </div>
+        <div class="dashboard">
+            <div class="card" style="borderLeft: 6px solid #28a745">
+                <div class="d-flex flex-row mt-2 align-items-center">
+                    <div><mdicon name="currency-usd" size="30" style="color: #28a745;"></mdicon> </div>
+                    <div class="value fw-bold fs-4">{{ netSales }}</div>
                 </div>
-
-                <div class="card" style="borderLeft: 6px solid #ffc107">
-                    <div class="d-flex flex-row mt-2 align-items-center">
-                        <div><mdicon name="receipt-text" size="30" style="color: #ffc107;"></mdicon> </div>
-                        <div class="value fw-bold fs-3 ms-1">{{ receipts }}</div>
-                    </div>
-                    <div class="info pt-2">
-                        <div class="label text-muted" style="font-size: 13px">Receipts</div>
-                    </div>
+                <div class="info pt-2">
+                    <div class="label text-muted" style="font-size: 13px">Total Sales</div>
                 </div>
-
-                <div class="card" style="borderLeft: 6px solid #007bff">
-                    <div class="d-flex flex-row mt-2 align-items-center">
-                        <div> <mdicon name="finance" size="30" style="color: #007bff"></mdicon></div>
-                        <div class="value fw-bold fs-3 ms-1">{{ 0 }}</div>
-                    </div>
-                    <div class="info">
-                        <div class="label">Profit</div>
-                    </div>
-                </div>
-
             </div>
+
+            <div class="card" style="borderLeft: 6px solid #ffc107">
+                <div class="d-flex flex-row mt-2 align-items-center">
+                    <div><mdicon name="receipt-text" size="30" style="color: #ffc107;"></mdicon> </div>
+                    <div class="value fw-bold fs-4 ms-1">{{ receipts }}</div>
+                </div>
+                <div class="info pt-2">
+                    <div class="label text-muted" style="font-size: 13px">Receipts</div>
+                </div>
             </div>
-            <div class="col-1"></div>
+
+            <div class="card" style="borderLeft: 6px solid #007bff">
+                <div class="d-flex flex-row mt-2 align-items-center">
+                    <div> <mdicon name="finance" size="30" style="color: #007bff"></mdicon></div>
+                    <div class="value fw-bold fs-4 ms-1">{{ 0 }}</div>
+                </div>
+                <div class="info pt-2">
+                    <div class="label text-muted" style="font-size: 13px">Profit</div>
+                </div>
+            </div>
+
         </div>
-    </div>
 
-    <!-- Items sold  -->
-    <div class="container p-3">
-        <h5 class="text-center">-- Items sold --</h5>
-        <div class="row" v-for="item in salesReport" :key="item.product_id">
-            <div class="col-1"></div>
-            <div class="col-10 text-center">
-                <hr>
+        <!-- Items sold  -->
+        <h6 class="text-center mt-3">-- Items sold --</h6>
+        <div class="shadow">
+            <div class="" v-for="item in salesReport" :key="item.product_id">
+                <div class="solid-line"></div>
                 <div class="items-container text-start">
                     <div v-if="item.category === 'Takoyaki'">
                         <img src="@/assets/takoyaki-circle.png" width="50">
@@ -80,27 +70,25 @@
                         <img src="@/assets/Buko.png" width="50">
                     </div>
                     <div class="">
-                        {{item.name}} ₱{{item.price}}
+                        {{item.name}} 
                         <div class="text-muted" v-if="item.category === 'Takoyaki'">
-                            x{{item.totalSold}} ({{item.totalSold * 3}})
+                            <span class="me-1">₱{{item.price}}</span>x{{item.totalSold}} ({{item.totalSold * 3}})
                         </div>
                         <div class="text-muted" v-else>
-                            x{{item.totalSold}}
+                            <span class="me-1">₱{{item.price}}</span>x{{item.totalSold}}
                         </div>
                     </div>
-                    <div class="fw-bold text-center">₱ {{item.price * item.totalSold}} </div>
+                    <div class="fw-bold">₱ {{item.price * item.totalSold}} </div>
                 </div>
             </div>
         </div>
-    </div>
 
-    <!-- Sold by Category -->
-    <div class="container p-3">
-        <h5 class="text-center">-- Sold by Category --</h5>
-        <div class="row">
-            <div class="col-1"></div>
-            <div class="col-10 text-center">
-                <hr>
+        <!-- Sold by Category -->
+        <h6 class="text-center mt-3">-- Sold by Category --</h6>
+        <div class="shadow">
+            <div class="">
+                <div class="solid-line"></div>
+                
                 <div class="items-container text-start">
                     <div><img src="@/assets/takoyaki-circle.png" width="50"></div>
                     <div class="">
@@ -109,14 +97,12 @@
                             x{{stats.Takoyaki.totalSold}} ({{stats.Takoyaki.totalSold * 3}})
                         </div>
                     </div>
-                    <div class="fw-bold text-center">₱{{stats.Takoyaki.totalRevenue}} </div>
+                    <div class="fw-bold">₱{{stats.Takoyaki.totalRevenue}} </div>
                 </div>
             </div>
-        </div>
-        <div class="row">
-            <div class="col-1"></div>
-            <div class="col-10 text-center">
-                <hr>
+            <div class="">
+                <div class="solid-line"></div>
+                
                 <div class="items-container text-start">
                     <div><img src="@/assets/Buko.png" width="50"></div>
                     <div class="">
@@ -125,23 +111,47 @@
                             x{{stats.Buko.totalSold}}
                         </div>
                     </div>
-                    <div class="fw-bold text-center">₱{{stats.Buko.totalRevenue}} </div>
+                    <div class="fw-bold">₱{{stats.Buko.totalRevenue}} </div>
                 </div>
             </div>
         </div>
-    </div>
 
+        <!-- Sold by Payment Mode -->
+        <h6 class="text-center mt-3">-- Sold by Payment mode --</h6>
+        <div class="shadow">
+            <div class="" v-for="item in paymentMode">
+                <div class="solid-line"></div>
+                <div class="items-container text-start">
+                    <div v-if="item.paymentMode === 'Cash'">
+                        <img src="@/assets/cash-peso.png" width="50">
+                    </div>
+                    <div v-else>
+                        <img src="@/assets/g-cash.png" width="50" v-if="item.paymentMode === 'GCash'">
+                        <img src="@/assets/foodpanda.png" width="50" v-else>
+                    </div>
+                    <div class="">
+                        {{item.paymentMode}} 
+                        <div class="text-muted">
+                            <span class="me-1">x{{item.transactionCount}}</span>
+                        </div>
+                    </div>
+                    <div class="fw-bold">₱{{item.totalRevenue}} </div>
+                </div>
+            </div>
+        </div>
 
-    <!-- Loading Modal -->
-    <Loading v-if="loading"/>
+        <!-- Loading Modal -->
+        <Loading v-if="loading"/>
     </div>
 </template>
   
 <script>
 import { ref, computed, onBeforeMount, watchEffect } from 'vue'
+import { useRouter } from 'vue-router'
 import Loading from '@/components/Loading.vue'
 import getSalesReport from '@/composables/reports/getSalesReport'
 import getNumberOfReceipts from '@/composables/reports/getNumberOfReceipts'
+import getSalesByPaymentMode from '@/composables/reports/getSalesByPaymentMode'
 import store from '@/store'
 
 export default {
@@ -157,6 +167,7 @@ export default {
             { label: 'Monthly', value: 'monthly' },
         ]
         
+        const router = useRouter()
         const currentDate = ref(new Date())
         const viewMode = ref('daily')
         const salesReport = ref()
@@ -164,6 +175,7 @@ export default {
         const userToken = localStorage.getItem('token')
         const receipts = ref(0)
         const netSales = ref(0)
+        const paymentMode = ref()
         
         const stats = ref({
             "Buko": 0,
@@ -209,6 +221,11 @@ export default {
                 const recptCount = await getNumberOfReceipts(target, target, userToken)
                 if (recptCount.error.value === null) {
                     receipts.value = recptCount.response.value
+                }
+
+                const payment = await getSalesByPaymentMode(target, target, userToken)
+                if (payment.error.value === null) {
+                    paymentMode.value = payment.response.value
                 }
 
             }
@@ -323,7 +340,8 @@ export default {
             salesReport,
             receipts,
             netSales,
-            stats
+            stats,
+            paymentMode
 
         }
     }
@@ -338,18 +356,19 @@ export default {
 }
 .items-container {
     display: grid;
-    grid-template-columns: 20% 50% 30%;
+    grid-template-columns: 20% 60% 20%;
     justify-content:start;
 }
 
 .dashboard-container {
     padding: 20px;
+    height: 80vh;
     font-family: Arial, sans-serif;
 }
 
 .view-selector {
     display: flex;
-    gap: 12px;
+    gap: 16px;
     margin-bottom: 16px;
     justify-content: center;
 }
@@ -380,7 +399,7 @@ export default {
 
 .dashboard {
     display: flex;
-    gap: 16px;
+    gap: 5px;
     flex-wrap: wrap;
     justify-content: center;
 }
@@ -393,6 +412,12 @@ export default {
     border-radius: 8px;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
     flex: 1;
+}
+
+.solid-line {
+  border-top: 1px solid #e0e0e0; /* Adjust color as needed */
+  margin: 10px 0; /* Adjust spacing as needed */
+  width: 100%;
 }
 
 </style>

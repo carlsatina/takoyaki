@@ -1,7 +1,7 @@
 <template>
   <div class="mobile-nav shadow">
-    <div class="bloc-icon w-100">
-      <router-link to="/"  class="icon w-100 p-3 text-center">
+    <div class="bloc-icon w-100" v-if="store.state.isUserAdmin">
+      <router-link to="/admin"  class="icon w-100 p-3 text-center">
         <mdicon name="home-outline" size="30"/><br>
         <span>Dashboard</span>
       </router-link>
@@ -14,12 +14,6 @@
     </div>
 
     <div class="bloc-icon w-100" v-if="store.state.isUserAdmin">
-      <router-link to="/" class="icon w-100 p-3 text-center">
-        <mdicon name="folder-plus"  size="30"/><br>
-        <span>Service Requests</span>
-      </router-link>
-    </div>
-    <div class="bloc-icon w-100" v-else>
       <router-link to="/listProduct" class="icon w-100 p-3 text-center">
         <mdicon name="playlist-check" size="30" /><br>
         <span>Items</span>

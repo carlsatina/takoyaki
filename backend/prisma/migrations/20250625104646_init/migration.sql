@@ -16,7 +16,7 @@ CREATE TABLE "product" (
     "product_id" SERIAL NOT NULL,
     "product_name" TEXT,
     "category" TEXT NOT NULL,
-    "cost" INTEGER NOT NULL,
+    "cost" DOUBLE PRECISION NOT NULL,
     "price" DOUBLE PRECISION NOT NULL,
     "quantity" INTEGER NOT NULL DEFAULT 0,
     "image" TEXT,
@@ -37,14 +37,14 @@ CREATE TABLE "sale" (
 );
 
 -- CreateTable
-CREATE TABLE "SaleItem" (
+CREATE TABLE "sale_item" (
     "id" SERIAL NOT NULL,
     "sale_id" INTEGER NOT NULL,
     "product_id" INTEGER NOT NULL,
     "quantity" INTEGER NOT NULL,
     "unit_price" DOUBLE PRECISION NOT NULL,
 
-    CONSTRAINT "SaleItem_pkey" PRIMARY KEY ("id")
+    CONSTRAINT "sale_item_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -114,10 +114,10 @@ CREATE UNIQUE INDEX "user_info_email_key" ON "user_info"("email");
 ALTER TABLE "sale" ADD CONSTRAINT "sale_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "user_info"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "SaleItem" ADD CONSTRAINT "SaleItem_sale_id_fkey" FOREIGN KEY ("sale_id") REFERENCES "sale"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "sale_item" ADD CONSTRAINT "sale_item_sale_id_fkey" FOREIGN KEY ("sale_id") REFERENCES "sale"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "SaleItem" ADD CONSTRAINT "SaleItem_product_id_fkey" FOREIGN KEY ("product_id") REFERENCES "product"("product_id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "sale_item" ADD CONSTRAINT "sale_item_product_id_fkey" FOREIGN KEY ("product_id") REFERENCES "product"("product_id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "expense" ADD CONSTRAINT "expense_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "user_info"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

@@ -29,7 +29,7 @@ model Product {
   product_id        Int      @id @default(autoincrement())
   product_name      String?
   category          String
-  cost              Int
+  cost              Float
   price             Float
   quantity          Int      @default(0)
   image             String?

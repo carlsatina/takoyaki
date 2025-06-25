@@ -2,7 +2,8 @@ import { RequestHandler, Router }from 'express'
 import { Prisma, PrismaClient } from '@prisma/client'
 import {
     getSalesReport,
-    getNumberOfReceipts
+    getNumberOfReceipts,
+    getSalesByPaymentMode
 } from '../controller/reportsController'
 
 const makeRouter = (
@@ -16,6 +17,10 @@ const makeRouter = (
 
     // Get number of sales receipts
     router.get('/receipts', authenticateUser, getNumberOfReceipts)
+
+    // Get Sales by payment mode
+    router.get('/payment_mode', authenticateUser, getSalesByPaymentMode)
+
 
     return router
 }

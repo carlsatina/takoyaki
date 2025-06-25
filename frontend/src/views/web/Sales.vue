@@ -104,6 +104,7 @@ export default {
 
             if (!store.state.isUserLoggedIn) {
                 router.push('/login')
+            } else {
             }
 
             loading.value = true
