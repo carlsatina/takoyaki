@@ -11,8 +11,7 @@ const addProduct = async(req: ExtendedRequest, res: any) => {
                 product_name: params.Products.product_name,
                 category: params.Products.category,
                 price: parseFloat(params.Products.sell_price),
-                cost: parseFloat(params.Products.cost),
-                quantity: 0
+                cost: parseFloat(params.Products.cost)
             }
         })
 
