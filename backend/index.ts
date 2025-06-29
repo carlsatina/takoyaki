@@ -1,9 +1,5 @@
 import express, { Express, Request, Response } from 'express';
 import dotenv from 'dotenv';
-import productRouter from './src/routes/products'
-import salesRouter from './src/routes/sales'
-import authRouter from './src/routes/auth'
-import reportsRouter from './src/routes/reports'
 import { PrismaClient} from '@prisma/client';
 import cors from 'cors'
 import jwt from 'jsonwebtoken'
@@ -11,6 +7,13 @@ import { uploadLogo } from './src/middlewares/uploadLogo';
 
 import swaggerJSDoc from 'swagger-jsdoc'
 import swaggerUi from 'swagger-ui-express'
+
+// Routes
+import productRouter from './src/routes/products'
+import salesRouter from './src/routes/sales'
+import authRouter from './src/routes/auth'
+import reportsRouter from './src/routes/reports'
+import ingredientRouter from './src/routes/ingredient'
 
 
 dotenv.config();
@@ -50,6 +53,7 @@ app.use('/api/v1/products', productRouter(dbClient, authenticateUser, uploadLogo
 app.use('/api/v1/sales', salesRouter(dbClient, authenticateUser))
 app.use('/api/v1/auth', authRouter(dbClient, authenticateUser))
 app.use('/api/v1/reports', reportsRouter(dbClient, authenticateUser))
+app.use('/api/v1/ingredients', ingredientRouter(dbClient, authenticateUser, uploadLogo))
 
 const options = {
     definition: {

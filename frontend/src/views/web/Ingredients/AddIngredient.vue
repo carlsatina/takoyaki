@@ -2,8 +2,11 @@
     <form @submit.prevent="saveIngredient">
     <div class="card border-0 home-container">
         <!-- New UI starts here -->
-        <div class="card-body home-inner" style="background-color: aliceblue;">
+        <div class="card-body home-inner">
 
+            <div class="card-title text-center">
+                <h5>Add Ingredient</h5>
+            </div>
             <div class="row mt-4">
                 <div class="col-md-2"></div>
                 <div class="col-md-8 d-flex flex-column justify-content-start">
@@ -43,6 +46,30 @@
                 </div>
                 <div class="col-md-2"></div>
             </div>
+
+            <div class="row mt-4">
+                <div class="col-md-2"></div>
+                <div class="col-md-8">
+                    <table class="table table-striped">
+                        <thead class=thead-dark>
+                            <tr>
+                                <th>Name</th>
+                                <th>Unit</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody >
+                            <tr v-for="item in listIngredients" :key="item.id">
+
+                                <td>{{item.name}}</td>
+                                <td>{{item.unit}}</td>
+                                <td>Edit</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="col-md-2"></div>
+            </div>
         </div>
         <!-- New UI ends here -->
 
@@ -58,6 +85,8 @@ import { useRouter } from 'vue-router'
 import Modal from '@/components/Modal.vue'
 import Loading from '@/components/Loading.vue'
 import getProfile from '@/composables/getProfile'
+import addIngredient from '@/composables/ingredients/addIngredient'
+import getAllIngredient from '@/composables/ingredients/getAllIngredient'
 import store from '@/store'
 import Datepicker from 'vuejs3-datepicker'
 
@@ -78,6 +107,7 @@ export default {
             name: '',
             unit: 'grams'
         })
+        const listIngredients = ref()
 
         const userToken = localStorage.getItem('token')
         const toggleModal = () => {
@@ -94,6 +124,12 @@ export default {
             if (error.value === null) {
                 user.value = response.value.userInfo
             }
+
+            const resp = await getAllIngredient(userToken)
+
+            if (resp.error.value === null) {
+                listIngredients.value = resp.response.value
+            }
         })
 
         const saveIngredient = async() => {
@@ -101,10 +137,10 @@ export default {
                 console.log("Editing product");
             } else {
                 loading.value = true;
-                const {response, error} = await addProduct(productInfo.value, userToken)
+                const {response, error} = await addIngredient(ingredientInfo.value, userToken)
                 loading.value = false
                 if (error.value === null) {
-                    router.push('/')
+                    router.go(0)
                 }
             }
         }
@@ -115,7 +151,8 @@ export default {
             loading,
             user,
             ingredientInfo,
-            saveIngredient
+            saveIngredient,
+            listIngredients
         }
     }
 }
