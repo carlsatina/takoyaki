@@ -20,23 +20,8 @@ model UserInfo {
   Expense     Expense[]
   Suppliers   Suppliers[]
   Purchases   Purchases[]
-  Inventory   Inventory[]
 
   @@map("user_info")
-}
-
-model Product {
-  product_id        Int      @id @default(autoincrement())
-  product_name      String?
-  category          String
-  cost              Float
-  price             Float
-  quantity          Int      @default(0)
-  image             String?
-  is_stock_low      Boolean  @default(false)
-  saleItems         SaleItem[]
-
-  @@map("product")
 }
 
 model Sale {
@@ -105,17 +90,71 @@ model Purchases {
   @@map("purchases")
 }
 
+model Product {
+  product_id        Int      @id @default(autoincrement())
+  product_name      String?
+  category          String
+  cost              Float
+  price             Float
+  image             String?
+  saleItems         SaleItem[]
+  recipe            Recipe? @relation(fields: [recipe_id], references: [id])
+  recipe_id         Int?    @unique
+  productMaterials ProductMaterial[]
+
+  @@map("product")
+}
+
+model Recipe {
+  id          Int           @id @default(autoincrement())
+  name        String
+  product     Product?
+  recipe_items RecipeItem[]
+
+  @@map("recipe")
+}
+
+model Ingredient {
+  id          Int           @id @default(autoincrement())
+  name        String
+  unit        String        // e.g. "grams", "ml"
+  recipe_items RecipeItem[]
+  inventory   Inventory?
+
+  @@map("ingredient")
+}
+
+model RecipeItem {
+  id            Int         @id @default(autoincrement())
+  recipe        Recipe      @relation(fields: [recipe_id], references: [id])
+  recipe_id     Int
+  ingredient    Ingredient  @relation(fields: [ingredient_id], references: [id])
+  ingredient_id Int
+  quantity      Float       // How much of the ingredient is used in the recipe
+
+  @@map("receiptItem")
+}
+
 model Inventory {
-  inventory_id Int      @id @default(autoincrement())
-  particulars  String
-  user_info    UserInfo @relation(fields: [user_id], references: [id])
-  user_id      Int
-  opening_inv  Int
-  unit         String
-  delivered    Int
-  total        Int
-  ending_inv   Int
-  total_used   Int
+  id                Int          @id @default(autoincrement())
+  name              String       // e.g. "500ml Bottle", "Paper Cup"
+  type              String       // "ingredient", "packaging", etc.
+  current_stock     Float
+  updated_at        DateTime     @updatedAt
+  ingredient        Ingredient?  @relation(fields: [ingredient_id], references: [id])
+  ingredient_id     Int?         @unique
+  product_materials ProductMaterial[]
 
   @@map("inventory")
+}
+
+model ProductMaterial {
+  id           Int       @id @default(autoincrement())
+  product      Product   @relation(fields: [product_id], references: [product_id])
+  product_id    Int
+  inventory    Inventory @relation(fields: [inventory_id], references: [id])
+  inventory_id  Int
+  quantity     Float     // e.g. 1 cup per sale
+
+  @@map("productMaterial")
 }
