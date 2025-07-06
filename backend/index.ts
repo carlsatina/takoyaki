@@ -15,6 +15,7 @@ import authRouter from './src/routes/auth'
 import reportsRouter from './src/routes/reports'
 import ingredientRouter from './src/routes/ingredient'
 import packagingRouter from './src/routes/packaging'
+import recipeRouter from './src/routes/recipe'
 
 
 dotenv.config();
@@ -56,6 +57,7 @@ app.use('/api/v1/auth', authRouter(dbClient, authenticateUser))
 app.use('/api/v1/reports', reportsRouter(dbClient, authenticateUser))
 app.use('/api/v1/ingredients', ingredientRouter(dbClient, authenticateUser, uploadLogo))
 app.use('/api/v1/packaging', packagingRouter(dbClient, authenticateUser, uploadLogo))
+app.use('/api/v1/recipe', recipeRouter(dbClient, authenticateUser, uploadLogo))
 
 const options = {
     definition: {

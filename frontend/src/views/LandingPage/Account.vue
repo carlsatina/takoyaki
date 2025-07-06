@@ -8,8 +8,8 @@
 import { ref, provide } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import store from '@/store'
-import AccountWeb from '@/views/web/Account.vue'
-import AccountMobile from '@/views/mobile/Home.vue'
+import AccountWeb from '@/views/web/Account/Account.vue'
+import AccountMobile from '@/views/mobile/Account/Account.vue'
 import isPlatformMobile from '@/composables/platform'
 
 export default {

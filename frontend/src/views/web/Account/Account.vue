@@ -21,6 +21,7 @@
                 <div class="row ripple" @click="gotoAddProducts"><AccountMenu menu="Add Products" iconName="pencil-plus-outline"/></div>
                 <div class="row ripple" @click="gotoAddIngredient"><AccountMenu menu="Add Ingredient" iconName="pencil-plus-outline"/></div>
                 <div class="row ripple" @click="gotoAddPackaging"><AccountMenu menu="Add Packaging" iconName="pencil-plus-outline"/></div>
+                <div class="row ripple" @click="gotoAddRecipe"><AccountMenu menu="Add Recipe" iconName="pencil-plus-outline"/></div>
                 <div class="row ripple" @click="gotoAccountDetails"><AccountMenu menu="Account" iconName="account-cog-outline"/></div>
             </div>
     
@@ -77,6 +78,11 @@
                     router.push('/addProduct')
                 }, 400)
             }
+            const gotoAddRecipe = () => {
+                setTimeout(() => {
+                    router.push('/addRecipe')
+                }, 400)
+            }
             const gotoAccountDetails = () => {
                 setTimeout(() => {
                     router.push('/accountDetails')
@@ -101,7 +107,9 @@
                 gotoAddProducts,
                 logout,
                 gotoAddIngredient,
-                gotoAddPackaging
+                gotoAddPackaging,
+                gotoAddRecipe,
+                gotoAccountDetails
             }
         }
     }

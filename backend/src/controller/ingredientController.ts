@@ -13,7 +13,8 @@ const addIngredient = async(req: ExtendedRequest, res: any) => {
                     create: {
                         name: params.name,
                         type: "Ingredient",
-                        current_stock: 0
+                        current_stock: 0,
+                        low_stock_level: 0
                     }
                 }
             }

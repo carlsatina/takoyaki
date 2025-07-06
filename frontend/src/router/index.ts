@@ -5,6 +5,7 @@ import Home from '@/views/LandingPage/Home.vue'
 import Login from '@/views/LandingPage/Login.vue'
 import Register from '@/views/LandingPage/Register.vue'
 import Account from '@/views/LandingPage/Account.vue'
+import AccountDetails from '@/views/LandingPage/AccountDetails.vue'
 
 // Sales
 import Sales from '@/views/LandingPage/Sales.vue'
@@ -13,7 +14,8 @@ import Sales from '@/views/LandingPage/Sales.vue'
 import AddProduct from '@/views/LandingPage/AddProduct.vue'
 import ListProduct from '@/views/LandingPage/ListProduct.vue'
 
-// Ingredient
+// Ingredient & Recipe
+import AddRecipe from '@/views/LandingPage/AddRecipe.vue'
 import AddIngredient from '@/views/web/Ingredients/AddIngredient.vue'
 
 // Packaging
@@ -47,6 +49,13 @@ const routes: Array<RouteRecordRaw> = [
     component: Account
   },
 
+  {
+    path: '/accountDetails',
+    name: 'accountDetails',
+    component: AccountDetails
+  },
+
+
   // Product
   {
     path: '/addProduct',
@@ -66,11 +75,16 @@ const routes: Array<RouteRecordRaw> = [
     component: Sales
   },
 
-  // Ingredient
+  // Ingredient & Recipe
   {
     path: '/addIngredient',
     name: 'addIngredient',
     component: AddIngredient
+  },
+  {
+    path: '/addRecipe',
+    name: 'addRecipe',
+    component: AddRecipe
   },
 
   // Packaing

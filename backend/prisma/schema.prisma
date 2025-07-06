@@ -133,7 +133,7 @@ model RecipeItem {
   ingredient_id Int
   quantity      Float       // How much of the ingredient is used in the recipe
 
-  @@map("receiptItem")
+  @@map("recipe_item")
 }
 
 model Inventory {
