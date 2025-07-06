@@ -8,7 +8,14 @@ const addIngredient = async(req: ExtendedRequest, res: any) => {
         const created = await prisma.ingredient.create({
             data: {
                 name: params.name,
-                unit: params.unit
+                unit: params.unit,
+                inventory: {
+                    create: {
+                        name: params.name,
+                        type: "Ingredient",
+                        current_stock: 0
+                    }
+                }
             }
         })
 

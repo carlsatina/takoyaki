@@ -100,7 +100,8 @@ model Product {
   saleItems         SaleItem[]
   recipe            Recipe? @relation(fields: [recipe_id], references: [id])
   recipe_id         Int?    @unique
-  productMaterials ProductMaterial[]
+  Packaging         Packaging? @relation(fields: [packaging_id], references: [id])
+  packaging_id      Int?    @unique
 
   @@map("product")
 }
@@ -140,21 +141,22 @@ model Inventory {
   name              String       // e.g. "500ml Bottle", "Paper Cup"
   type              String       // "ingredient", "packaging", etc.
   current_stock     Float
+  low_stock_level   Float
   updated_at        DateTime     @updatedAt
   ingredient        Ingredient?  @relation(fields: [ingredient_id], references: [id])
   ingredient_id     Int?         @unique
-  product_materials ProductMaterial[]
+  packaging         Packaging?   @relation(fields: [packaging_id], references: [id])
+  packaging_id      Int?         @unique
 
   @@map("inventory")
 }
 
-model ProductMaterial {
-  id           Int       @id @default(autoincrement())
-  product      Product   @relation(fields: [product_id], references: [product_id])
-  product_id    Int
-  inventory    Inventory @relation(fields: [inventory_id], references: [id])
-  inventory_id  Int
-  quantity     Float     // e.g. 1 cup per sale
+model Packaging {
+  id            Int       @id @default(autoincrement())
+  name          String
+  product       Product[]
+  inventory     Inventory?
+  quantity      Float     // e.g. 1 cup per sale
 
-  @@map("productMaterial")
+  @@map("packaging")
 }

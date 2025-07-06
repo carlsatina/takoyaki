@@ -16,6 +16,9 @@ import ListProduct from '@/views/LandingPage/ListProduct.vue'
 // Ingredient
 import AddIngredient from '@/views/web/Ingredients/AddIngredient.vue'
 
+// Packaging
+import AddPackaging from '@/views/web/Packaging/AddPackaging.vue'
+
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -68,6 +71,13 @@ const routes: Array<RouteRecordRaw> = [
     path: '/addIngredient',
     name: 'addIngredient',
     component: AddIngredient
+  },
+
+  // Packaing
+  {
+    path: '/addPackaging',
+    name: 'addPackaging',
+    component: AddPackaging
   },
   
 

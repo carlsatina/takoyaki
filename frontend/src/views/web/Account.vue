@@ -20,6 +20,7 @@
                 </div>
                 <div class="row ripple" @click="gotoAddProducts"><AccountMenu menu="Add Products" iconName="pencil-plus-outline"/></div>
                 <div class="row ripple" @click="gotoAddIngredient"><AccountMenu menu="Add Ingredient" iconName="pencil-plus-outline"/></div>
+                <div class="row ripple" @click="gotoAddPackaging"><AccountMenu menu="Add Packaging" iconName="pencil-plus-outline"/></div>
                 <div class="row ripple" @click="gotoAccountDetails"><AccountMenu menu="Account" iconName="account-cog-outline"/></div>
             </div>
     
@@ -61,6 +62,11 @@
             const router = useRouter()
             provide('store', store)
     
+            const gotoAddPackaging = () => {
+                setTimeout(() => {
+                    router.push('/addPackaging')
+                }, 400)
+            }
             const gotoAddIngredient = () => {
                 setTimeout(() => {
                     router.push('/addIngredient')
@@ -94,7 +100,8 @@
                 router,
                 gotoAddProducts,
                 logout,
-                gotoAddIngredient
+                gotoAddIngredient,
+                gotoAddPackaging
             }
         }
     }
