@@ -8,15 +8,10 @@
                 <div class="col-md-2"></div>
                 <div class="col-md-8 d-flex flex-column justify-content-start">
                     <span style="font-size: 12px; text-align: left;">Product Name</span>
-                    <input type="text" class="service-form form-control lh-1" placeholder="" v-model="productInfo.product_name" required/>
-                </div>
-                <div class="col-md-2"></div>
-            </div>
-            <div class="row mt-3">
-                <div class="col-md-2"></div>
-                <div class="col-md-8 d-flex flex-column justify-content-start">
-                    <span style="font-size: 12px; text-align: left;">Short Description</span>
-                    <input type="text" class="service-form form-control lh-1" placeholder="" v-model="productInfo.short_description" required/>
+                    <!-- <input type="text" class="service-form form-control lh-1" placeholder="" v-model="productInfo.product_name" required/> -->
+                    <select class="form-select" aria-label="Default select example" v-model="productInfo.product_name">
+                        <option :value="ing.name" v-for="ing in listRecipes">{{ ing.name }}</option>
+                    </select>
                 </div>
                 <div class="col-md-2"></div>
             </div>
@@ -81,6 +76,7 @@ import Modal from '@/components/Modal.vue'
 import Loading from '@/components/Loading.vue'
 import getProfile from '@/composables/getProfile'
 import addProduct from '@/composables/products/addProduct'
+import getAllRecipe from '@/composables/recipe/getAllRecipe'
 import store from '@/store'
 import Datepicker from 'vuejs3-datepicker'
 
@@ -114,6 +110,7 @@ export default {
             modalActive.value = !modalActive
             serviceDetails.value = null
         }
+        const listRecipes = ref()
 
         provide('store', store)
 
@@ -123,6 +120,11 @@ export default {
             loading.value = false
             if (error.value === null) {
                 user.value = response.value.userInfo
+            }
+
+            const recipes = await getAllRecipe(userToken)
+            if (recipes.error.value === null) {
+                listRecipes.value = recipes.response.value
             }
         })
 
@@ -158,7 +160,8 @@ export default {
             onScroll,
             user,
             productInfo,
-            saveProduct
+            saveProduct,
+            listRecipes
         }
     }
 }

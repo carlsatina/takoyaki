@@ -26,7 +26,7 @@
                                 </div>
                             </div>
                             <div class="row" v-for="item in cartItems" :key="item.product_id">
-                                <div class="col-sm-10">{{item.product_name}} &ensp; x{{item.quantity}}</div>
+                                <div class="col-sm-10">{{item.product_name}} &ensp; x{{item.quantity}} &ensp; {{ item.quantity * item.price }}</div>
                                 <div class="col-sm-2 text-danger" @click="deleteItem(item)"><mdicon name="trash-can-outline" size="20"/></div>
                             </div>
                             <hr>
@@ -35,13 +35,22 @@
                             </div>
                             <hr>
                             <div class="row">
-                                <div class="col-sm-12">
+                                <div class="col-sm-6">
                                     <span style="font-size: 12px; text-align: left;">Payment Mode</span>
                                     <div class="input-group mt-1" >
                                         <select class="form-select form-select service-form" v-model="payment_mode">
                                             <option value="Cash" selected>Cash</option>
                                             <option value="GCash">G-Cash</option>
                                             <option value="FoodPanda">Food Panda</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <span style="font-size: 12px; text-align: left;">Dine Mode</span>
+                                    <div class="input-group mt-1" >
+                                        <select class="form-select form-select service-form" v-model="dine_mode">
+                                            <option value="Dine-in" selected>Dine-in</option>
+                                            <option value="Takeout">Takeout</option>
                                         </select>
                                     </div>
                                 </div>
@@ -98,6 +107,7 @@ export default {
         const change = ref(0)
         const currentDate = ref(new Date().toLocaleDateString());
         const payment_mode = ref('Cash')
+        const dine_mode = ref('Dine-in')
         const sales_id = ref(0)
 
         onBeforeMount(async() => {
@@ -146,7 +156,8 @@ export default {
                 cartItems.value.push({
                     product_id: id,
                     product_name: param.product_name,
-                    quantity: 1
+                    quantity: 1,
+                    price: param.price
                 })
                 total.value += param.price
             }
@@ -178,7 +189,8 @@ export default {
             change,
             currentDate,
             handleSubmit,
-            payment_mode
+            payment_mode,
+            dine_mode
         }
     }
 }
