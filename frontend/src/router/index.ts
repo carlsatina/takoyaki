@@ -1,3 +1,4 @@
+import { Purchase } from './../../../backend/node_modules/.prisma/client/index.d';
 import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router'
 import Home from '@/views/LandingPage/Home.vue'
 
@@ -21,6 +22,11 @@ import AddIngredient from '@/views/web/Ingredients/AddIngredient.vue'
 // Packaging
 import AddPackaging from '@/views/web/Packaging/AddPackaging.vue'
 
+// Purchase
+import AddPurchase from '@/views/LandingPage/AddPurchase.vue'
+
+// Supplier
+import AddSupplier from '@/views/LandingPage/AddSupplier.vue'
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -94,7 +100,20 @@ const routes: Array<RouteRecordRaw> = [
     component: AddPackaging
   },
   
+  // Purchse
+  // Packaing
+  {
+    path: '/addPurchase',
+    name: 'addPurchase',
+    component: AddPurchase
+  },
 
+  // Supplier
+  {
+    path: '/addSupplier',
+    name: 'addSupplier',
+    component: AddSupplier
+  },
 
 ]
 

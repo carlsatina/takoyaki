@@ -26,7 +26,7 @@
                                 </div>
                             </div>
                             <div class="row" v-for="item in cartItems" :key="item.product_id">
-                                <div class="col-sm-10">{{item.product_name}} &ensp; x{{item.quantity}} &ensp; {{ item.quantity * item.price }}</div>
+                                <div class="col-sm-10">{{item.product_name}} &ensp; x{{item.quantity}} &ensp; ₱({{ item.quantity * item.price }})</div>
                                 <div class="col-sm-2 text-danger" @click="deleteItem(item)"><mdicon name="trash-can-outline" size="20"/></div>
                             </div>
                             <hr>

@@ -18,6 +18,8 @@
                         <span>Settings</span>
                     </div>
                 </div>
+                <div class="row ripple" @click="gotoAddSupplier"><AccountMenu menu="Add Supplier" iconName="pencil-plus-outline"/></div>
+                <div class="row ripple" @click="gotoAddPurchase"><AccountMenu menu="Add Purchase Order" iconName="pencil-plus-outline"/></div>
                 <div class="row ripple" @click="gotoAddProducts"><AccountMenu menu="Add Products" iconName="pencil-plus-outline"/></div>
                 <div class="row ripple" @click="gotoAddIngredient"><AccountMenu menu="Add Ingredient" iconName="pencil-plus-outline"/></div>
                 <div class="row ripple" @click="gotoAddPackaging"><AccountMenu menu="Add Packaging" iconName="pencil-plus-outline"/></div>
@@ -63,6 +65,16 @@
             const router = useRouter()
             provide('store', store)
     
+            const gotoAddSupplier = () => {
+                setTimeout(() => {
+                    router.push('/addSupplier')
+                }, 400)
+            }
+            const gotoAddPurchase = () => {
+                setTimeout(() => {
+                    router.push('/addPurchase')
+                }, 400)
+            }
             const gotoAddPackaging = () => {
                 setTimeout(() => {
                     router.push('/addPackaging')
@@ -109,7 +121,10 @@
                 gotoAddIngredient,
                 gotoAddPackaging,
                 gotoAddRecipe,
-                gotoAccountDetails
+                gotoAccountDetails,
+                gotoAddPurchase,
+                gotoAddSupplier
+                
             }
         }
     }

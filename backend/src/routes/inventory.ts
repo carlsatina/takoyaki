@@ -1,0 +1,20 @@
+import { RequestHandler, Router }from 'express'
+import { Prisma, PrismaClient } from '@prisma/client'
+import {
+    getInventoryByType
+} from '../controller/inventorController'
+
+const makeRouter = (
+    dbClient: PrismaClient,
+    authenticateUser: RequestHandler,
+    uploadLogo: any
+): Router => {
+    const router = Router()
+
+    // Get Inventory by Type
+    router.get('/', authenticateUser, getInventoryByType)
+
+    return router
+}
+
+export default makeRouter
