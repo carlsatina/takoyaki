@@ -13,7 +13,7 @@ const addPurchase = async(req: ExtendedRequest, res: any) => {
               supplier: {
                 connect: { id: params.purchase.supplier_id }
               },
-              purchase_date: new Date("2025-07-06"),
+              purchase_date: params.purchase.date,
               items: {
                 create: params.purchaseItems.map((item: any) => ({
                     category: item.category,

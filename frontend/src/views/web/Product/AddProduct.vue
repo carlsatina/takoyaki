@@ -4,20 +4,31 @@
         <!-- New UI starts here -->
         <div class="card-body home-inner" style="background-color: aliceblue;">
 
+            <div class="row">
+                <div class="col-md-1"></div>
+                <div class="col-md-10  d-flex flex-row justify-content-between align-items-center">
+                    <div class="d-flex flex-row justify-content-start align-items-center">
+                        <mdicon name="arrow-left" @click="router.go(-1)" size="30"/>
+                        <span class="ms-3 fw-bold">Products</span>
+                    </div>
+                </div>
+                <div class="col-md-1"></div>
+            </div>
+            <hr>
             <div class="row mt-4">
-                <div class="col-md-2"></div>
-                <div class="col-md-8 d-flex flex-column justify-content-start">
+                <div class="col-md-1"></div>
+                <div class="col-md-10 d-flex flex-column justify-content-start">
                     <span style="font-size: 12px; text-align: left;">Product Name</span>
                     <!-- <input type="text" class="service-form form-control lh-1" placeholder="" v-model="productInfo.product_name" required/> -->
-                    <select class="form-select" aria-label="Default select example" v-model="productInfo.product_name">
-                        <option :value="ing.name" v-for="ing in listRecipes">{{ ing.name }}</option>
+                    <select class="form-select" aria-label="Default select example" v-model="productInfo.recipe_id" @change="setProductName">
+                        <option :value="ing.id" v-for="ing in listRecipes">{{ ing.name }}</option>
                     </select>
                 </div>
-                <div class="col-md-2"></div>
+                <div class="col-md-1"></div>
             </div>
             <div class="row mt-3">
-                <div class="col-md-2"></div>
-                <div class="col-md-8 d-flex flex-column justify-content-start">
+                <div class="col-md-1"></div>
+                <div class="col-md-10 d-flex flex-column justify-content-start">
                     <span style="font-size: 12px; text-align: left;">Category</span>
                     <div class="input-group mt-1" >
                         <select class="form-select form-select service-form" v-model="productInfo.category">
@@ -27,7 +38,7 @@
                         </select>
                     </div>
                 </div>
-                <div class="col-md-2"></div>
+                <div class="col-md-1"></div>
             </div>
             <!-- <div class="row mt-3">
                 <div class="col-md-2"></div>
@@ -38,27 +49,77 @@
                 <div class="col-md-2"></div>
             </div> -->
             <div class="row mt-3">
-                <div class="col-md-2"></div>
-                <div class="col-md-8 d-flex flex-column justify-content-start">
+                <div class="col-md-1"></div>
+                <div class="col-md-10 d-flex flex-column justify-content-start">
                     <span style="font-size: 12px; text-align: left;">Selling price</span>
                     <input type="text" class="service-form form-control lh-1" placeholder="" v-model="productInfo.sell_price"/>
                 </div>
-                <div class="col-md-2"></div>
+                <div class="col-md-1"></div>
             </div>
             <div class="row mt-3">
-                <div class="col-md-2"></div>
-                <div class="col-md-8 d-flex flex-column justify-content-start">
+                <div class="col-md-1"></div>
+                <div class="col-md-10 d-flex flex-column justify-content-start">
                     <span style="font-size: 12px; text-align: left;">Cost</span>
                     <input type="text" class="service-form form-control lh-1" placeholder="" v-model="productInfo.cost"/>
                 </div>
-                <div class="col-md-2"></div>
+                <div class="col-md-1"></div>
+            </div>
+
+            <!-- // Box (Dine in & Takeout) Checkbox -->
+            <div class="row mt-3">
+                <div class="col-md-1"></div>
+                <div class="col-md-10 d-flex flex-column justify-content-start">
+                    <h6>Packaging</h6>
+                    <div class="bottle-container">
+                        <div class="form-check" v-for="item in boxPackage" :key="item.id">
+                            <input class="form-check-input" type="checkbox" :value="item.id" :id="item.name" v-model="productPackaging">
+                            <label class="form-check-label" :for="item.name">
+                                {{item.name}}
+                            </label>
+                        </div>
+                        <div></div>
+                    </div>
+                </div>
+                <div class="col-md-1"></div>
+            </div>
+
+            <!-- // bottle Checkbox -->
+            <div class="row mt-1">
+                <div class="col-md-1"></div>
+                <div class="col-md-10 d-flex flex-column justify-content-start">
+                    <div class="bottle-container">
+                        <div class="form-check" v-for="item in bottle" :key="item.id">
+                            <input class="form-check-input" type="checkbox" :value="item.id" :id="item.name" v-model="productPackaging">
+                            <label class="form-check-label" :for="item.name">
+                                {{ item.name }}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-1"></div>
+            </div>
+
+            <!-- // CUPS Checkbox -->
+            <div class="row mt-1">
+                <div class="col-md-1"></div>
+                <div class="col-md-10 d-flex flex-column justify-content-start">
+                    <div class="bottle-container">
+                        <div class="form-check" v-for="item in cups" :key="item.id">
+                            <input class="form-check-input" type="checkbox" :value="item.id" :id="item.name" v-model="productPackaging">
+                            <label class="form-check-label" :for="item.name">
+                                {{item.name}}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-1"></div>
             </div>
             <div class="row mt-4 mb-4">
-                <div class="col-md-2"></div>
-                <div class="col-md-8 d-flex flex-row justify-content-center">
+                <div class="col-md-1"></div>
+                <div class="col-md-10 d-flex flex-row justify-content-center">
                     <button type="submit" class="btn btn-secondary shadow-sm w-100">Save</button>
                 </div>
-                <div class="col-md-2"></div>
+                <div class="col-md-1"></div>
             </div>
         </div>
         <!-- New UI ends here -->
@@ -77,6 +138,7 @@ import Loading from '@/components/Loading.vue'
 import getProfile from '@/composables/getProfile'
 import addProduct from '@/composables/products/addProduct'
 import getAllRecipe from '@/composables/recipe/getAllRecipe'
+import getAllPackaging from '@/composables/packaging/getAllPackaging'
 import store from '@/store'
 import Datepicker from 'vuejs3-datepicker'
 
@@ -102,7 +164,8 @@ export default {
             short_description: '',
             sell_price: 0,
             cost: 0,
-            category: ''
+            category: '',
+            recipe_id: 0
         })
 
         const userToken = localStorage.getItem('token')
@@ -111,13 +174,17 @@ export default {
             serviceDetails.value = null
         }
         const listRecipes = ref()
+        const listPackaging = ref()
+        const boxPackage = ref()
+        const bottle = ref()
+        const cups = ref()
+        const productPackaging = ref([])
 
         provide('store', store)
 
         onBeforeMount(async() => {
             loading.value = true
             const { response, error } = await getProfile(userToken)
-            loading.value = false
             if (error.value === null) {
                 user.value = response.value.userInfo
             }
@@ -126,6 +193,17 @@ export default {
             if (recipes.error.value === null) {
                 listRecipes.value = recipes.response.value
             }
+
+            const packaging = await getAllPackaging(userToken)
+            if (packaging.error.value === null) {
+                listPackaging.value = packaging.response.value
+
+                boxPackage.value = listPackaging.value.filter(item => item.name.toLowerCase().includes('box'))
+                bottle.value = listPackaging.value.filter(item => item.name.toLowerCase().includes('bottle'))
+                cups.value = listPackaging.value.filter(item => item.name.toLowerCase().includes('cups'))
+            }
+
+            loading.value = false
         })
 
         const onScroll = ({target: {scrollTop, clientHeight, scrollHeight}}) => {
@@ -141,12 +219,17 @@ export default {
                 console.log("Editing product");
             } else {
                 loading.value = true;
-                const {response, error} = await addProduct(productInfo.value, userToken)
+                const {response, error} = await addProduct(productInfo.value, productPackaging.value, userToken)
                 loading.value = false
                 if (error.value === null) {
                     router.push('/')
                 }
             }
+        }
+
+        const setProductName = () => {
+            const recipe = listRecipes.value.find(item => item.id == productInfo.value.recipe_id)
+            productInfo.value.product_name = recipe.name
         }
         return {
             router,
@@ -161,7 +244,12 @@ export default {
             user,
             productInfo,
             saveProduct,
-            listRecipes
+            listRecipes,
+            setProductName,
+            boxPackage,
+            bottle,
+            cups,
+            productPackaging
         }
     }
 }
@@ -204,14 +292,6 @@ export default {
     text-overflow: ellipsis;
 }
 
-.persons {
-    display: grid;
-    grid-template-columns: 100px 1fr 50px;
-    justify-content: space-between;
-    gap: 1rem;
-    align-items: center;
-}
-
 .service-table:hover {
     background-color: #F1F0E8;
 }
@@ -238,5 +318,16 @@ export default {
 .fade-enter-from,
 .fade-leave-to {
     opacity: 0;
+}
+
+.box-container {
+    display: grid;
+    grid-template-columns: 50% 50%;
+    justify-content:start;
+}
+.bottle-container {
+    display: grid;
+    grid-template-columns: 33% 33% 33%;
+    justify-content:start;
 }
 </style>

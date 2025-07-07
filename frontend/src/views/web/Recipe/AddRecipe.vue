@@ -4,27 +4,35 @@
         <!-- New UI starts here -->
         <div class="card-body home-inner">
 
-            <div class="card-title text-center">
-                <h5>Add Recipe</h5>
+            <div class="row">
+                <div class="col-md-1"></div>
+                <div class="col-md-10  d-flex flex-row justify-content-between align-items-center">
+                    <div class="d-flex flex-row justify-content-start align-items-center">
+                        <mdicon name="arrow-left" @click="router.go(-1)" size="30"/>
+                        <span class="ms-3 fw-bold">Recipes</span>
+                    </div>
+                </div>
+                <div class="col-md-1"></div>
             </div>
+            <hr>
             <div class="row mt-4">
-                <div class="col-md-2"></div>
-                <div class="col-md-8 d-flex flex-column justify-content-start">
+                <div class="col-md-1"></div>
+                <div class="col-md-10 d-flex flex-column justify-content-start">
                     <span style="font-size: 12px; text-align: left;">Recipe Name</span>
                     <input type="text" class="service-form form-control lh-1" placeholder="" v-model="recipeInfo.name" required/>
                 </div>
-                <div class="col-md-2"></div>
+                <div class="col-md-1"></div>
             </div>
             <div class="row mt-3">
-                <div class="col-md-2"></div>
-                <div class="col-md-8 d-flex flex-column justify-content-start">
+                <div class="col-md-1"></div>
+                <div class="col-md-10 d-flex flex-column justify-content-start">
                     <span style="font-size: 12px; text-align: left;">Ingredients </span>
                     <div class="d-flex flex-row justify-content-start" v-for="(item, index) in ingredientsUsed">
                         <div class="input-group mt-1 ms-1">
                             <select class="form-select" aria-label="Default select example" v-model="item.id">
                                 <option :value="ing.id" v-for="ing in listIngredients">{{ ing.name }}</option>
                             </select>
-                            <input type="number" class="form-control" placeholder="Quantity" v-model="item.quantity" step=".001" required />
+                            <input type="number" class="form-control" placeholder="Quantity per order" v-model="item.quantity" step=".001" required />
                             <button class="btn btn-danger btn-sm" type="button" @click="removeIngredient(index)">
                                 <mdicon name="minus" size="15"/>
                             </button>
@@ -33,20 +41,21 @@
                             </button>
                         </div>
                     </div>
+
                 </div>
-                <div class="col-md-2"></div>
+                <div class="col-md-1"></div>
             </div>
             <div class="row mt-4 mb-4">
-                <div class="col-md-2"></div>
-                <div class="col-md-8 d-flex flex-row justify-content-center">
+                <div class="col-md-1"></div>
+                <div class="col-md-10 d-flex flex-row justify-content-center">
                     <button type="submit" class="btn btn-secondary shadow-sm w-100">Save</button>
                 </div>
-                <div class="col-md-2"></div>
+                <div class="col-md-1"></div>
             </div>
 
             <div class="row mt-4">
-                <div class="col-md-2"></div>
-                <div class="col-md-8">
+                <div class="col-md-1"></div>
+                <div class="col-md-10">
                     <table class="table table-striped">
                         <thead class=thead-dark>
                             <tr>
@@ -63,7 +72,7 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="col-md-2"></div>
+                <div class="col-md-1"></div>
             </div>
         </div>
         <!-- New UI ends here -->
@@ -105,7 +114,7 @@ export default {
 
         const ingredientsUsed = ref([{
             id: 1,
-            quantity: 0
+            quantity: null
         }])
         const listRecipe = ref()
         const listIngredients = ref()

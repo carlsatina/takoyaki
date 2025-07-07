@@ -4,8 +4,32 @@
         <!-- New UI starts here -->
         <div class="card-body home-inner">
 
-            <div class="card-title text-center">
-                <h5>Add Purchase order</h5>
+            <div class="row">
+                <div class="col-md-1"></div>
+                <div class="col-md-10  d-flex flex-row justify-content-between align-items-center">
+                    <div class="d-flex flex-row justify-content-start align-items-center">
+                        <mdicon name="arrow-left" @click="router.go(-1)" size="30"/>
+                        <span class="ms-3 fw-bold">Purchase Order</span>
+                    </div>
+                </div>
+                <div class="col-md-1"></div>
+            </div>
+            <hr>
+            <div class="row mt-4">
+                <div class="col-md-1"></div>
+                <div class="col-md-10 d-flex flex-column justify-content-start">
+                    <span style="font-size: 12px; text-align: left;">Purchase Date</span>
+                    <datepicker
+                        :full-month-name="true"
+                        input-class="customClass"
+                        placeholder="Select Date"
+                        :typeable="true"
+                        :hideInput="false"
+                        @input="dateSelected"
+                        :value="purchaseInfo.date"
+                    ></datepicker>
+                </div>
+                <div class="col-md-1"></div>
             </div>
             <div class="row mt-4">
                 <div class="col-md-1"></div>
@@ -125,7 +149,7 @@ export default {
     components: {
         Modal,
         Loading,
-        Datepicker
+        Datepicker,
     },
     setup() {
         const modalActive = ref(false)
@@ -136,6 +160,7 @@ export default {
         const purchaseInfo = ref({
             invoice_no: '',
             supplier_id: 0,
+            date: new Date()
         })
         const listSupplier = ref()
         const listIngredient = ref()
@@ -223,6 +248,10 @@ export default {
                 purchaseItems.value.splice(index, 1)
             }
         }
+
+        const dateSelected = (payload) => {
+            purchaseInfo.value.date = payload
+        }
         return {
             router,
             toggleModal,
@@ -238,7 +267,8 @@ export default {
             listInventory,
             populateInventory,
             addPurchaseItemsRow,
-            removePurchaseItems
+            removePurchaseItems,
+            dateSelected
         }
     }
 }

@@ -1,3 +1,4 @@
+import { Component } from './../../node_modules/@vue/runtime-core/dist/runtime-core.d';
 import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
@@ -14,10 +15,11 @@ import * as mdijs from '@mdi/js'
 
 initFacebookSdk().then(createApp)
 
-createApp(App)
+const app = createApp(App)
     .use(mdiVue, {icons: mdijs})
     .use(vue3GoogleLogin, {
         clientId: process.env.VUE_APP_GOOGLE_CLIENT_ID
     })
     .use(router)
     .mount('#app')
+

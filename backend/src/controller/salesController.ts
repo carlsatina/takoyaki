@@ -1,3 +1,4 @@
+import { ProductPackaging } from './../../node_modules/.prisma/client/index.d';
 import { stringify } from './../../../frontend/node_modules/postcss/lib/postcss.d';
 import { ExtendedRequest } from '../../extendedRequest'
 import prisma from '../../lib/prisma'
@@ -59,10 +60,70 @@ const addSales = async(req: ExtendedRequest, res: any) => {
                 }
             },
             include: {
-                saleItems: true,
+                saleItems:  {
+                    include: {
+                      product: {
+                        include: {
+                          productPackagings: true // Ensure that productPackagings is included here
+                        }
+                      }
+                    }
+                  },
                 user_info: true
             }
         })
+        const saleItems = await prisma.saleItem.findMany({
+            where: { sale_id: sale.id },
+            include: {
+              product: {
+                include: {
+                  recipe: {
+                    include: { recipe_items: { include: { ingredient: true } } }
+                  },
+                  productPackagings: true
+                }
+              }
+            }
+          });
+
+        // For Each Sale Items, Deduct Inventory
+        for (const item of saleItems) {
+            const quantitySold = item.quantity;
+          
+            // Deduct ingredients
+            if (item.product.recipe) {
+                for (const recipeItem of item.product.recipe.recipe_items) {
+                    const deductionAmount = recipeItem.quantity * quantitySold;
+                
+                    await prisma.inventory.update({
+                        where: { ingredient_id: recipeItem.ingredient_id },
+                        data: { current_stock: { decrement: deductionAmount } }
+                    });
+                }
+            }
+          
+            // Deduct packaging from inventory
+            for (const productPackaging of item.product.productPackagings) {
+                const packaging = await prisma.packaging.findUnique({
+                    where: {
+                        id: productPackaging.packaging_id
+                    }
+                })
+                console.log("packaign: ", packaging)
+                if (packaging){
+                    const quantityNeeded = packaging.quantity * quantitySold;
+        
+                    // Deduct the quantity from the inventory for this packaging
+                    await prisma.inventory.update({
+                        where: { packaging_id: packaging.id },
+                        data: {
+                            current_stock: { decrement: quantityNeeded }
+                        }
+                    });
+                }
+            }
+          }
+
         res.status(200).json(sale)
     }
     catch(err) {

@@ -4,16 +4,24 @@
         <!-- New UI starts here -->
         <div class="card-body home-inner">
 
-            <div class="card-title text-center">
-                <h5>Add Packaging</h5>
+            <div class="row">
+                <div class="col-md-1"></div>
+                <div class="col-md-10  d-flex flex-row justify-content-between align-items-center">
+                    <div class="d-flex flex-row justify-content-start align-items-center">
+                        <mdicon name="arrow-left" @click="router.go(-1)" size="30"/>
+                        <span class="ms-3 fw-bold">Packaging</span>
+                    </div>
+                </div>
+                <div class="col-md-1"></div>
             </div>
+            <hr>
             <div class="row mt-4">
-                <div class="col-md-2"></div>
-                <div class="col-md-8 d-flex flex-column justify-content-start">
+                <div class="col-md-1"></div>
+                <div class="col-md-10 d-flex flex-column justify-content-start">
                     <span style="font-size: 12px; text-align: left;">Packaging Name</span>
                     <input type="text" class="service-form form-control lh-1" placeholder="" v-model="packagingInfo.name" required/>
                 </div>
-                <div class="col-md-2"></div>
+                <div class="col-md-1"></div>
             </div>
             <!-- <div class="row mt-3">
                 <div class="col-md-2"></div>
@@ -24,24 +32,24 @@
                 <div class="col-md-2"></div>
             </div> -->
             <div class="row mt-3">
-                <div class="col-md-2"></div>
-                <div class="col-md-8 d-flex flex-column justify-content-start">
+                <div class="col-md-1"></div>
+                <div class="col-md-10 d-flex flex-column justify-content-start">
                     <span style="font-size: 12px; text-align: left;">Quantity per Product</span>
                     <input type="number" class="service-form form-control lh-1" placeholder="" v-model="packagingInfo.quantity" required/>
                 </div>
-                <div class="col-md-2"></div>
+                <div class="col-md-1"></div>
             </div>
             <div class="row mt-4 mb-4">
-                <div class="col-md-2"></div>
-                <div class="col-md-8 d-flex flex-row justify-content-center">
+                <div class="col-md-1"></div>
+                <div class="col-md-10 d-flex flex-row justify-content-center">
                     <button type="submit" class="btn btn-secondary shadow-sm w-100">Save</button>
                 </div>
-                <div class="col-md-2"></div>
+                <div class="col-md-1"></div>
             </div>
 
             <div class="row mt-4">
-                <div class="col-md-2"></div>
-                <div class="col-md-8">
+                <div class="col-md-1"></div>
+                <div class="col-md-10">
                     <table class="table table-striped">
                         <thead class=thead-dark>
                             <tr>
@@ -60,7 +68,7 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="col-md-2"></div>
+                <div class="col-md-1"></div>
             </div>
         </div>
         <!-- New UI ends here -->

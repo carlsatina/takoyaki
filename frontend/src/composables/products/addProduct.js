@@ -1,16 +1,19 @@
 import { ref } from 'vue'
 
-const addProduct = async(products, token) => {
+const addProduct = async(products, packaging, token) => {
     const response = ref(null)
     const error = ref(null)
 
     const bearer = "Bearer " + token
+
+    console.log("packaing: ", packaging)
     try {
         const reqOptions = {
             method: "POST",
             headers: {"Content-Type":"application/json", "Authorization":bearer},
             body: JSON.stringify({
-                Products: products
+                Products: products,
+                Packaging: packaging
             })
         }
         // const data = await fetch("http://localhost:5000/services", reqOptions)

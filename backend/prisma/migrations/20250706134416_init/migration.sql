@@ -47,29 +47,37 @@ CREATE TABLE "expense" (
 );
 
 -- CreateTable
-CREATE TABLE "suppliers" (
-    "supplier_id" SERIAL NOT NULL,
-    "user_id" INTEGER NOT NULL,
-    "supplier_name" TEXT NOT NULL,
-    "supplier_address" TEXT NOT NULL,
-    "supplier_email" TEXT NOT NULL,
-    "supplier_contact_numbers" TEXT[],
-    "website" TEXT,
+CREATE TABLE "supplier" (
+    "id" SERIAL NOT NULL,
+    "name" TEXT NOT NULL,
+    "contact_info" TEXT,
+    "address" TEXT,
 
-    CONSTRAINT "suppliers_pkey" PRIMARY KEY ("supplier_id")
+    CONSTRAINT "supplier_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
-CREATE TABLE "purchases" (
-    "purchase_id" SERIAL NOT NULL,
-    "supplier_id" INTEGER NOT NULL,
-    "user_id" INTEGER NOT NULL,
-    "quantity" INTEGER NOT NULL,
-    "cost" INTEGER NOT NULL,
-    "total_amount" INTEGER NOT NULL,
-    "purchase_date" TIMESTAMP(3),
+CREATE TABLE "purchase" (
+    "id" SERIAL NOT NULL,
+    "invoice_number" TEXT,
+    "supplier_id" INTEGER,
+    "purchase_date" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    CONSTRAINT "purchases_pkey" PRIMARY KEY ("purchase_id")
+    CONSTRAINT "purchase_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "purchase_item" (
+    "id" SERIAL NOT NULL,
+    "purchase_id" INTEGER NOT NULL,
+    "category" TEXT NOT NULL,
+    "quantity" DOUBLE PRECISION NOT NULL,
+    "unit_price" DOUBLE PRECISION NOT NULL,
+    "total_price" DOUBLE PRECISION NOT NULL,
+    "ingredient_id" INTEGER,
+    "packaging_id" INTEGER,
+
+    CONSTRAINT "purchase_item_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -146,6 +154,12 @@ CREATE UNIQUE INDEX "user_info_google_id_key" ON "user_info"("google_id");
 CREATE UNIQUE INDEX "user_info_email_key" ON "user_info"("email");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "supplier_name_key" ON "supplier"("name");
+
+-- CreateIndex
+CREATE UNIQUE INDEX "purchase_invoice_number_key" ON "purchase"("invoice_number");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "product_recipe_id_key" ON "product"("recipe_id");
 
 -- CreateIndex
@@ -170,13 +184,16 @@ ALTER TABLE "sale_item" ADD CONSTRAINT "sale_item_product_id_fkey" FOREIGN KEY (
 ALTER TABLE "expense" ADD CONSTRAINT "expense_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "user_info"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "suppliers" ADD CONSTRAINT "suppliers_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "user_info"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "purchase" ADD CONSTRAINT "purchase_supplier_id_fkey" FOREIGN KEY ("supplier_id") REFERENCES "supplier"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "purchases" ADD CONSTRAINT "purchases_supplier_id_fkey" FOREIGN KEY ("supplier_id") REFERENCES "suppliers"("supplier_id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "purchase_item" ADD CONSTRAINT "purchase_item_purchase_id_fkey" FOREIGN KEY ("purchase_id") REFERENCES "purchase"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "purchases" ADD CONSTRAINT "purchases_user_id_fkey" FOREIGN KEY ("user_id") REFERENCES "user_info"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "purchase_item" ADD CONSTRAINT "purchase_item_ingredient_id_fkey" FOREIGN KEY ("ingredient_id") REFERENCES "ingredient"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "purchase_item" ADD CONSTRAINT "purchase_item_packaging_id_fkey" FOREIGN KEY ("packaging_id") REFERENCES "packaging"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "product" ADD CONSTRAINT "product_recipe_id_fkey" FOREIGN KEY ("recipe_id") REFERENCES "recipe"("id") ON DELETE SET NULL ON UPDATE CASCADE;

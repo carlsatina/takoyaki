@@ -109,10 +109,20 @@ model Product {
   saleItems    SaleItem[]
   recipe       Recipe?    @relation(fields: [recipe_id], references: [id])
   recipe_id    Int?       @unique
-  Packaging    Packaging? @relation(fields: [packaging_id], references: [id])
-  packaging_id Int?       @unique
+
+  productPackagings ProductPackaging[]
 
   @@map("product")
+}
+
+model ProductPackaging {
+  product      Product   @relation(fields: [product_id], references: [product_id])
+  product_id   Int
+  packaging    Packaging @relation(fields: [packaging_id], references: [id])
+  packaging_id Int
+
+  @@id([product_id, packaging_id])
+  @@map("product_packaging")
 }
 
 model Recipe {
@@ -164,10 +174,11 @@ model Inventory {
 model Packaging {
   id           Int            @id @default(autoincrement())
   name         String
-  product      Product[]
   inventory    Inventory?
   quantity     Float // e.g. 1 cup per sale
   PurchaseItem PurchaseItem[]
+
+  productPackagings ProductPackaging[]
 
   @@map("packaging")
 }
