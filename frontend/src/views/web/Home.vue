@@ -27,7 +27,7 @@
         <div class="dashboard">
             <div class="card" style="borderLeft: 6px solid #28a745">
                 <div class="d-flex flex-row mt-2 align-items-center">
-                    <div><mdicon name="currency-usd" size="30" style="color: #28a745;"></mdicon> </div>
+                    <div><mdicon name="currency-php" size="30" style="color: #28a745;"></mdicon> </div>
                     <div class="value fw-bold fs-4">{{ netSales }}</div>
                 </div>
                 <div class="info pt-2">
@@ -48,7 +48,7 @@
             <div class="card" style="borderLeft: 6px solid #007bff">
                 <div class="d-flex flex-row mt-2 align-items-center">
                     <div> <mdicon name="finance" size="30" style="color: #007bff"></mdicon></div>
-                    <div class="value fw-bold fs-4 ms-1">{{ 0 }}</div>
+                    <div class="value fw-bold fs-4 ms-1">{{ profit }}</div>
                 </div>
                 <div class="info pt-2">
                     <div class="label text-muted" style="font-size: 13px">Profit</div>
@@ -72,7 +72,7 @@
                     <div class="">
                         {{item.name}} 
                         <div class="text-muted" v-if="item.category === 'Takoyaki'">
-                            <span class="me-1">₱{{item.price}}</span>x{{item.totalSold}} ({{item.totalSold * 3}})
+                            <span class="me-1">₱{{item.price}}</span>x{{item.totalSold}} ({{item.totalSold * 4}})
                         </div>
                         <div class="text-muted" v-else>
                             <span class="me-1">₱{{item.price}}</span>x{{item.totalSold}}
@@ -94,7 +94,7 @@
                     <div class="">
                         Takoyaki
                         <div class="text-muted">
-                            x{{stats.Takoyaki.totalSold}} ({{stats.Takoyaki.totalSold * 3}})
+                            x{{stats.Takoyaki.totalSold}} ({{stats.Takoyaki.totalSold * 4}})
                         </div>
                     </div>
                     <div class="fw-bold">₱{{stats.Takoyaki.totalRevenue}} </div>
@@ -176,6 +176,7 @@ export default {
         const receipts = ref(0)
         const netSales = ref(0)
         const paymentMode = ref()
+        const profit = ref(0)
         
         const stats = ref({
             "Buko": 0,
@@ -210,6 +211,7 @@ export default {
                 const { response, error } = await getSalesReport(target, target, userToken)
                 if (error.value === null) {
                     netSales.value = response.value.reduce((sum, item) => sum + item.totalRevenue, 0)
+                    profit.value = response.value.reduce((sum, item) => sum + item.totalProfit, 0)
                     salesReport.value = response.value
 
                     if (salesReport.value.length > 0) {
@@ -241,6 +243,7 @@ export default {
                 const { response, error } = await getSalesReport(start, end, userToken)
                 if (error.value === null) {
                     netSales.value = response.value.reduce((sum, item) => sum + item.totalRevenue, 0)
+                    profit.value = response.value.reduce((sum, item) => sum + item.totalProfit, 0)
                     salesReport.value = response.value
 
                     updateSales()
@@ -260,6 +263,7 @@ export default {
                 const { response, error } = await getSalesReport(start, end, userToken)
                 if (error.value === null) {
                     netSales.value = response.value.reduce((sum, item) => sum + item.totalRevenue, 0)
+                    profit.value = response.value.reduce((sum, item) => sum + item.totalProfit, 0)
                     salesReport.value = response.value
 
                     updateSales()
@@ -341,7 +345,8 @@ export default {
             receipts,
             netSales,
             stats,
-            paymentMode
+            paymentMode,
+            profit
 
         }
     }

@@ -6,7 +6,6 @@ const addPurchase = async(req: ExtendedRequest, res: any) => {
 
     try {
 
-        console.log("params : ", params)
         const createdPurchase = await prisma.purchase.create({
             data: {
               invoice_number: params.purchase.invoice_no,

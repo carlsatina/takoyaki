@@ -2,7 +2,7 @@
 <nav class="navbar sticky-top navbar-expand-lg" style="background-color: lightslategray;">
     <div class="container-fluid" v-if="isPlatformMobile">
         <div class="d-flex flex-row justify-content-start align-items-center mt-5">
-            <img src="@/assets/female-avatar.png" width="60" style="border-radius: 50%;">
+            <img src="@/assets/takoyaki-circle.png" width="60" style="border-radius: 50%;">
             <div class="d-flex flex-column justify-content-start align-items-start ms-3 text-light">
                 <div v-if="!store.state.isUserLoggedIn">
                     <span class="fw-bold" >Guest</span><br>

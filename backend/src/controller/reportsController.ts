@@ -109,6 +109,9 @@ const getSalesReport = async(req: any, res: any) => {
         const totalRevenue = product.saleItems.reduce(
           (sum, item) => sum + (item.quantity * item.unit_price), 0
         );
+        const totalProfit = product.saleItems.reduce(
+          (sum, item) => sum + (item.quantity * product.cost), 0
+        );
   
         return {
           productId: product.product_id,
@@ -117,6 +120,7 @@ const getSalesReport = async(req: any, res: any) => {
           price: product.price,
           totalSold,
           totalRevenue,
+          totalProfit,
           image: product.image
         };
       });

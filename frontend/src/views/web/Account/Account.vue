@@ -18,12 +18,14 @@
                         <span>Settings</span>
                     </div>
                 </div>
-                <div class="row ripple" @click="gotoAddSupplier"><AccountMenu menu="Add Supplier" iconName="pencil-plus-outline"/></div>
-                <div class="row ripple" @click="gotoAddPurchase"><AccountMenu menu="Add Purchase Order" iconName="pencil-plus-outline"/></div>
-                <div class="row ripple" @click="gotoAddProducts"><AccountMenu menu="Add Products" iconName="pencil-plus-outline"/></div>
-                <div class="row ripple" @click="gotoAddIngredient"><AccountMenu menu="Add Ingredient" iconName="pencil-plus-outline"/></div>
-                <div class="row ripple" @click="gotoAddPackaging"><AccountMenu menu="Add Packaging" iconName="pencil-plus-outline"/></div>
-                <div class="row ripple" @click="gotoAddRecipe"><AccountMenu menu="Add Recipe" iconName="pencil-plus-outline"/></div>
+                <div v-if="store.state.isUserAdmin">
+                    <div class="row ripple" @click="gotoAddSupplier"><AccountMenu menu="Add Supplier" iconName="pencil-plus-outline"/></div>
+                    <div class="row ripple" @click="gotoAddPurchase"><AccountMenu menu="Add Purchase Order" iconName="pencil-plus-outline"/></div>
+                    <div class="row ripple" @click="gotoAddProducts"><AccountMenu menu="Add Products" iconName="pencil-plus-outline"/></div>
+                    <div class="row ripple" @click="gotoAddIngredient"><AccountMenu menu="Add Ingredient" iconName="pencil-plus-outline"/></div>
+                    <div class="row ripple" @click="gotoAddPackaging"><AccountMenu menu="Add Packaging" iconName="pencil-plus-outline"/></div>
+                    <div class="row ripple" @click="gotoAddRecipe"><AccountMenu menu="Add Recipe" iconName="pencil-plus-outline"/></div>
+                </div>
                 <div class="row ripple" @click="gotoAccountDetails"><AccountMenu menu="Account" iconName="account-cog-outline"/></div>
             </div>
     
@@ -36,13 +38,7 @@
             <div class="row"><AccountMenu menu="Become a service dealer" iconName="archive-star-outline"/></div>
             <div class="row"><AccountMenu menu="Support" iconName="lifebuoy"/></div>
             <div class="row"><AccountMenu menu="Privacy Policy" iconName="lock-outline"/></div>
-    
-            <div class="row mt-5">
-                <div class="col-md-12 fw-bold fs-5">
-                    <span>Others</span>
-                </div>
-            </div>
-            <div class="row" @click="logout"><AccountMenu menu="Logout" iconName="logout"/></div>
+
         </div>
     
     </div>

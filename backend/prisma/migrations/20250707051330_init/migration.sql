@@ -89,9 +89,16 @@ CREATE TABLE "product" (
     "price" DOUBLE PRECISION NOT NULL,
     "image" TEXT,
     "recipe_id" INTEGER,
-    "packaging_id" INTEGER,
 
     CONSTRAINT "product_pkey" PRIMARY KEY ("product_id")
+);
+
+-- CreateTable
+CREATE TABLE "product_packaging" (
+    "product_id" INTEGER NOT NULL,
+    "packaging_id" INTEGER NOT NULL,
+
+    CONSTRAINT "product_packaging_pkey" PRIMARY KEY ("product_id","packaging_id")
 );
 
 -- CreateTable
@@ -163,9 +170,6 @@ CREATE UNIQUE INDEX "purchase_invoice_number_key" ON "purchase"("invoice_number"
 CREATE UNIQUE INDEX "product_recipe_id_key" ON "product"("recipe_id");
 
 -- CreateIndex
-CREATE UNIQUE INDEX "product_packaging_id_key" ON "product"("packaging_id");
-
--- CreateIndex
 CREATE UNIQUE INDEX "inventory_ingredient_id_key" ON "inventory"("ingredient_id");
 
 -- CreateIndex
@@ -199,7 +203,10 @@ ALTER TABLE "purchase_item" ADD CONSTRAINT "purchase_item_packaging_id_fkey" FOR
 ALTER TABLE "product" ADD CONSTRAINT "product_recipe_id_fkey" FOREIGN KEY ("recipe_id") REFERENCES "recipe"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "product" ADD CONSTRAINT "product_packaging_id_fkey" FOREIGN KEY ("packaging_id") REFERENCES "packaging"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "product_packaging" ADD CONSTRAINT "product_packaging_product_id_fkey" FOREIGN KEY ("product_id") REFERENCES "product"("product_id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "product_packaging" ADD CONSTRAINT "product_packaging_packaging_id_fkey" FOREIGN KEY ("packaging_id") REFERENCES "packaging"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "recipe_item" ADD CONSTRAINT "recipe_item_recipe_id_fkey" FOREIGN KEY ("recipe_id") REFERENCES "recipe"("id") ON DELETE RESTRICT ON UPDATE CASCADE;

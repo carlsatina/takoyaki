@@ -6,7 +6,7 @@
         <span>Dashboard</span>
       </router-link>
     </div>
-    <div class="bloc-icon w-100">
+    <div class="bloc-icon w-100" v-if="!store.state.isUserAdmin">
       <router-link to="/sales"  class="icon w-100 p-3 text-center">
         <mdicon name="cash" size="30"/><br>
         <span>Sales</span>
@@ -16,7 +16,7 @@
     <div class="bloc-icon w-100" v-if="store.state.isUserAdmin">
       <router-link to="/listProduct" class="icon w-100 p-3 text-center">
         <mdicon name="playlist-check" size="30" /><br>
-        <span>Items</span>
+        <span>Inventory</span>
       </router-link>
     </div>
 
