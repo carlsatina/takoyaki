@@ -1,4 +1,3 @@
-import { Component } from './../../node_modules/@vue/runtime-core/dist/runtime-core.d';
 import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'

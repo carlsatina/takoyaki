@@ -1,7 +1,7 @@
 {
-  "name": "template",
+  "name": "takoyaki",
   "version": "0.1.0",
-  "description": "template backend API",
+  "description": "takoyaki backend API",
   "main": "index.js",
   "engines": {
     "node": "22.x"
@@ -10,13 +10,13 @@
     "build": "npx prisma generate && npx tsc",
     "start": "node index.js",
     "prod": "concurrently \"npx tsc --watch\" \"nodemon -q dist/index.js\"",
-    "dev": "NODE_ENV=development nodemon index.ts",
+    "dev": "cross-env NODE_ENV=development nodemon index.ts",
     "test": "echo \"Error: no test specified\" && exit 1",
     "postinstall": "prisma generate"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/carlsatina/template.git"
+    "url": "git+https://github.com/carlsatina/takoyaki-pos.git"
   },
   "keywords": [
     "HealthRecords"
@@ -24,11 +24,11 @@
   "author": "RC Satina",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/carlsatina/template/issues"
+    "url": "https://github.com/carlsatina/takoyaki-pos/issues"
   },
-  "homepage": "https://github.com/carlsatina/tempate#readme",
+  "homepage": "https://github.com/carlsatina/takoyaki-pos#readme",
   "dependencies": {
-    "@prisma/client": "^6.9.0",
+    "@prisma/client": "^6.11.1",
     "@types/multer": "^1.4.9",
     "bcrypt": "^5.1.1",
     "cors": "^2.8.5",
@@ -52,8 +52,9 @@
     "@types/swagger-jsdoc": "^6.0.3",
     "@types/swagger-ui-express": "^4.1.6",
     "concurrently": "^8.2.1",
+    "cross-env": "^7.0.3",
     "nodemon": "^3.0.1",
-    "prisma": "^6.9.0",
+    "prisma": "^6.11.1",
     "typescript": "^5.2.2"
   }
 }
