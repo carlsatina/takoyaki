@@ -66,12 +66,15 @@ export default {
 
         onBeforeMount(async() => {
             loading.value = true
-            const { response, error } = await getProfile(userToken)
+    
+            getProfile(response.value.token)
+            .then((data) => {
+                if (data.error.value === null) {
+                    store.methods.setUserAdmin(data.response.value.userInfo.is_admin)
+                    user.value = data.response.value.userInfo
+                }
+            })
             loading.value = false
-            if (error.value === null) {
-                user.value = response.value.userInfo
-                console.log("profile: ", user.value)
-            }
         })
 
         const onScroll = ({target: {scrollTop, clientHeight, scrollHeight}}) => {

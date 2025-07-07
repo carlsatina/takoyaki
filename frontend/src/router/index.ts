@@ -11,6 +11,7 @@ import AccountDetails from '@/views/LandingPage/AccountDetails.vue'
 
 // Sales
 import Sales from '@/views/LandingPage/Sales.vue'
+import SalesByItem from '@/views/LandingPage/SalesByItem.vue'
 
 // Product
 import AddProduct from '@/views/LandingPage/AddProduct.vue'
@@ -28,6 +29,9 @@ import AddPurchase from '@/views/LandingPage/AddPurchase.vue'
 
 // Supplier
 import AddSupplier from '@/views/LandingPage/AddSupplier.vue'
+
+// Inventory
+import ListInventory from '@/views/LandingPage/ListInventory.vue'
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -81,6 +85,11 @@ const routes: Array<RouteRecordRaw> = [
     name: 'sales',
     component: Sales
   },
+  {
+    path: '/salesByItem',
+    name: 'salesByItem',
+    component: SalesByItem
+  },
 
   // Ingredient & Recipe
   {
@@ -114,6 +123,13 @@ const routes: Array<RouteRecordRaw> = [
     path: '/addSupplier',
     name: 'addSupplier',
     component: AddSupplier
+  },
+
+  // Inventory
+  {
+    path: '/listInventory',
+    name: 'listInventory',
+    component: ListInventory
   },
 
 ]

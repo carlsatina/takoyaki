@@ -14,7 +14,7 @@
     </div>
 
     <div class="bloc-icon w-100" v-if="store.state.isUserAdmin">
-      <router-link to="/listProduct" class="icon w-100 p-3 text-center">
+      <router-link to="/listInventory" class="icon w-100 p-3 text-center">
         <mdicon name="playlist-check" size="30" /><br>
         <span>Inventory</span>
       </router-link>

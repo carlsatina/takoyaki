@@ -1,6 +1,4 @@
-import { ExtendedRequest } from '../../extendedRequest'
 import prisma from '../../lib/prisma'
-
 
 const getInventoryByType = async(req: any, res: any) => {
     
@@ -9,6 +7,9 @@ const getInventoryByType = async(req: any, res: any) => {
     const result = await prisma.inventory.findMany({
         where: {
             type: params
+        },
+        orderBy: {
+            id: 'asc'
         }
     })
     res.status(200).json(result)

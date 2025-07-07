@@ -102,7 +102,10 @@ const addSales = async(req: ExtendedRequest, res: any) => {
                 // TODO: This is just a temporary checking for bottle and cups and dine-in takeout mode.
                 if (packaging && packaging.name.includes(dine_mode) || 
                     packaging?.name.toLowerCase().includes('bottle') ||
-                    packaging?.name.toLowerCase().includes('cups')){
+                    packaging?.name.toLowerCase().includes('cups') ||
+                    packaging?.name.toLowerCase().includes('cover') ||
+                    packaging?.name.toLowerCase().includes('stick')
+                ){
                     const quantityNeeded = packaging.quantity * quantitySold;
         
                     // Deduct the quantity from the inventory for this packaging

@@ -21,7 +21,7 @@
         <button type="submit" class="btn shadow-sm" @click="nextPeriod"><mdicon name="chevron-double-right"></mdicon></button>
         <!-- <button @click="nextPeriod">Forward ▶</button> -->
       </div>
-  
+
       <!-- Sales Cards -->
 
         <div class="dashboard">
@@ -58,11 +58,11 @@
         </div>
 
         <!-- Items sold  -->
-        <h6 class="text-center mt-3">-- Items sold --</h6>
-        <div class="shadow">
-            <div class="" v-for="item in salesReport" :key="item.product_id">
+        <div class="shadow mt-3" v-if="salesReport && salesReport.length > 0">
+        <h5 class="text-center pt-2 fw-bold">Sold by Items</h5>
+            <div class="pb-2" v-for="item in salesReport" :key="item.product_id">
                 <div class="solid-line"></div>
-                <div class="items-container text-start">
+                <div class="items-container text-start" @click="router.push('/salesByItem')">
                     <div v-if="item.category === 'Takoyaki'">
                         <img src="@/assets/takoyaki-circle.png" width="50">
                     </div>
@@ -84,8 +84,8 @@
         </div>
 
         <!-- Sold by Category -->
-        <h6 class="text-center mt-3">-- Sold by Category --</h6>
-        <div class="shadow">
+        <div class="shadow mt-3" v-if="salesReport && salesReport.length > 0">
+        <h5 class="text-center pt-2 fw-bold">Sold by Category</h5>
             <div class="">
                 <div class="solid-line"></div>
                 
@@ -100,7 +100,7 @@
                     <div class="fw-bold">₱{{stats.Takoyaki.totalRevenue}} </div>
                 </div>
             </div>
-            <div class="">
+            <div class="pb-2">
                 <div class="solid-line"></div>
                 
                 <div class="items-container text-start">
@@ -117,17 +117,17 @@
         </div>
 
         <!-- Sold by Payment Mode -->
-        <h6 class="text-center mt-3">-- Sold by Payment mode --</h6>
-        <div class="shadow">
+        <div class="shadow mt-3" v-if="salesReport && salesReport.length > 0">
+        <h5 class="text-center pt-2 fw-bold">Sold by Payment mode</h5>
             <div class="" v-for="item in paymentMode">
                 <div class="solid-line"></div>
                 <div class="items-container text-start">
-                    <div v-if="item.paymentMode === 'Cash'">
-                        <img src="@/assets/cash-peso.png" width="50">
+                    <div class="ms-1" v-if="item.paymentMode === 'Cash'">
+                        <img src="@/assets/cash-peso.png" width="40">
                     </div>
-                    <div v-else>
-                        <img src="@/assets/g-cash.png" width="50" v-if="item.paymentMode === 'GCash'">
-                        <img src="@/assets/foodpanda.png" width="50" v-else>
+                    <div class="ms-2" v-else>
+                        <img src="@/assets/g-cash.png" width="40" v-if="item.paymentMode === 'GCash'">
+                        <img src="@/assets/foodpanda.png" width="40" v-else>
                     </div>
                     <div class="">
                         {{item.paymentMode}} 
@@ -153,6 +153,7 @@ import getSalesReport from '@/composables/reports/getSalesReport'
 import getNumberOfReceipts from '@/composables/reports/getNumberOfReceipts'
 import getSalesByPaymentMode from '@/composables/reports/getSalesByPaymentMode'
 import store from '@/store'
+import {format} from 'date-fns'
 
 export default {
     name: "HomeWeb",
@@ -170,7 +171,7 @@ export default {
         const router = useRouter()
         const currentDate = ref(new Date())
         const viewMode = ref('daily')
-        const salesReport = ref()
+        const salesReport = ref(null)
         const loading = ref(false)
         const userToken = localStorage.getItem('token')
         const receipts = ref(0)
@@ -182,7 +183,6 @@ export default {
             "Buko": 0,
             "Takoyaki": 0
         })
-
 
         onBeforeMount(async() => {
 
@@ -217,7 +217,8 @@ export default {
                     if (salesReport.value.length > 0) {
                         updateSales()
                     }
-                    salesReport.value = response.value.slice(0, 2)
+
+                    salesReport.value = response.value.slice(0, 3)
                 }
 
                 const recptCount = await getNumberOfReceipts(target, target, userToken)
@@ -346,8 +347,8 @@ export default {
             netSales,
             stats,
             paymentMode,
-            profit
-
+            profit,
+            router
         }
     }
 }

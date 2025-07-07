@@ -19,12 +19,12 @@
                     </div>
                 </div>
                 <div v-if="store.state.isUserAdmin">
-                    <div class="row ripple" @click="gotoAddSupplier"><AccountMenu menu="Add Supplier" iconName="pencil-plus-outline"/></div>
-                    <div class="row ripple" @click="gotoAddPurchase"><AccountMenu menu="Add Purchase Order" iconName="pencil-plus-outline"/></div>
-                    <div class="row ripple" @click="gotoAddProducts"><AccountMenu menu="Add Products" iconName="pencil-plus-outline"/></div>
-                    <div class="row ripple" @click="gotoAddIngredient"><AccountMenu menu="Add Ingredient" iconName="pencil-plus-outline"/></div>
-                    <div class="row ripple" @click="gotoAddPackaging"><AccountMenu menu="Add Packaging" iconName="pencil-plus-outline"/></div>
-                    <div class="row ripple" @click="gotoAddRecipe"><AccountMenu menu="Add Recipe" iconName="pencil-plus-outline"/></div>
+                    <div class="row ripple" @click="gotoAddSupplier"><AccountMenu menu="Add Supplier" iconName="face-agent"/></div>
+                    <div class="row ripple" @click="gotoAddPurchase"><AccountMenu menu="Add Purchase Order" iconName="button-pointer"/></div>
+                    <div class="row ripple" @click="gotoAddProducts"><AccountMenu menu="Add Products" iconName="feather"/></div>
+                    <div class="row ripple" @click="gotoAddIngredient"><AccountMenu menu="Add Ingredient" iconName="food-outline"/></div>
+                    <div class="row ripple" @click="gotoAddPackaging"><AccountMenu menu="Add Packaging" iconName="package-variant"/></div>
+                    <div class="row ripple" @click="gotoAddRecipe"><AccountMenu menu="Add Recipe" iconName="bowl-mix-outline"/></div>
                 </div>
                 <div class="row ripple" @click="gotoAccountDetails"><AccountMenu menu="Account" iconName="account-cog-outline"/></div>
             </div>

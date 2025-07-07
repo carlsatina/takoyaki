@@ -1,5 +1,3 @@
-import { stringify } from './../../../frontend/node_modules/postcss/lib/postcss.d';
-import { ExtendedRequest } from '../../extendedRequest'
 import prisma from '../../lib/prisma'
 
 const getSalesByPaymentMode = async(req: any, res: any) => {
@@ -96,7 +94,12 @@ const getSalesReport = async(req: any, res: any) => {
             select: {
               quantity: true,
               unit_price: true,
-              sale_id: true
+              sale_id: true,
+              sale: {
+                select: {
+                  date: true
+                }
+              }
             }
           }
         }

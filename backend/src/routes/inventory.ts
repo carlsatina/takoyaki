@@ -1,8 +1,8 @@
 import { RequestHandler, Router }from 'express'
 import { Prisma, PrismaClient } from '@prisma/client'
-import {
-    getInventoryByType
-} from '../controller/inventorController'
+import { 
+    getInventoryByType 
+} from '../controller/inventoryController'
 
 const makeRouter = (
     dbClient: PrismaClient,
