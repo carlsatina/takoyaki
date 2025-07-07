@@ -1,6 +1,7 @@
-import { Purchase } from './../../../backend/node_modules/.prisma/client/index.d';
 import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router'
 import Home from '@/views/LandingPage/Home.vue'
+
+import store from '@/store'
 
 // Auth 
 import Login from '@/views/LandingPage/Login.vue'
@@ -120,6 +121,20 @@ const routes: Array<RouteRecordRaw> = [
 const router = createRouter({
   history: createWebHistory(process.env.BASE_URL),
   routes
+})
+
+router.beforeEach((to: any, from: any, next: any) => {
+  const isLoggedIn = store.state.isUserLoggedIn
+
+  if (to.meta.requiresAuth && !store.state.isUserLoggedIn) {
+    next('/login')
+  } else if (to.meta.requiresAuth && !store.state.isUserAdmin) {
+    next('/')
+  } else if (to.meta.requiresAuth && store.state.isUserAdmin) {
+    next('/admin')
+  } else {
+    next()
+  }
 })
 
 export default router

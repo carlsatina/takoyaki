@@ -121,16 +121,19 @@ export default {
                     errorMsg.value = response.value.message
                 } else {
                     store.methods.loginUser(response.value.token)
-                    const prof = await getProfile(response.value.token)
+                    getProfile(response.value.token)
+                    .then((data) => {
+                        if (data.error.value === null) {
+                            store.methods.setUserAdmin(data.response.value.userInfo.is_admin)
 
-                    if (prof.error.value === null) {
-                        store.methods.setUserAdmin(prof.response.value.userInfo.is_admin)
-                    }
-                    if (prof.response.value.userInfo.is_admin) {
-                        router.push('/admin')
-                    } else {
-                        router.push('/')
-                    }
+                            if (data.response.value.userInfo.is_admin) {
+                                router.push('/admin')
+                            } else {
+                                router.push('/')
+                            }
+                        }
+                    })
+
                 }
 
             }
