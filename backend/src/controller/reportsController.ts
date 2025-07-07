@@ -1,4 +1,5 @@
 import prisma from '../../lib/prisma'
+import { startOfHour, format } from 'date-fns'
 
 const getSalesByPaymentMode = async(req: any, res: any) => {
     const { startDate, endDate } = req.query
@@ -133,9 +134,54 @@ const getSalesReport = async(req: any, res: any) => {
 
 }
 
+const getSalesByHour = async(req: any, res: any) => {
+    const { startDate, endDate } = req.query
+
+    const startDateObj = new Date(startDate)
+    startDateObj.setHours(0, 0, 0, 0)
+
+    const adjustedEndDate = new Date(endDate)
+    adjustedEndDate.setHours(23, 59, 59, 999)
+
+    const sales = await prisma.sale.findMany({
+      where: {
+        date: {
+            gte: startDateObj,
+            lt: adjustedEndDate
+        }
+      },
+      select: {
+        date: true,
+        total: true
+      }
+    });
+
+    // Aggregate sales per hour
+    const hourlyMap: any = {};
+
+    for (const sale of sales) {
+      const hourLabel = format(sale.date, 'ha').toLocaleLowerCase();
+
+      if (!hourlyMap[hourLabel]) {
+        hourlyMap[hourLabel] = 0;
+      }
+
+      hourlyMap[hourLabel] += sale.total;
+    }
+
+    // Convert map to array
+    const result = Object.entries(hourlyMap).map(([saleDate, totalRevenue]) => ({
+      saleDate,
+      totalRevenue,
+    }));
+
+    res.status(200).json(result)  
+
+}
 
 export {
     getSalesReport,
     getNumberOfReceipts,
-    getSalesByPaymentMode
+    getSalesByPaymentMode,
+    getSalesByHour
 }

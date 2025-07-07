@@ -3,7 +3,6 @@
     <Line v-if="chartData" :data="chartData" :options="chartOptions" />
   </div>
 </template>
-
 <script setup>
 import { computed } from 'vue'
 import {
@@ -25,26 +24,27 @@ ChartJS.register(
   LinearScale, PointElement
 )
 
-// Props
-defineProps({
+// Props (extract to variable!)
+const props = defineProps({
   salesData: {
     type: Array,
     required: true
   }
 })
 
+// console.log("sales data in : ", salesData.value)
 // Computed chart data
 const chartData = computed(() => {
-  if (!Array.isArray(salesData) || salesData.length === 0) return null
+  if (!Array.isArray(props.salesData) || props.salesData.length === 0) return null
 
   return {
-    labels: salesData.map(entry => entry.saleDate),
+    labels: props.salesData.map(entry => entry.saleDate),
     datasets: [
       {
-        label: 'Total Revenue',
-        backgroundColor: '#007bff88',
-        borderColor: '#007bff',
-        data: salesData.map(entry => entry.totalRevenue),
+        label: 'Total Sales',
+        backgroundColor: '#dc2525',
+        borderColor: '#cb0404',
+        data: props.salesData.map(entry => entry.totalRevenue),
         tension: 0.3,
         fill: true
       }
@@ -60,7 +60,7 @@ const chartOptions = {
     legend: { position: 'top' },
     title: {
       display: true,
-      text: 'Revenue Per Hour'
+      text: 'Sales Per Hour'
     }
   }
 }

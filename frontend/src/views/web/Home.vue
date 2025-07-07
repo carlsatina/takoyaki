@@ -22,9 +22,13 @@
         <!-- <button @click="nextPeriod">Forward ▶</button> -->
       </div>
 
+      <!-- -- Revenue Chart -- -->
+      <RevenueChart :salesData="chartSalesData" v-if="salesReport && salesReport.length > 0"/>
+
+
       <!-- Sales Cards -->
 
-        <div class="dashboard">
+        <div class="dashboard mt-3">
             <div class="card" style="borderLeft: 6px solid #28a745">
                 <div class="d-flex flex-row mt-2 align-items-center">
                     <div><mdicon name="currency-php" size="30" style="color: #28a745;"></mdicon> </div>
@@ -152,13 +156,16 @@ import Loading from '@/components/Loading.vue'
 import getSalesReport from '@/composables/reports/getSalesReport'
 import getNumberOfReceipts from '@/composables/reports/getNumberOfReceipts'
 import getSalesByPaymentMode from '@/composables/reports/getSalesByPaymentMode'
+import getSalesByHour from '@/composables/reports/getSalesByhour'
 import store from '@/store'
+import RevenueChart from '@/components/Chart/RevenueChart.vue'
 import {format} from 'date-fns'
 
 export default {
     name: "HomeWeb",
     components: {
-        Loading
+        Loading,
+        RevenueChart
     },
     setup() {
         
@@ -178,6 +185,7 @@ export default {
         const netSales = ref(0)
         const paymentMode = ref()
         const profit = ref(0)
+        const chartSalesData = ref()
         
         const stats = ref({
             "Buko": 0,
@@ -219,6 +227,13 @@ export default {
                     }
 
                     salesReport.value = response.value.slice(0, 3)
+                }
+
+                // Hourly Sales
+                const hourly = await getSalesByHour(target, target, userToken)
+                if (hourly.error.value === null) {
+                    chartSalesData.value = hourly.response.value
+                    console.log("ChartSalesData: ", chartSalesData.value)
                 }
 
                 const recptCount = await getNumberOfReceipts(target, target, userToken)
@@ -348,7 +363,8 @@ export default {
             stats,
             paymentMode,
             profit,
-            router
+            router,
+            chartSalesData
         }
     }
 }
