@@ -170,7 +170,7 @@ export default {
         // }
 
         const handleSubmit = async () => {
-            const { response, error } = await addSales(cartItems.value, total.value, payment_mode.value, userToken)
+            const { response, error } = await addSales(cartItems.value, total.value, payment_mode.value, dine_mode.value, userToken)
             if (error.value === null) {
                 router.go(0)
             }

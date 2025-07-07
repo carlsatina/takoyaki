@@ -12,20 +12,9 @@ const addSales = async(req: ExtendedRequest, res: any) => {
     let cart_items = req.body.CartItems
     let total_amount = req.body.total_amount
     let payment_mode = req.body.payment_mode
+    let dine_mode = req.body.dine_mode
 
-    // for (const key in params) {
-    //     if (params.hasOwnProperty(key)) {
-    //         const value = params[key];
-    //         console.log(value.product_name)
-
-    // create sales here
     try {
-        // // Create the Receipts
-        // const receipt = await prisma.receipts.create({
-        //     data: {
-        //         sales_info: { connect: {sales_id: created.sales_id}}
-        //     }
-        // })
 
         const products = await prisma.product.findMany({
             where: {
@@ -101,7 +90,7 @@ const addSales = async(req: ExtendedRequest, res: any) => {
                     });
                 }
             }
-          
+            
             // Deduct packaging from inventory
             for (const productPackaging of item.product.productPackagings) {
                 const packaging = await prisma.packaging.findUnique({
@@ -109,8 +98,11 @@ const addSales = async(req: ExtendedRequest, res: any) => {
                         id: productPackaging.packaging_id
                     }
                 })
-                console.log("packaign: ", packaging)
-                if (packaging){
+
+                // TODO: This is just a temporary checking for bottle and cups and dine-in takeout mode.
+                if (packaging && packaging.name.includes(dine_mode) || 
+                    packaging?.name.toLowerCase().includes('bottle') ||
+                    packaging?.name.toLowerCase().includes('cups')){
                     const quantityNeeded = packaging.quantity * quantitySold;
         
                     // Deduct the quantity from the inventory for this packaging

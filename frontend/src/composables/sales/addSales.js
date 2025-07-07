@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 
-const addSales = async(cart_items, total, payment_mode, token) => {
+const addSales = async(cart_items, total, payment_mode, dine_mode, token) => {
     const response = ref(null)
     const error = ref(null)
 
@@ -12,7 +12,8 @@ const addSales = async(cart_items, total, payment_mode, token) => {
             body: JSON.stringify({
                 CartItems: cart_items,
                 total_amount: total,
-                payment_mode: payment_mode
+                payment_mode: payment_mode,
+                dine_mode: dine_mode
             })
         }
         // const data = await fetch("http://localhost:5000/services", reqOptions)
