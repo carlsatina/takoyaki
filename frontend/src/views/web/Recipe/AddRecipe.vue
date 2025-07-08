@@ -56,19 +56,24 @@
             <div class="row mt-4">
                 <div class="col-md-1"></div>
                 <div class="col-md-10">
-                    <table class="table table-striped">
-                        <thead class=thead-dark>
-                            <tr>
-                                <th>Name</th>
-                                <th>Actions</th>
-                            </tr>
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th>Recipe Name</th>
+                            <th>Ingredients per Order</th>
+                        </tr>
                         </thead>
-                        <tbody >
-                            <tr v-for="item in listRecipe" :key="item.id">
-
-                                <td>{{item.name}}</td>
-                                <td>Edit</td>
-                            </tr>
+                        <tbody>
+                        <tr v-for="(recipe, index) in listRecipe" :key="index">
+                            <td>{{ recipe.name }}</td>
+                            <td>
+                            <ul>
+                                <li v-for="(item, idx) in recipe.recipe_items" :key="idx">
+                                {{ item.ingredient.name }} - {{ item.quantity }} {{ item.ingredient.unit }}
+                                </li>
+                            </ul>
+                            </td>
+                        </tr>
                         </tbody>
                     </table>
                 </div>
@@ -143,6 +148,7 @@ export default {
             const recipes = await getAllRecipe(userToken)
             if (recipes.error.value === null) {
                 listRecipe.value = recipes.response.value
+                console.log("ListRecipe: ", listRecipe.value)
             }
         })
 

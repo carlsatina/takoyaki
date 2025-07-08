@@ -197,6 +197,12 @@ export default {
             if (!store.state.isUserLoggedIn) {
                 router.push('/login')
             }
+            const userToken = localStorage.getItem('token')
+
+            console.log("usertoken: ", userToken)
+            if (userToken) {
+                store.methods.loginUser(userToken)
+            }
 
             loading.value = true
             // const st = new Date(currentDate.value)

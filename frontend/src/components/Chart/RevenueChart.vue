@@ -1,6 +1,6 @@
 <template>
   <div style="height: 300px">
-    <Line v-if="chartData" :data="chartData" :options="chartOptions" />
+    <Bar v-if="chartData" :data="chartData" :options="chartOptions" />
   </div>
 </template>
 <script setup>
@@ -13,15 +13,17 @@ import {
   LineElement,
   CategoryScale,
   LinearScale,
-  PointElement
+  PointElement,
+  BarElement
 } from 'chart.js'
-import { Line } from 'vue-chartjs'
+import { Line, Bar } from 'vue-chartjs'
 
 // Register chart.js components
 ChartJS.register(
   Title, Tooltip, Legend,
   LineElement, CategoryScale,
-  LinearScale, PointElement
+  LinearScale, PointElement,
+  BarElement
 )
 
 // Props (extract to variable!)

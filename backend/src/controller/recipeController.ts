@@ -39,6 +39,13 @@ const getAllRecipe = async(req: any, res: any) => {
     const result = await prisma.recipe.findMany({
         orderBy: {
             id: 'asc'
+        },
+        include: {
+            recipe_items: {
+                include: {
+                    ingredient: true
+                }
+            }
         }
     })
     res.status(200).json(result)

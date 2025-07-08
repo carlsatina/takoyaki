@@ -144,9 +144,9 @@ router.beforeEach((to: any, from: any, next: any) => {
 
   if (to.meta.requiresAuth && !store.state.isUserLoggedIn) {
     next('/login')
-  } else if (to.meta.requiresAuth && !store.state.isUserAdmin) {
+  } else if (to.meta.requiresAuth && !store.state.isUserAdmin && store.state.isUserLoggedIn) {
     next('/')
-  } else if (to.meta.requiresAuth && store.state.isUserAdmin) {
+  } else if (to.meta.requiresAuth && store.state.isUserAdmin && store.state.isUserLoggedIn) {
     next('/admin')
   } else {
     next()
