@@ -43,9 +43,10 @@ const addProduct = async(req: ExtendedRequest, res: any) => {
 const getAllProduct = async(req: any, res: any) => {
     
     const result = await prisma.product.findMany({
-        orderBy: {
-            product_id: 'asc'
-        }
+        orderBy: [
+            { category: 'asc' },
+            { product_name: 'asc' }
+        ]
     })
     res.status(200).json(result)
 }
