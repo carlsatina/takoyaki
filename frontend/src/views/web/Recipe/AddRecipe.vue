@@ -60,7 +60,16 @@
             <div class="row mt-4">
                 <div class="col-md-1"></div>
                 <div class="col-md-10">
-                    <div class="mb-2 d-flex justify-content-end">
+                    <div class="mb-2 d-flex justify-content-between">
+                        <div class="d-flex flex-row align-items-center">
+                        <label for="entriesPerPage" class="me-2" style="font-size: 13px;">Show</label>
+                        <select v-model.number="itemsPerPage" id="entriesPerPage" class="form-select form-select-sm me-3" style="width: auto;">
+                            <option :value="5">5</option>
+                            <option :value="10">10</option>
+                            <option :value="25">25</option>
+                            <option :value="50">50</option>
+                        </select>
+                        </div>
                         <input
                             v-model="searchQuery"
                             type="text"
@@ -98,20 +107,22 @@
                             {{ Math.min(currentPage * itemsPerPage, filteredRecipe?.length || 0) }} of
                             {{ filteredRecipe?.length || 0 }} entries
                         </div>
-                        <div>
+                        <div class="d-flex align-items-center">
+
+
                             <button
                                 class="btn btn-sm btn-success me-1"
                                 :disabled="currentPage === 1"
                                 @click="currentPage--"
                             >
-                            Prev
+                                Prev
                             </button>
                             <button
                                 class="btn btn-sm btn-primary"
                                 :disabled="currentPage === totalPages"
                                 @click="currentPage++"
                             >
-                            Next
+                                Next
                             </button>
                         </div>
                     </div>
@@ -128,7 +139,7 @@
 </template>
 
 <script>
-import { ref, provide, onBeforeMount,computed } from 'vue'
+import { ref, provide, onBeforeMount,computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import Modal from '@/components/Modal.vue'
 import Loading from '@/components/Loading.vue'
@@ -219,7 +230,10 @@ export default {
                 ingredientsUsed.value.splice(index, 1)
             }
         }
-        
+        // Reset to first page when itemsPerPage changes
+        watch(itemsPerPage, () => {
+            currentPage.value = 1
+        })
         const paginatedData = computed(() => {
             const start = (currentPage.value - 1) * itemsPerPage.value
             const end = start + itemsPerPage.value

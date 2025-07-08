@@ -127,12 +127,21 @@
                 </div>
                 <div class="col-md-1"></div>
             </div>
-
             </form>
+            <hr>
             <div class="row mt-4">
                 <div class="col-md-1"></div>
                 <div class="col-md-10">
-                    <div class="mb-2 d-flex justify-content-end">
+                    <div class="mb-2 d-flex justify-content-between">
+                        <div class="d-flex flex-row align-items-center">
+                        <label for="entriesPerPage" class="me-2" style="font-size: 13px;">Show</label>
+                        <select v-model.number="itemsPerPage" id="entriesPerPage" class="form-select form-select-sm me-3" style="width: auto;">
+                            <option :value="5">5</option>
+                            <option :value="10">10</option>
+                            <option :value="25">25</option>
+                            <option :value="50">50</option>
+                        </select>
+                        </div>
                         <input
                             v-model="searchQuery"
                             type="text"
@@ -155,7 +164,7 @@
                         <td>{{ new Date(purchase.purchase_date).toLocaleDateString() }}</td>
                         <td>{{ purchase.invoice_number || 'N/A' }}</td>
                         <td>{{ purchase.supplier?.name || 'N/A' }}</td>
-                        <td>
+                        <td style="width: 40%;">
                             <ul>
                             <li
                                 v-for="(item, idx) in purchase.items"
@@ -183,20 +192,20 @@
                             {{ Math.min(currentPage * itemsPerPage, filteredPurchases?.length || 0) }} of
                             {{ filteredPurchases?.length || 0 }} entries
                         </div>
-                        <div>
+                        <div class="d-flex align-items-center">
                             <button
                                 class="btn btn-sm btn-success me-1"
                                 :disabled="currentPage === 1"
                                 @click="currentPage--"
                             >
-                            Prev
+                                Prev
                             </button>
                             <button
                                 class="btn btn-sm btn-primary"
                                 :disabled="currentPage === totalPages"
                                 @click="currentPage++"
                             >
-                            Next
+                                Next
                             </button>
                         </div>
                     </div>
@@ -212,7 +221,7 @@
 </template>
 
 <script>
-import { ref, provide, onBeforeMount, computed } from 'vue'
+import { ref, provide, onBeforeMount, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import Modal from '@/components/Modal.vue'
 import Loading from '@/components/Loading.vue'
@@ -350,6 +359,9 @@ export default {
             dateFormat: "m-d-Y",
         });
 
+        watch(itemsPerPage, () => {
+            currentPage.value = 1
+        })
         const paginatedData = computed(() => {
             const start = (currentPage.value - 1) * itemsPerPage.value
             const end = start + itemsPerPage.value

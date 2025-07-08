@@ -139,7 +139,7 @@ export default {
             }
         }
         const columns = [
-            { title: 'Name', data: 'name' },
+            { title: 'Name', data: 'name', width: '40%' },
             { title: 'Quantity Per Product', data: 'quantity' },
             {
                 title: 'Actions',
