@@ -1,9 +1,9 @@
 <template>
-    <form @submit.prevent="savePurchase">
     <div class="card border-0 home-container">
         <!-- New UI starts here -->
         <div class="card-body home-inner">
 
+            <form @submit.prevent="savePurchase">
             <div class="row">
                 <div class="col-md-1"></div>
                 <div class="col-md-10  d-flex flex-row justify-content-between align-items-center">
@@ -41,7 +41,7 @@
                 <div class="col-md-1"></div>
                 <div class="col-md-10 d-flex flex-column justify-content-start">
                     <span style="font-size: 12px; text-align: left;">Invoice No.</span>
-                    <input type="text" class="service-form form-control lh-1" placeholder="" v-model="purchaseInfo.invoice_no" required/>
+                    <input type="text" class="service-form form-control lh-1" placeholder="Enter Invoice#" v-model="purchaseInfo.invoice_no" required/>
                 </div>
                 <div class="col-md-1"></div>
             </div>
@@ -50,6 +50,7 @@
                 <div class="col-md-10 d-flex flex-column justify-content-start">
                     <span style="font-size: 12px; text-align: left;">Supplier Name</span>
                     <select class="form-select" aria-label="Default select example" v-model="purchaseInfo.supplier_id">
+                        <option value="0" selected>Select Supplier</option>
                         <option :value="supplier.id" v-for="supplier in listSupplier">{{ supplier.name }}</option>
                     </select>
                 </div>
@@ -127,9 +128,18 @@
                 <div class="col-md-1"></div>
             </div>
 
+            </form>
             <div class="row mt-4">
                 <div class="col-md-1"></div>
                 <div class="col-md-10">
+                    <div class="mb-2 d-flex justify-content-end">
+                        <input
+                            v-model="searchQuery"
+                            type="text"
+                            class="form-control w-25"
+                            placeholder="Search"
+                        />
+                    </div>
                     <table class="table table-striped tight-table">
                     <thead>
                         <tr>
@@ -141,7 +151,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr v-for="(purchase, index) in listPurchase" :key="index">
+                        <tr v-for="(purchase, index) in paginatedData" :key="index">
                         <td>{{ new Date(purchase.purchase_date).toLocaleDateString() }}</td>
                         <td>{{ purchase.invoice_number || 'N/A' }}</td>
                         <td>{{ purchase.supplier?.name || 'N/A' }}</td>
@@ -166,6 +176,31 @@
                         </tr>
                     </tbody>
                     </table>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+
+                    <!-- pagination part -->
+                    <div>
+                        Showing {{ (currentPage - 1) * itemsPerPage + 1 }} to
+                        {{ Math.min(currentPage * itemsPerPage, filteredPurchases?.length || 0) }} of
+                        {{ filteredPurchases?.length || 0 }} entries
+                    </div>
+                    <div>
+                        <button
+                        class="btn btn-sm btn-warning me-1"
+                        :disabled="currentPage === 1"
+                        @click="currentPage--"
+                        >
+                        Prev
+                        </button>
+                        <button
+                        class="btn btn-sm btn-primary"
+                        :disabled="currentPage === totalPages"
+                        @click="currentPage++"
+                        >
+                        Next
+                        </button>
+                    </div>
+                    </div>
                 </div>
                 <div class="col-md-1"></div>
             </div>
@@ -173,13 +208,12 @@
         <!-- New UI ends here -->
 
     </div>
-    </form>
     <!-- Loading Modal -->
     <Loading v-if="loading"/>
 </template>
 
 <script>
-import { ref, provide, onBeforeMount, watch } from 'vue'
+import { ref, provide, onBeforeMount, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import Modal from '@/components/Modal.vue'
 import Loading from '@/components/Loading.vue'
@@ -225,6 +259,10 @@ export default {
             category: "",
             item_array: []
         }])
+        const searchQuery = ref('')
+        const currentPage = ref(1)
+        const itemsPerPage = ref(10)
+
 
 
         const userToken = localStorage.getItem('token')
@@ -313,6 +351,41 @@ export default {
             dateFormat: "m-d-Y",
         });
 
+        const paginatedData = computed(() => {
+            const start = (currentPage.value - 1) * itemsPerPage.value
+            const end = start + itemsPerPage.value
+
+            return filteredPurchases.value?.slice(start, end) || []
+        })
+
+        const totalPages = computed(() => {
+            return Math.ceil((listPurchase.value?.length || 0) / itemsPerPage.value)
+        })
+
+        // Search Implementation
+        const filteredPurchases = computed(() => {
+            if (!listPurchase.value) return []
+            if (!searchQuery.value) return listPurchase.value
+
+            const keyword = searchQuery.value.toLowerCase()
+
+            return listPurchase.value.filter(purchase => {
+                const supplierName = purchase.supplier?.name?.toLowerCase() || ''
+                const invoiceNumber = purchase.invoice_number?.toLowerCase() || ''
+                const itemNames = purchase.items?.map(item =>
+                    item.category === 'Ingredient'
+                        ? item.ingredient?.name?.toLowerCase()
+                        : item.packaging?.name?.toLowerCase()
+                ).join(' ') || ''
+                
+                return (
+                    supplierName.includes(keyword) ||
+                    invoiceNumber.includes(keyword) ||
+                    itemNames.includes(keyword)
+                )
+            })
+        })
+
         return {
             router,
             toggleModal,
@@ -330,7 +403,13 @@ export default {
             populateInventory,
             addPurchaseItemsRow,
             removePurchaseItems,
-            config
+            config,
+            paginatedData,
+            currentPage,
+            itemsPerPage,
+            totalPages,
+            filteredPurchases,
+            searchQuery
         }
     }
 }

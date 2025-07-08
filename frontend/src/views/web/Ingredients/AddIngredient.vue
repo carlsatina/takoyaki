@@ -55,6 +55,7 @@
                 <div class="col-md-1"></div>
             </div>
 
+            <hr>
             <div class="row mt-4">
                 <div class="col-md-1"></div>
                 <div class="col-md-10">
