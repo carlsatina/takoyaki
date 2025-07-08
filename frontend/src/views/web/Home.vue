@@ -27,8 +27,8 @@
         <div class="dashboard mt-3 d-flex flex-row">
             <div class="card" style="border-left: 6px solid #28a745">
                 <div class="d-flex flex-row mt-2 align-items-center">
-                    <div><mdicon name="currency-php" size="30" style="color: #28a745;"></mdicon> </div>
-                    <div class="value fw-bold fs-4">{{ netSales }}</div>
+                    <div><mdicon name="wallet-outline" size="23" style="color: #28a745;"></mdicon> </div>
+                    <div class="value fs-6 ms-2">{{ netSales }}</div>
                 </div>
                 <div class="info pt-2">
                     <div class="label text-muted" style="font-size: 13px">Total Sales</div>
@@ -37,8 +37,8 @@
 
             <div class="card" style="border-left: 6px solid #ffc107">
                 <div class="d-flex flex-row mt-2 align-items-center">
-                    <div><mdicon name="receipt-text" size="30" style="color: #ffc107;"></mdicon> </div>
-                    <div class="value fw-bold fs-4 ms-1">{{ receipts }}</div>
+                    <div><mdicon name="receipt-text" size="25" style="color: #ffc107;"></mdicon> </div>
+                    <div class="value fs-6 ms-2">{{ receipts }}</div>
                 </div>
                 <div class="info pt-2">
                     <div class="label text-muted" style="font-size: 13px">Receipts</div>
@@ -47,8 +47,8 @@
 
             <div class="card" style="border-left: 6px solid #007bff">
                 <div class="d-flex flex-row mt-2 align-items-center">
-                    <div> <mdicon name="finance" size="30" style="color: #007bff"></mdicon></div>
-                    <div class="value fw-bold fs-4 ms-1">{{ profit }}</div>
+                    <div> <mdicon name="finance" size="25" style="color: #007bff"></mdicon></div>
+                    <div class="value fs-6 ms-2">{{ profit }}</div>
                 </div>
                 <div class="info pt-2">
                     <div class="label text-muted" style="font-size: 13px">Profit</div>
