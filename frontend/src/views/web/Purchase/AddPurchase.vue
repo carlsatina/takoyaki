@@ -177,29 +177,28 @@
                     </tbody>
                     </table>
                     <div class="d-flex justify-content-between align-items-center mt-3">
-
-                    <!-- pagination part -->
-                    <div style="font-size: 13px;">
-                        Showing {{ (currentPage - 1) * itemsPerPage + 1 }} to
-                        {{ Math.min(currentPage * itemsPerPage, filteredPurchases?.length || 0) }} of
-                        {{ filteredPurchases?.length || 0 }} entries
-                    </div>
-                    <div>
-                        <button
-                            class="btn btn-sm btn-success me-1"
-                            :disabled="currentPage === 1"
-                            @click="currentPage--"
-                        >
-                        Prev
-                        </button>
-                        <button
-                            class="btn btn-sm btn-primary"
-                            :disabled="currentPage === totalPages"
-                            @click="currentPage++"
-                        >
-                        Next
-                        </button>
-                    </div>
+                        <!-- pagination part -->
+                        <div style="font-size: 13px;">
+                            Showing {{ (currentPage - 1) * itemsPerPage + 1 }} to
+                            {{ Math.min(currentPage * itemsPerPage, filteredPurchases?.length || 0) }} of
+                            {{ filteredPurchases?.length || 0 }} entries
+                        </div>
+                        <div>
+                            <button
+                                class="btn btn-sm btn-success me-1"
+                                :disabled="currentPage === 1"
+                                @click="currentPage--"
+                            >
+                            Prev
+                            </button>
+                            <button
+                                class="btn btn-sm btn-primary"
+                                :disabled="currentPage === totalPages"
+                                @click="currentPage++"
+                            >
+                            Next
+                            </button>
+                        </div>
                     </div>
                 </div>
                 <div class="col-md-1"></div>
