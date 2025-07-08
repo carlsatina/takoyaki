@@ -19,15 +19,21 @@
                 <div class="col-md-1"></div>
                 <div class="col-md-10 d-flex flex-column justify-content-start">
                     <span style="font-size: 12px; text-align: left;">Purchase Date</span>
-                    <datepicker
+                    <!-- <datepicker
                         :full-month-name="true"
-                        input-class="customClass"
-                        placeholder="Select Date"
-                        :typeable="true"
                         :hideInput="false"
                         @input="dateSelected"
                         :value="purchaseInfo.date"
-                    ></datepicker>
+                    /> -->
+                    <flat-pickr
+                        
+                        :model-value="purchaseInfo.date"
+                        @update:model-value="val => purchaseInfo.date = val"
+                        :config="config"
+                        class="form-control"
+                        placeholder="Select date"
+                        name="purchase-date"></flat-pickr>
+                    
                 </div>
                 <div class="col-md-1"></div>
             </div>
@@ -131,25 +137,29 @@
 </template>
 
 <script>
-import { ref, provide, onBeforeMount, computed } from 'vue'
+import { ref, provide, onBeforeMount, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import Modal from '@/components/Modal.vue'
 import Loading from '@/components/Loading.vue'
 import getProfile from '@/composables/getProfile'
 import addPurchase from '@/composables/purchase/addPurchase'
 import store from '@/store'
-import Datepicker from 'vuejs3-datepicker'
+// import Datepicker from 'vuejs3-datepicker'
 import getAllSupplier from '@/composables/supplier/getAllSupplier'
 import getAllIngredient from '@/composables/ingredients/getAllIngredient'
 import getAllPackaging from '@/composables/packaging/getAllPackaging'
 import getAllInventory from '@/composables/inventory/getAllInventory'
+
+import FlatPickr from 'vue-flatpickr-component';
+import 'flatpickr/dist/flatpickr.css';
+
 
 export default {
     name: "AddPurchaseWeb",
     components: {
         Modal,
         Loading,
-        Datepicker,
+        FlatPickr
     },
     setup() {
         const modalActive = ref(false)
@@ -172,10 +182,6 @@ export default {
             item_array: []
         }])
 
-        // purchaseItems.value.push({
-        //     category: "Ingredient",
-        //     item_array: []
-        // })
 
         const userToken = localStorage.getItem('token')
         const toggleModal = () => {
@@ -248,10 +254,15 @@ export default {
                 purchaseItems.value.splice(index, 1)
             }
         }
-
-        const dateSelected = (payload) => {
-            purchaseInfo.value.date = payload
-        }
+        
+        // Read more at https://flatpickr.js.org/options/
+        const config = ref({
+            enableTime: true,
+            altInput: true,
+            altFormat: "m-d-Y",
+            dateFormat: "m-d-Y",
+        });
+        
         return {
             router,
             toggleModal,
@@ -268,13 +279,24 @@ export default {
             populateInventory,
             addPurchaseItemsRow,
             removePurchaseItems,
-            dateSelected
+            config
         }
     }
 }
 </script>
 
 <style scoped>
+
+/* 🔥 Target the internal input using deep selector */
+:deep(.vuejs3-datepicker__input) {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background-color: transparent;
+  padding: 4px 6px;
+  font-size: 14px;
+}
+
 .suggestions {
     padding: 3px;
     border-radius: 5px;
@@ -346,4 +368,5 @@ export default {
 .fade-leave-to {
     opacity: 0;
 }
+
 </style>

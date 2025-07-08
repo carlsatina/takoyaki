@@ -1,7 +1,9 @@
 <template>
   <div class="mobile-nav shadow">
     <div class="bloc-icon w-100" v-if="store.state.isUserAdmin">
-      <router-link to="/admin"  class="icon w-100 p-3 text-center">
+      <router-link to="/admin"  class="icon w-100 p-3 text-center"
+      :class="route.name === 'salesByItem' ? 'router-link-active':''"
+        >
         <mdicon name="home-outline" size="30"/><br>
         <span>Dashboard</span>
       </router-link>

@@ -19,8 +19,8 @@
                     <div class="col-sm-11 bg-light m-3 border rounded">
                         <div class="card-body">
                             <div class="row">
-                                <div class="col-sm-8"><h5 class="card-title">Items</h5></div>
-                                <div class="col-sm-4">
+                                <div class="col-sm-7"><h5 class="card-title">Items</h5></div>
+                                <div class="col-sm-5">
                                     <h5>{{currentDate}}</h5>
                                     <input id="startDate" type="date" hidden/>
                                 </div>

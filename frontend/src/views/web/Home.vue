@@ -15,15 +15,15 @@
       <!-- Date Navigation -->
       <div class="date-nav">
         <!-- <button @click="prevPeriod">◀ Back</button> -->
-        <button type="submit" class="btn shadow-sm" @click="prevPeriod"><mdicon name="chevron-double-left"></mdicon></button>
+        <button type="submit" class="btn shadow" @click="prevPeriod"><mdicon name="chevron-left"></mdicon></button>
 
         <span class="date-label">{{ formattedRange }}</span>
-        <button type="submit" class="btn shadow-sm" @click="nextPeriod"><mdicon name="chevron-double-right"></mdicon></button>
+        <button type="submit" class="btn shadow" @click="nextPeriod"><mdicon name="chevron-right"></mdicon></button>
         <!-- <button @click="nextPeriod">Forward ▶</button> -->
       </div>
 
       <!-- -- Revenue Chart -- -->
-      <RevenueChart :salesData="chartSalesData" v-if="salesReport && salesReport.length > 0"/>
+      <RevenueChart :salesData="chartSalesData" v-if="chartSalesData != null && salesReport && salesReport.length > 0"/>
 
 
       <!-- Sales Cards -->
@@ -144,6 +144,17 @@
             </div>
         </div>
 
+        <br>
+        <br>
+        <br>
+        <div class="mt-3" v-if="salesReport && salesReport.length <= 0">
+            <div class="d-flex flex-column justify-content-center align-items-center">
+            <img src="@/assets/no-data.png" width="80" />
+            <br>
+            <span class="text-muted">No Sales Data</span>
+            </div>
+        </div>
+
         <!-- Loading Modal -->
         <Loading v-if="loading"/>
     </div>
@@ -185,7 +196,7 @@ export default {
         const netSales = ref(0)
         const paymentMode = ref()
         const profit = ref(0)
-        const chartSalesData = ref()
+        const chartSalesData = ref(null)
         
         const stats = ref({
             "Buko": 0,
@@ -194,24 +205,16 @@ export default {
 
         onBeforeMount(async() => {
 
+            loading.value = true
             if (!store.state.isUserLoggedIn) {
                 router.push('/login')
             }
             const userToken = localStorage.getItem('token')
 
-            console.log("usertoken: ", userToken)
             if (userToken) {
                 store.methods.loginUser(userToken)
             }
 
-            loading.value = true
-            // const st = new Date(currentDate.value)
-            // st.setDate(st.getDate() - 1)
-
-            // const { response, error } = await getSalesReport(st, st, userToken)
-            // if (error.value === null) {
-            //     salesReport.value = response.value
-            // }
             loading.value = false
         })
 
@@ -239,7 +242,6 @@ export default {
                 const hourly = await getSalesByHour(target, target, userToken)
                 if (hourly.error.value === null) {
                     chartSalesData.value = hourly.response.value
-                    console.log("ChartSalesData: ", chartSalesData.value)
                 }
 
                 const recptCount = await getNumberOfReceipts(target, target, userToken)
@@ -272,10 +274,21 @@ export default {
                     salesReport.value = response.value.slice(0, 2)
                 }
 
+                // Hourly Sales
+                const hourly = await getSalesByHour(start, end, userToken)
+                if (hourly.error.value === null) {
+                    chartSalesData.value = hourly.response.value
+                }
+
                 const recptCount = await getNumberOfReceipts(start, end, userToken)
                 if (recptCount.error.value === null) {
                     receipts.value = recptCount.response.value
                 }
+                const payment = await getSalesByPaymentMode(start, end, userToken)
+                if (payment.error.value === null) {
+                    paymentMode.value = payment.response.value
+                }
+
             }
 
             if (viewMode.value === 'monthly') {
@@ -292,10 +305,21 @@ export default {
                     salesReport.value = response.value.slice(0, 2)
                 }
 
+                // Hourly Sales
+                const hourly = await getSalesByHour(start, end, userToken)
+                if (hourly.error.value === null) {
+                    chartSalesData.value = hourly.response.value
+                }
+
                 const recptCount = await getNumberOfReceipts(start, end, userToken)
                 if (recptCount.error.value === null) {
                     receipts.value = recptCount.response.value
                 }
+                const payment = await getSalesByPaymentMode(start, end, userToken)
+                if (payment.error.value === null) {
+                    paymentMode.value = payment.response.value
+                }
+
             }
 
         })
@@ -396,7 +420,7 @@ export default {
 
 .view-selector {
     display: flex;
-    gap: 16px;
+    gap: 25px;
     margin-bottom: 16px;
     justify-content: center;
 }
@@ -410,8 +434,8 @@ export default {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 16px;
-    margin-bottom: 20px;
+    gap: 30px;
+    margin-bottom: 10px;
 }
 
 .date-nav button {

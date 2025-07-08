@@ -6,7 +6,6 @@ import { uploadLogo } from '../middlewares/uploadLogo'
 const addProduct = async(req: ExtendedRequest, res: any) => {
     let params = req.body
 
-    console.log('params package: ', params)
     try {
         // Step 2: Create the product
         const created = await prisma.product.create({

@@ -70,6 +70,10 @@ const getSalesReport = async(req: any, res: any) => {
 
     // Get products with their sale quantities
     const products = await prisma.product.findMany({
+        orderBy: [
+            { category: 'desc' },
+            { product_name: 'asc' }
+        ],
         where: {
           saleItems: {
             some: {
