@@ -61,7 +61,7 @@
                 <div class="col-md-1"></div>
                 <div class="col-md-10">
                     <table class="table">
-                        <thead class=thead-dark>
+                        <thead class=thead-dark style="font-size: 14px;">
                             <tr>
                                 <th>Category</th>
                                 <th>Item</th>
@@ -311,7 +311,6 @@ export default {
             const purchases = await getAllPurchase(userToken)
             if (purchases.error.value === null) {
                 listPurchase.value = purchases.response.value
-                console.log("listpurchase: ", listPurchase.value)
             }
             loading.value = false
 
@@ -427,7 +426,38 @@ export default {
 </script>
 
 <style scoped>
+select,
+select option {
+  font-size: 13px;
+}
+@media (max-width: 768px) {
+    select,
+    select option {
+    font-size: 13px;
+    }
+  .home-container {
+    font-family: 'Helvetica', sans-serif;
+    font-size: 14px;
+  }
 
+  .view-selector label,
+  .date-label,
+  .card .value,
+  .card .label,
+  .items-container {
+    font-family: 'Helvetica Neue', sans-serif;
+    font-size: 13px;
+  }
+
+  .items-container {
+    grid-template-columns: 25% 50% 25%;
+  }
+
+  .dashboard {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
 /* 🔥 Target the internal input using deep selector */
 :deep(.vuejs3-datepicker__input) {
   border: none !important;

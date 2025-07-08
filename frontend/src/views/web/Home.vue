@@ -22,14 +22,10 @@
         <!-- <button @click="nextPeriod">Forward ▶</button> -->
       </div>
 
-      <!-- -- Revenue Chart -- -->
-      <RevenueChart :salesData="chartSalesData" v-if="chartSalesData != null && salesReport && salesReport.length > 0"/>
-
-
       <!-- Sales Cards -->
 
-        <div class="dashboard mt-3">
-            <div class="card" style="borderLeft: 6px solid #28a745">
+        <div class="dashboard mt-3 d-flex flex-row">
+            <div class="card" style="border-left: 6px solid #28a745">
                 <div class="d-flex flex-row mt-2 align-items-center">
                     <div><mdicon name="currency-php" size="30" style="color: #28a745;"></mdicon> </div>
                     <div class="value fw-bold fs-4">{{ netSales }}</div>
@@ -39,7 +35,7 @@
                 </div>
             </div>
 
-            <div class="card" style="borderLeft: 6px solid #ffc107">
+            <div class="card" style="border-left: 6px solid #ffc107">
                 <div class="d-flex flex-row mt-2 align-items-center">
                     <div><mdicon name="receipt-text" size="30" style="color: #ffc107;"></mdicon> </div>
                     <div class="value fw-bold fs-4 ms-1">{{ receipts }}</div>
@@ -49,7 +45,7 @@
                 </div>
             </div>
 
-            <div class="card" style="borderLeft: 6px solid #007bff">
+            <div class="card" style="border-left: 6px solid #007bff">
                 <div class="d-flex flex-row mt-2 align-items-center">
                     <div> <mdicon name="finance" size="30" style="color: #007bff"></mdicon></div>
                     <div class="value fw-bold fs-4 ms-1">{{ profit }}</div>
@@ -61,9 +57,13 @@
 
         </div>
 
+      <!-- -- Revenue Chart -- -->
+      <RevenueChart :salesData="chartSalesData" v-if="chartSalesData != null && salesReport && salesReport.length > 0"/>
+
+
         <!-- Items sold  -->
         <div class="shadow mt-3" v-if="salesReport && salesReport.length > 0">
-        <h5 class="text-center pt-2 fw-bold">Sold by Items</h5>
+        <h6 class="text-center pt-2 fw-bold">Sold by Items</h6>
             <div class="pb-2" v-for="item in salesReport" :key="item.product_id">
                 <div class="solid-line"></div>
                 <div class="items-container text-start" @click="router.push('/salesByItem')">
@@ -89,7 +89,7 @@
 
         <!-- Sold by Category -->
         <div class="shadow mt-3" v-if="salesReport && salesReport.length > 0">
-        <h5 class="text-center pt-2 fw-bold">Sold by Category</h5>
+        <h6 class="text-center pt-2 fw-bold">Sold by Category</h6>
             <div class="">
                 <div class="solid-line"></div>
                 
@@ -122,7 +122,7 @@
 
         <!-- Sold by Payment Mode -->
         <div class="shadow mt-3" v-if="salesReport && salesReport.length > 0">
-        <h5 class="text-center pt-2 fw-bold">Sold by Payment mode</h5>
+        <h6 class="text-center pt-2 fw-bold">Sold by Payment mode</h6>
             <div class="" v-for="item in paymentMode">
                 <div class="solid-line"></div>
                 <div class="items-container text-start">

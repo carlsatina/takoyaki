@@ -204,6 +204,31 @@ export default {
 </script>
 
 <style scoped>
+
+@media (max-width: 768px) {
+  .view-container {
+    font-family: 'Helvetica', sans-serif;
+    font-size: 14px;
+  }
+
+  .view-selector label,
+  .date-label,
+  .card .value,
+  .card .label,
+  .items-container {
+    font-family: 'Helvetica Neue', sans-serif;
+    font-size: 13px;
+  }
+
+  .items-container {
+    grid-template-columns: 25% 50% 25%;
+  }
+
+  .dashboard {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
 .suggestions {
     padding: 3px;
     border-radius: 5px;

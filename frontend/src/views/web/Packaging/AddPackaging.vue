@@ -169,6 +169,34 @@ export default {
 </script>
 
 <style scoped>
+select,
+select option {
+  font-size: 13px;
+}
+@media (max-width: 768px) {
+  .home-container {
+    font-family: 'Helvetica', sans-serif;
+    font-size: 14px;
+  }
+
+  .view-selector label,
+  .date-label,
+  .card .value,
+  .card .label,
+  .items-container {
+    font-family: 'Helvetica Neue', sans-serif;
+    font-size: 13px;
+  }
+
+  .items-container {
+    grid-template-columns: 25% 50% 25%;
+  }
+
+  .dashboard {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
 :deep(.dataTable.table tbody tr) {
   height: 24px !important;
   line-height: 1 !important;

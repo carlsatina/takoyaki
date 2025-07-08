@@ -178,6 +178,10 @@ export default {
 </script>
 
 <style scoped>
+select,
+select option {
+  font-size: 13px;
+}
 :deep(.dataTable.table tbody tr) {
   height: 24px !important;
   line-height: 1 !important;
