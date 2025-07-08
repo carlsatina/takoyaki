@@ -59,7 +59,7 @@
             <div class="row mt-4">
                 <div class="col-md-1"></div>
                 <div class="col-md-10">
-                    <table class="table">
+                    <table class="table tight-table">
                         <thead>
                         <tr>
                             <th>Recipe Name</th>
@@ -77,10 +77,11 @@
                                 </li>
                             </ul>
                             </td>
-                            <td>Edit</td>
+                            <td><a href='#' disabled style='text-decoration:none;'>Edit</a></td>
                         </tr>
                         </tbody>
                     </table>
+
                 </div>
                 <div class="col-md-1"></div>
             </div>
@@ -153,7 +154,6 @@ export default {
             const recipes = await getAllRecipe(userToken)
             if (recipes.error.value === null) {
                 listRecipe.value = recipes.response.value
-                console.log("ListRecipe: ", listRecipe.value)
             }
         })
 
@@ -201,6 +201,25 @@ export default {
 </script>
 
 <style scoped>
+.tight-table {
+    font-size: 13px;
+}
+
+.tight-table th,
+.tight-table td {
+    padding: 0.3rem 0.5rem; /* reduce vertical and horizontal spacing */
+    vertical-align: middle;
+}
+
+.tight-table ul {
+    padding-left: 1rem;
+    margin: 0;
+}
+
+.tight-table li {
+    margin: 0;
+    padding: 0;
+}
 .suggestions {
     padding: 3px;
     border-radius: 5px;

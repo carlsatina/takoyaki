@@ -46,27 +46,18 @@
                 </div>
                 <div class="col-md-1"></div>
             </div>
-
+            <hr>
             <div class="row mt-4">
                 <div class="col-md-1"></div>
                 <div class="col-md-10">
-                    <table class="table table-striped">
-                        <thead class=thead-dark>
-                            <tr>
-                                <th>Name</th>
-                                <th>Quantity Per Product</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody >
-                            <tr v-for="item in listPackaging" :key="item.id">
 
-                                <td>{{item.name}}</td>
-                                <td>{{item.quantity}}</td>
-                                <td>Edit</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    <DataTable 
+                        :data="listPackaging"
+                        :columns="columns"
+                        :options="tableOptions"
+                        class="table table-striped"/>
+
+                    <!-- Pagination controls are now handled internally by DataTable -->
                 </div>
                 <div class="col-md-1"></div>
             </div>
@@ -89,13 +80,15 @@ import addPackaging from '@/composables/packaging/addPackaging'
 import getAllPackaging from '@/composables/packaging/getAllPackaging'
 import store from '@/store'
 import Datepicker from 'vuejs3-datepicker'
-
+import DataTable from 'datatables.net-vue3'
+import DataTablesLib from 'datatables.net-bs5'
 export default {
     name: "AddPackagingWeb",
     components: {
         Modal,
         Loading,
-        Datepicker
+        Datepicker,
+        DataTable
     },
     setup() {
         const modalActive = ref(false)
@@ -107,13 +100,15 @@ export default {
             name: '',
             quantity: 0
         })
-        const listPackaging = ref()
+        const listPackaging = ref([])
 
         const userToken = localStorage.getItem('token')
         const toggleModal = () => {
             modalActive.value = !modalActive
         }
 
+        // Required for the table functionality
+        DataTable.use(DataTablesLib)
         provide('store', store)
 
         onBeforeMount(async() => {
@@ -143,6 +138,20 @@ export default {
                 }
             }
         }
+        const columns = [
+            { title: 'Name', data: 'name' },
+            { title: 'Quantity Per Product', data: 'quantity' },
+            {
+                title: 'Actions',
+                data: null,
+                render: function (data, type, row) {
+                    return `<a href='#' disabled style='text-decoration:none;''>Edit</a>`
+                }
+            }
+        ]
+        const tableOptions = {
+            dom: '<"top"t><"bottom d-flex justify-content-between align-items-center mt-3"lip><"clear">'
+        }
         return {
             router,
             toggleModal,
@@ -151,13 +160,24 @@ export default {
             user,
             packagingInfo,
             savePackaging,
-            listPackaging
+            listPackaging,
+            columns,
+            tableOptions
         }
     }
 }
 </script>
 
 <style scoped>
+:deep(.dataTable.table tbody tr) {
+  height: 24px !important;
+  line-height: 1 !important;
+}
+
+:deep(.dataTable.table td),
+:deep(.dataTable.table th) {
+  font-size: 13px !important;
+}
 .suggestions {
     padding: 3px;
     border-radius: 5px;

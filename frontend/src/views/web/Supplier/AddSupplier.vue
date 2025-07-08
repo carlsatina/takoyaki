@@ -52,11 +52,11 @@
             <div class="row mt-4">
                 <div class="col-md-1"></div>
                 <div class="col-md-10">
-                    <table class="table table-striped">
+                    <!-- <table class="table table-striped">
                         <thead class=thead-dark>
                             <tr>
                                 <th>Name</th>
-                                <th>Contact Number</th>
+                                <th>Contact#</th>
                                 <th>Address</th>
                                 <th>Actions</th>
                             </tr>
@@ -70,7 +70,13 @@
                                 <td>Edit</td>
                             </tr>
                         </tbody>
-                    </table>
+                    </table> -->
+                    
+                    <DataTable 
+                        :data="listSupplier"
+                        :columns="columns"
+                        :options="tableOptions"
+                        class="table table-striped"/>
                 </div>
                 <div class="col-md-1"></div>
             </div>
@@ -93,13 +99,16 @@ import addSupplier from '@/composables/supplier/addSupplier'
 import getAllSupplier from '@/composables/supplier/getAllSupplier'
 import store from '@/store'
 import Datepicker from 'vuejs3-datepicker'
+import DataTable from 'datatables.net-vue3'
+import DataTablesLib from 'datatables.net-bs5'
 
 export default {
     name: "AddPurchaseWeb",
     components: {
         Modal,
         Loading,
-        Datepicker
+        Datepicker,
+        DataTable
     },
     setup() {
         const modalActive = ref(false)
@@ -119,6 +128,8 @@ export default {
             modalActive.value = !modalActive
         }
 
+        // Required for the table functionality
+        DataTable.use(DataTablesLib)
         provide('store', store)
 
         onBeforeMount(async() => {
@@ -155,6 +166,21 @@ export default {
                 supplierInfo.value.contact_no += '-'
             }
         }
+        const columns = [
+            { title: 'Name', data: 'name' },
+            { title: 'Contact#', data: 'contact_info' },
+            { title: 'Address', data: 'address' },
+            {
+                title: 'Actions',
+                data: null,
+                render: function (data, type, row) {
+                    return `<a href='#' disabled style='text-decoration:none;'>Edit</a>`
+                }
+            }
+        ]
+        const tableOptions = {
+            dom: '<"top"t><"bottom d-flex justify-content-between align-items-center mt-3"lip><"clear">'
+        }
         return {
             router,
             toggleModal,
@@ -164,13 +190,25 @@ export default {
             supplierInfo,
             saveSupplier,
             listSupplier,
-            formattedContactNum
+            formattedContactNum,
+            columns,
+            tableOptions
         }
     }
 }
 </script>
 
 <style scoped>
+:deep(.dataTable.table tbody tr) {
+  height: 24px !important;
+  line-height: 1 !important;
+}
+
+:deep(.dataTable.table td),
+:deep(.dataTable.table th) {
+  font-size: 13px !important;
+}
+
 .suggestions {
     padding: 3px;
     border-radius: 5px;

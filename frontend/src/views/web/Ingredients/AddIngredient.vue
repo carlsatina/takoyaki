@@ -58,23 +58,11 @@
             <div class="row mt-4">
                 <div class="col-md-1"></div>
                 <div class="col-md-10">
-                    <table class="table table-striped">
-                        <thead class=thead-dark>
-                            <tr>
-                                <th>Name</th>
-                                <th>Unit</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody >
-                            <tr v-for="item in listIngredients" :key="item.id">
-
-                                <td>{{item.name}}</td>
-                                <td>{{item.unit}}</td>
-                                <td>Edit</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    <DataTable 
+                        :data="listIngredients"
+                        :columns="columns"
+                        :options="tableOptions"
+                        class="table table-striped"/>
                 </div>
                 <div class="col-md-1"></div>
             </div>
@@ -97,13 +85,16 @@ import addIngredient from '@/composables/ingredients/addIngredient'
 import getAllIngredient from '@/composables/ingredients/getAllIngredient'
 import store from '@/store'
 import Datepicker from 'vuejs3-datepicker'
+import DataTable from 'datatables.net-vue3'
+import DataTablesLib from 'datatables.net-bs5'
 
 export default {
     name: "AddIngredientWeb",
     components: {
         Modal,
         Loading,
-        Datepicker
+        Datepicker,
+        DataTable
     },
     setup() {
         const modalActive = ref(false)
@@ -123,6 +114,8 @@ export default {
             serviceDetails.value = null
         }
 
+        // Required for the table functionality
+        DataTable.use(DataTablesLib)
         provide('store', store)
 
         onBeforeMount(async() => {
@@ -152,6 +145,21 @@ export default {
                 }
             }
         }
+        
+        const columns = [
+            { title: 'Name', data: 'name' },
+            { title: 'Unit', data: 'unit' },
+            {
+                title: 'Actions',
+                data: null,
+                render: function (data, type, row) {
+                    return `<a href='#' disabled style='text-decoration:none;''>Edit</a>`
+                }
+            }
+        ]
+        const tableOptions = {
+            dom: '<"top"t><"bottom d-flex justify-content-between align-items-center mt-3"lip><"clear">'
+        }
         return {
             router,
             toggleModal,
@@ -160,13 +168,25 @@ export default {
             user,
             ingredientInfo,
             saveIngredient,
-            listIngredients
+            listIngredients,
+            columns,
+            tableOptions
         }
     }
 }
 </script>
 
 <style scoped>
+:deep(.dataTable.table tbody tr) {
+  height: 24px !important;
+  line-height: 1 !important;
+}
+
+:deep(.dataTable.table td),
+:deep(.dataTable.table th) {
+  font-size: 13px !important;
+}
+
 .suggestions {
     padding: 3px;
     border-radius: 5px;
