@@ -26,7 +26,10 @@
             <div class="row mt-3">
                 <div class="col-md-1"></div>
                 <div class="col-md-10 d-flex flex-column justify-content-start">
-                    <span style="font-size: 12px; text-align: left;">Ingredients </span>
+                    <div style="display: flex; justify-content: space-between; width: 100%;">
+                        <span style="font-size: 12px; text-align: left;">Ingredients</span>
+                        <span style="font-size: 12px; text-align: center; flex: 1;">Quantity Per Order</span>
+                    </div>
                     <div class="d-flex flex-row justify-content-start" v-for="(item, index) in ingredientsUsed">
                         <div class="input-group mt-1 ms-1">
                             <select class="form-select" aria-label="Default select example" v-model="item.id">
@@ -61,6 +64,7 @@
                         <tr>
                             <th>Recipe Name</th>
                             <th>Ingredients per Order</th>
+                            <th>Actions</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -73,6 +77,7 @@
                                 </li>
                             </ul>
                             </td>
+                            <td>Edit</td>
                         </tr>
                         </tbody>
                     </table>

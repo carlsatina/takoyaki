@@ -2,7 +2,7 @@
     <form @submit.prevent="saveProduct">
     <div class="card border-0 home-container" @scroll="onScroll">
         <!-- New UI starts here -->
-        <div class="card-body home-inner" style="background-color: aliceblue;">
+        <div class="card-body home-inner">
 
             <div class="row">
                 <div class="col-md-1"></div>

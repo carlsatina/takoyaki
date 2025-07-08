@@ -11,11 +11,10 @@
             </div>
             <div class="row"><AccountMenu menu="My interest" iconName="medal-outline"/></div>
     
-    
             <div v-if="store.state.isUserLoggedIn">
                 <div class="row mt-3">
                     <div class="col-md-12 fw-bold fs-5">
-                        <span>Settings</span>
+                        <span>Administrator</span>
                     </div>
                 </div>
                 <div v-if="store.state.isUserAdmin">
@@ -25,6 +24,14 @@
                     <div class="row ripple" @click="gotoAddIngredient"><AccountMenu menu="Add Ingredient" iconName="food-outline"/></div>
                     <div class="row ripple" @click="gotoAddPackaging"><AccountMenu menu="Add Packaging" iconName="package-variant"/></div>
                     <div class="row ripple" @click="gotoAddRecipe"><AccountMenu menu="Add Recipe" iconName="bowl-mix-outline"/></div>
+                </div>
+            </div>
+    
+            <div v-if="store.state.isUserLoggedIn">
+                <div class="row mt-3">
+                    <div class="col-md-12 fw-bold fs-5">
+                        <span>Settings</span>
+                    </div>
                 </div>
                 <div class="row ripple" @click="gotoAccountDetails"><AccountMenu menu="Account" iconName="account-cog-outline"/></div>
             </div>

@@ -21,7 +21,14 @@
     </div>
 
     <div class="bloc-icon w-100">
-      <router-link to="/account" class="icon w-100 p-3 text-center" :class="route.name === 'subCategories' || route.name === 'categoryResults' ? 'router-link-active':''">
+      <router-link to="/account" class="icon w-100 p-3 text-center" 
+        :class="route.name === 'addSupplier' || 
+        route.name === 'addProduct'  ||
+        route.name === 'addPurchase' ||
+        route.name === 'addIngredient' ||
+        route.name === 'addPackaging' ||
+        route.name === 'addRecipe' ? 'router-link-active':''"
+        >
         <mdicon name="account-settings" size="30" /><br>
         <span>Settings</span>
       </router-link>
