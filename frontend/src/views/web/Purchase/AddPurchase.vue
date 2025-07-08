@@ -146,7 +146,7 @@
                         <th>Purchase Date</th>
                         <th>Invoice #</th>
                         <th>Supplier</th>
-                        <th>Items  (quantity x price) = total</th>
+                        <th>Items  (quantity * price) = total</th>
                         <th>Actions</th>
                         </tr>
                     </thead>
@@ -165,7 +165,7 @@
                                 ? item.ingredient?.name
                                 : item.packaging?.name
                                 }} - 
-                                ({{ item.quantity }} × ₱{{ item.unit_price.toFixed(2) }}) =
+                                ({{ item.quantity }} * ₱{{ item.unit_price.toFixed(2) }}) =
                                 ₱{{ item.total_price.toFixed(2) }}
                             </li>
                             </ul>
@@ -179,23 +179,23 @@
                     <div class="d-flex justify-content-between align-items-center mt-3">
 
                     <!-- pagination part -->
-                    <div>
+                    <div style="font-size: 13px;">
                         Showing {{ (currentPage - 1) * itemsPerPage + 1 }} to
                         {{ Math.min(currentPage * itemsPerPage, filteredPurchases?.length || 0) }} of
                         {{ filteredPurchases?.length || 0 }} entries
                     </div>
                     <div>
                         <button
-                        class="btn btn-sm btn-warning me-1"
-                        :disabled="currentPage === 1"
-                        @click="currentPage--"
+                            class="btn btn-sm btn-success me-1"
+                            :disabled="currentPage === 1"
+                            @click="currentPage--"
                         >
                         Prev
                         </button>
                         <button
-                        class="btn btn-sm btn-primary"
-                        :disabled="currentPage === totalPages"
-                        @click="currentPage++"
+                            class="btn btn-sm btn-primary"
+                            :disabled="currentPage === totalPages"
+                            @click="currentPage++"
                         >
                         Next
                         </button>

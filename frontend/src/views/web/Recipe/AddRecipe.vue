@@ -60,6 +60,14 @@
             <div class="row mt-4">
                 <div class="col-md-1"></div>
                 <div class="col-md-10">
+                    <div class="mb-2 d-flex justify-content-end">
+                        <input
+                            v-model="searchQuery"
+                            type="text"
+                            class="form-control w-25"
+                            placeholder="Search"
+                        />
+                    </div>
                     <table class="table tight-table">
                         <thead>
                         <tr>
@@ -69,7 +77,7 @@
                         </tr>
                         </thead>
                         <tbody>
-                        <tr v-for="(recipe, index) in listRecipe" :key="index">
+                        <tr v-for="(recipe, index) in paginatedData" :key="index">
                             <td>{{ recipe.name }}</td>
                             <td>
                             <ul>
@@ -83,6 +91,30 @@
                         </tbody>
                     </table>
 
+                    <!-- pagination part -->
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <div style="font-size: 13px;">
+                            Showing {{ (currentPage - 1) * itemsPerPage + 1 }} to
+                            {{ Math.min(currentPage * itemsPerPage, filteredRecipe?.length || 0) }} of
+                            {{ filteredRecipe?.length || 0 }} entries
+                        </div>
+                        <div>
+                            <button
+                                class="btn btn-sm btn-success me-1"
+                                :disabled="currentPage === 1"
+                                @click="currentPage--"
+                            >
+                            Prev
+                            </button>
+                            <button
+                                class="btn btn-sm btn-primary"
+                                :disabled="currentPage === totalPages"
+                                @click="currentPage++"
+                            >
+                            Next
+                            </button>
+                        </div>
+                    </div>
                 </div>
                 <div class="col-md-1"></div>
             </div>
@@ -96,7 +128,7 @@
 </template>
 
 <script>
-import { ref, provide, onBeforeMount } from 'vue'
+import { ref, provide, onBeforeMount,computed } from 'vue'
 import { useRouter } from 'vue-router'
 import Modal from '@/components/Modal.vue'
 import Loading from '@/components/Loading.vue'
@@ -135,6 +167,10 @@ export default {
         const toggleModal = () => {
             modalActive.value = !modalActive
         }
+        const searchQuery = ref('')
+        const currentPage = ref(1)
+        const itemsPerPage = ref(10)
+
 
         provide('store', store)
 
@@ -183,6 +219,35 @@ export default {
                 ingredientsUsed.value.splice(index, 1)
             }
         }
+        
+        const paginatedData = computed(() => {
+            const start = (currentPage.value - 1) * itemsPerPage.value
+            const end = start + itemsPerPage.value
+
+            return filteredRecipe.value?.slice(start, end) || []
+        })
+
+        const totalPages = computed(() => {
+            return Math.ceil((listRecipe.value?.length || 0) / itemsPerPage.value)
+        })
+        
+        // Search Implementation
+        const filteredRecipe = computed(() => {
+            if (!listRecipe.value) return []
+            if (!searchQuery.value) return listRecipe.value
+
+            const keyword = searchQuery.value.toLowerCase()
+
+            return listRecipe.value.filter(recipe => {
+                const recipeName = recipe.name?.toLowerCase() || ''
+                const ingredients = recipe.recipe_items?.map(
+                    item => item.ingredient?.name?.toLowerCase()
+                ).join(' ') || ''
+
+                return recipeName.includes(keyword) || ingredients.includes(keyword)
+            })
+        })
+
         return {
             router,
             toggleModal,
@@ -195,7 +260,13 @@ export default {
             listIngredients,
             ingredientsUsed,
             addIngredientRow,
-            removeIngredient
+            removeIngredient,
+            paginatedData,
+            currentPage,
+            itemsPerPage,
+            totalPages,
+            filteredRecipe,
+            searchQuery
         }
     }
 }
