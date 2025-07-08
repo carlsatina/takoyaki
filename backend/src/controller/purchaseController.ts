@@ -57,9 +57,18 @@ const addPurchase = async(req: ExtendedRequest, res: any) => {
 const getAllPurchase = async(req: any, res: any) => {
     
     const result = await prisma.purchase.findMany({
+        include: {
+        items: {
+            include: {
+            ingredient: true,
+            packaging: true,
+            },
+        },
+        supplier: true,
+        },
         orderBy: {
-            id: 'asc'
-        }
+        purchase_date: 'desc',
+        },
     })
     res.status(200).json(result)
 }

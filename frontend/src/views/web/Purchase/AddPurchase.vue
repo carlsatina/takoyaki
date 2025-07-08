@@ -127,6 +127,48 @@
                 <div class="col-md-1"></div>
             </div>
 
+            <div class="row mt-4">
+                <div class="col-md-1"></div>
+                <div class="col-md-10">
+                    <table class="table table-striped">
+                    <thead>
+                        <tr>
+                        <th>Purchase Date</th>
+                        <th>Invoice #</th>
+                        <th>Supplier</th>
+                        <th>Items</th>
+                        <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="(purchase, index) in listPurchase" :key="index">
+                        <td>{{ new Date(purchase.purchase_date).toLocaleDateString() }}</td>
+                        <td>{{ purchase.invoice_number || 'N/A' }}</td>
+                        <td>{{ purchase.supplier?.name || 'N/A' }}</td>
+                        <td>
+                            <ul>
+                            <li
+                                v-for="(item, idx) in purchase.items"
+                                :key="idx"
+                            >
+                                {{ item.category === 'Ingredient'
+                                ? item.ingredient?.name
+                                : item.packaging?.name
+                                }} - 
+                                {{ item.quantity }} × ₱{{ item.unit_price.toFixed(2) }} =
+                                ₱{{ item.total_price.toFixed(2) }}
+                            </li>
+                            </ul>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-primary" disabled>Edit</button>
+                        </td>
+                        </tr>
+                    </tbody>
+                    </table>
+                </div>
+                <div class="col-md-1"></div>
+            </div>
         </div>
         <!-- New UI ends here -->
 
@@ -149,6 +191,7 @@ import getAllSupplier from '@/composables/supplier/getAllSupplier'
 import getAllIngredient from '@/composables/ingredients/getAllIngredient'
 import getAllPackaging from '@/composables/packaging/getAllPackaging'
 import getAllInventory from '@/composables/inventory/getAllInventory'
+import getAllPurchase from '@/composables/purchase/getAllPurchase'
 
 import FlatPickr from 'vue-flatpickr-component';
 import 'flatpickr/dist/flatpickr.css';
@@ -176,6 +219,7 @@ export default {
         const listIngredient = ref()
         const listPackaging = ref()
         const listInventory = ref()
+        const listPurchase = ref()
 
         const purchaseItems = ref([{
             category: "",
@@ -216,6 +260,12 @@ export default {
             if (inventories.error.value === null) {
                 listInventory.value = inventories.response.value
                 purchaseItems.value[0].item_array = listInventory.value.filter(item => item.type === "Ingredients")
+            }
+
+            const purchases = await getAllPurchase(userToken)
+            if (purchases.error.value === null) {
+                listPurchase.value = purchases.response.value
+                console.log("listpurchase: ", listPurchase.value)
             }
             loading.value = false
 
@@ -262,7 +312,7 @@ export default {
             altFormat: "m-d-Y",
             dateFormat: "m-d-Y",
         });
-        
+
         return {
             router,
             toggleModal,
@@ -276,6 +326,7 @@ export default {
             listPackaging,
             purchaseItems,
             listInventory,
+            listPurchase,
             populateInventory,
             addPurchaseItemsRow,
             removePurchaseItems,
