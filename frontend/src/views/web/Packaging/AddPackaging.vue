@@ -42,7 +42,12 @@
             <div class="row mt-4 mb-4">
                 <div class="col-md-1"></div>
                 <div class="col-md-10 d-flex flex-row justify-content-center">
-                    <button type="submit" class="btn btn-secondary shadow-sm w-100">Save</button>
+                    <button type="submit" 
+                    class="shadow-sm w-100"
+                    :class="isEdit ? 'btn btn-warning' : 'btn btn-success'"
+                    >
+                        {{isEdit ? 'Edit' : 'Save' }}
+                    </button>
                 </div>
                 <div class="col-md-1"></div>
             </div>
@@ -50,14 +55,40 @@
             <div class="row mt-4">
                 <div class="col-md-1"></div>
                 <div class="col-md-10">
+                    <div class="mb-2 d-flex justify-content-between">
+                        <TableTopMenu
+                        :itemsPerPage="itemsPerPage"
+                        :searchQuery="searchQuery"
+                        @update-search="searchQuery = $event"
+                        @update-items="itemsPerPage = $event"
+                        />
+                    </div>
+                    <table class="table table-striped">
+                        <thead class=thead-dark>
+                            <tr>
+                                <th>Name</th>
+                                <th class="text-center">Quantity per product</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody >
+                            <tr v-for="item in paginatedData" :key="item.id">
 
-                    <DataTable 
-                        :data="listPackaging"
-                        :columns="columns"
-                        :options="tableOptions"
-                        class="table table-striped"/>
-
-                    <!-- Pagination controls are now handled internally by DataTable -->
+                                <td>{{item.name}}</td>
+                                <td class="text-center">{{item.quantity}}</td>
+                                <td class="text-center text-danger" @click="gotoEdit(item.id)"><mdicon name="text-box-edit-outline" size="25" ></mdicon></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <!-- pagination part -->
+                    <Pagination
+                        :currentPage="currentPage"
+                        :itemsPerPage="itemsPerPage"
+                        :numberOfEntries="filteredPackaging?.length || 0"
+                        :totalPages="totalPages"
+                        @update-page="currentPage = $event"
+                    />
                 </div>
                 <div class="col-md-1"></div>
             </div>
@@ -71,24 +102,27 @@
 </template>
 
 <script>
-import { ref, provide, onBeforeMount } from 'vue'
+import { ref, provide, onBeforeMount, watch, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import Modal from '@/components/Modal.vue'
 import Loading from '@/components/Loading.vue'
 import getProfile from '@/composables/getProfile'
 import addPackaging from '@/composables/packaging/addPackaging'
 import getAllPackaging from '@/composables/packaging/getAllPackaging'
+import getPackagingById from '@/composables/packaging/getPackagingById'
+import editPackaging from '@/composables/packaging/editPackaging'
 import store from '@/store'
 import Datepicker from 'vuejs3-datepicker'
-import DataTable from 'datatables.net-vue3'
-import DataTablesLib from 'datatables.net-bs5'
+import Pagination from '@/components/Table/Pagination.vue'
+import TableTopMenu from '@/components/Table/TableTopMenu.vue'
 export default {
     name: "AddPackagingWeb",
     components: {
         Modal,
         Loading,
         Datepicker,
-        DataTable
+        Pagination,
+        TableTopMenu
     },
     setup() {
         const modalActive = ref(false)
@@ -97,6 +131,7 @@ export default {
         const user = ref(null)
         const isEdit = ref(false)
         const packagingInfo = ref({
+            id: 0,
             name: '',
             quantity: 0
         })
@@ -106,9 +141,10 @@ export default {
         const toggleModal = () => {
             modalActive.value = !modalActive
         }
+        const searchQuery = ref('')
+        const currentPage = ref(1)
+        const itemsPerPage = ref(10)
 
-        // Required for the table functionality
-        DataTable.use(DataTablesLib)
         provide('store', store)
 
         onBeforeMount(async() => {
@@ -128,7 +164,12 @@ export default {
 
         const savePackaging = async() => {
             if (isEdit.value) {
-                console.log("Editing product");
+                loading.value = true;
+                const {response, error} = await editPackaging(packagingInfo.value, userToken)
+                loading.value = false
+                if (error.value === null) {
+                    router.go(0)
+                }
             } else {
                 loading.value = true;
                 const {response, error} = await addPackaging(packagingInfo.value, userToken)
@@ -138,19 +179,44 @@ export default {
                 }
             }
         }
-        const columns = [
-            { title: 'Name', data: 'name', width: '40%' },
-            { title: 'Quantity Per Product', data: 'quantity' },
-            {
-                title: 'Actions',
-                data: null,
-                render: function (data, type, row) {
-                    return `<a href='#' disabled style='text-decoration:none;''>Edit</a>`
+        
+        // Reset to first page when itemsPerPage changes
+        watch(itemsPerPage, () => {
+            currentPage.value = 1
+        })
+        const paginatedData = computed(() => {
+            const start = (currentPage.value - 1) * itemsPerPage.value
+            const end = start + itemsPerPage.value
+
+            return filteredPackaging.value?.slice(start, end) || []
+        })
+
+        const totalPages = computed(() => {
+            return Math.ceil((listPackaging.value?.length || 0) / itemsPerPage.value)
+        })
+        
+        // Search Implementation
+        const filteredPackaging = computed(() => {
+            
+            if (!listPackaging.value) return []
+            if (!searchQuery.value) return listPackaging.value
+
+            const query = searchQuery.value.toLowerCase();
+            return listPackaging.value.filter(packaging =>
+                (packaging.name || '').toLowerCase().includes(query)
+            );
+        })
+
+        const gotoEdit = (id) => {
+            getPackagingById(id, userToken)
+            .then((packaging) => {
+                if (packaging.error.value === null) {
+                    packagingInfo.value.id = packaging.response.value.id
+                    packagingInfo.value.name = packaging.response.value.name
+                    packagingInfo.value.quantity = packaging.response.value.quantity
                 }
-            }
-        ]
-        const tableOptions = {
-            dom: '<"top"t><"bottom d-flex justify-content-between align-items-center mt-3"lip><"clear">'
+                isEdit.value = true
+            })
         }
         return {
             router,
@@ -161,8 +227,14 @@ export default {
             packagingInfo,
             savePackaging,
             listPackaging,
-            columns,
-            tableOptions
+            itemsPerPage,
+            currentPage,
+            totalPages,
+            searchQuery,
+            filteredPackaging,
+            paginatedData,
+            gotoEdit,
+            isEdit
         }
     }
 }

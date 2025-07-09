@@ -77,7 +77,7 @@
                             <tr>
                                 <th>Name</th>
                                 <th>Unit</th>
-                                <th>Actions</th>
+                                <th class="text-center">Actions</th>
                             </tr>
                         </thead>
                         <tbody >

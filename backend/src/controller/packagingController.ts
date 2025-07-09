@@ -37,7 +37,31 @@ const getAllPackaging = async(req: any, res: any) => {
 }
 
 
+const getPackagingByid = async(req: any, res: any) => {
+    const packagingId = parseInt(req.params.id)
+    
+    const result = await prisma.packaging.findUnique({
+        where: {
+            id: packagingId
+        }
+    })
+    res.status(200).json(result)
+}
+
+const editPackaging = async(req: any, res: any) => {
+    const packagingId = parseInt(req.params.id)
+    const packagingInfo = req.body
+
+    const result = await prisma.packaging.update({
+        where: { id: packagingId },
+        data: packagingInfo
+    })
+    res.status(200).json(result)
+}
+
 export {
     addPackaging,
-    getAllPackaging
+    getAllPackaging,
+    getPackagingByid,
+    editPackaging
 }
