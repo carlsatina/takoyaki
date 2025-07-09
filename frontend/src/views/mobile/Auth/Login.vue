@@ -1,6 +1,6 @@
 <template>
 <div class="container">
-    <div class="row">
+    <!-- <div class="row">
         <div class="col-md-3"></div>
         <div class="col-md-6  d-flex flex-row justify-content-between align-items-center">
             <div class="d-flex flex-row justify-content-start align-items-center mt-2">
@@ -10,11 +10,11 @@
         </div>
         <div class="col-md-3"></div>
     </div>
-    <hr>
+    <hr> -->
     <div class="row mt-5">
         <div class="col-md-3"></div>
         <div class="col-md-6 text-center">
-            <h4>Log In to your account Mobile </h4>
+            <h4>Log In to your account Web </h4>
         </div>
         <div class="col-md-3"></div>
     </div>
@@ -82,7 +82,7 @@ import { Device } from '@capacitor/device'
 import { GoogleAuth, User } from '@codetrix-studio/capacitor-google-auth';
 
 export default {
-    name: "LoginMobile",
+    name: "LoginWeb",
     components: {
         Loading,
     },
@@ -104,6 +104,8 @@ export default {
             });
         })
 
+        console.log("Login from web")
+
         const handleLogin = async() => {
             hasError.value = false
             if (email.value === '' && password.value === '') {
@@ -123,9 +125,15 @@ export default {
                     .then((data) => {
                         if (data.error.value === null) {
                             store.methods.setUserAdmin(data.response.value.userInfo.is_admin)
+
+                            if (data.response.value.userInfo.is_admin) {
+                                router.push('/admin')
+                            } else {
+                                router.push('/')
+                            }
                         }
                     })
-                    router.push('/')
+
                 }
 
             }
