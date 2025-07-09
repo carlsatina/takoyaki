@@ -50,7 +50,12 @@
             <div class="row mt-4 mb-4">
                 <div class="col-md-1"></div>
                 <div class="col-md-10 d-flex flex-row justify-content-center">
-                    <button type="submit" class="btn btn-secondary shadow-sm w-100">Save</button>
+                    <button type="submit" 
+                    class="shadow-sm w-100"
+                    :class="isEdit ? 'btn btn-warning' : 'btn btn-success'"
+                    >
+                        {{isEdit ? 'Edit' : 'Save' }}
+                    </button>
                 </div>
                 <div class="col-md-1"></div>
             </div>
@@ -59,11 +64,40 @@
             <div class="row mt-4">
                 <div class="col-md-1"></div>
                 <div class="col-md-10">
-                    <DataTable 
-                        :data="listIngredients"
-                        :columns="columns"
-                        :options="tableOptions"
-                        class="table table-striped"/>
+                    <div class="mb-2 d-flex justify-content-between">
+                        <TableTopMenu
+                        :itemsPerPage="itemsPerPage"
+                        :searchQuery="searchQuery"
+                        @update-search="searchQuery = $event"
+                        @update-items="itemsPerPage = $event"
+                        />
+                    </div>
+                    <table class="table table-striped">
+                        <thead class=thead-dark>
+                            <tr>
+                                <th>Name</th>
+                                <th>Unit</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody >
+                            <tr v-for="item in paginatedData" :key="item.id">
+
+                                <td>{{item.name}}</td>
+                                <td>{{item.unit}}</td>
+                                <td class="text-center text-danger" @click="gotoEdit(item.id)"><mdicon name="text-box-edit-outline" size="25" ></mdicon></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <!-- pagination part -->
+                    <Pagination
+                        :currentPage="currentPage"
+                        :itemsPerPage="itemsPerPage"
+                        :numberOfEntries="filteredIngredient?.length || 0"
+                        :totalPages="totalPages"
+                        @update-page="currentPage = $event"
+                    />
                 </div>
                 <div class="col-md-1"></div>
             </div>
@@ -77,17 +111,19 @@
 </template>
 
 <script>
-import { ref, provide, onBeforeMount } from 'vue'
+import { ref, provide, onBeforeMount, watch, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import Modal from '@/components/Modal.vue'
 import Loading from '@/components/Loading.vue'
 import getProfile from '@/composables/getProfile'
 import addIngredient from '@/composables/ingredients/addIngredient'
 import getAllIngredient from '@/composables/ingredients/getAllIngredient'
+import getIngredientById from '@/composables/ingredients/getIngredientById'
+import editIngredient from '@/composables/ingredients/editIngredient'
 import store from '@/store'
 import Datepicker from 'vuejs3-datepicker'
-import DataTable from 'datatables.net-vue3'
-import DataTablesLib from 'datatables.net-bs5'
+import Pagination from '@/components/Table/Pagination.vue'
+import TableTopMenu from '@/components/Table/TableTopMenu.vue'
 
 export default {
     name: "AddIngredientWeb",
@@ -95,7 +131,8 @@ export default {
         Modal,
         Loading,
         Datepicker,
-        DataTable
+        Pagination,
+        TableTopMenu
     },
     setup() {
         const modalActive = ref(false)
@@ -104,6 +141,7 @@ export default {
         const user = ref(null)
         const isEdit = ref(false)
         const ingredientInfo = ref({
+            id: 0,
             name: '',
             unit: 'grams'
         })
@@ -112,11 +150,12 @@ export default {
         const userToken = localStorage.getItem('token')
         const toggleModal = () => {
             modalActive.value = !modalActive
-            serviceDetails.value = null
         }
+        const searchQuery = ref('')
+        const currentPage = ref(1)
+        const itemsPerPage = ref(10)
 
         // Required for the table functionality
-        DataTable.use(DataTablesLib)
         provide('store', store)
 
         onBeforeMount(async() => {
@@ -136,7 +175,12 @@ export default {
 
         const saveIngredient = async() => {
             if (isEdit.value) {
-                console.log("Editing product");
+                loading.value = true;
+                const {response, error} = await editIngredient(ingredientInfo.value, userToken)
+                loading.value = false
+                if (error.value === null) {
+                    router.go(0)
+                }
             } else {
                 loading.value = true;
                 const {response, error} = await addIngredient(ingredientInfo.value, userToken)
@@ -147,19 +191,45 @@ export default {
             }
         }
         
-        const columns = [
-            { title: 'Name', data: 'name' },
-            { title: 'Unit', data: 'unit' },
-            {
-                title: 'Actions',
-                data: null,
-                render: function (data, type, row) {
-                    return `<a href='#' disabled style='text-decoration:none;''>Edit</a>`
+        
+        // Reset to first page when itemsPerPage changes
+        watch(itemsPerPage, () => {
+            currentPage.value = 1
+        })
+        const paginatedData = computed(() => {
+            const start = (currentPage.value - 1) * itemsPerPage.value
+            const end = start + itemsPerPage.value
+
+            return filteredIngredient.value?.slice(start, end) || []
+        })
+
+        const totalPages = computed(() => {
+            return Math.ceil((listIngredients.value?.length || 0) / itemsPerPage.value)
+        })
+        
+        // Search Implementation
+        const filteredIngredient = computed(() => {
+            
+            if (!listIngredients.value) return []
+            if (!searchQuery.value) return listIngredients.value
+
+            const query = searchQuery.value.toLowerCase();
+            return listIngredients.value.filter(ingredient =>
+                (ingredient.name || '').toLowerCase().includes(query) ||
+                (ingredient.unit || '').toLowerCase().includes(query)
+            );
+        })
+
+        const gotoEdit = (id) => {
+            getIngredientById(id, userToken)
+            .then((ingredient) => {
+                if (ingredient.error.value === null) {
+                    ingredientInfo.value.id = ingredient.response.value.id
+                    ingredientInfo.value.name = ingredient.response.value.name
+                    ingredientInfo.value.unit = ingredient.response.value.unit
                 }
-            }
-        ]
-        const tableOptions = {
-            dom: '<"top"t><"bottom d-flex justify-content-between align-items-center mt-3"lip><"clear">'
+                isEdit.value = true
+            })
         }
         return {
             router,
@@ -170,8 +240,14 @@ export default {
             ingredientInfo,
             saveIngredient,
             listIngredients,
-            columns,
-            tableOptions
+            paginatedData,
+            filteredIngredient,
+            itemsPerPage,
+            currentPage,
+            totalPages,
+            gotoEdit,
+            searchQuery,
+            isEdit
         }
     }
 }

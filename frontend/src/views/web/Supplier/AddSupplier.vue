@@ -81,7 +81,7 @@
                                 <td>{{item.name}}</td>
                                 <td>{{item.contact_info}}</td>
                                 <td>{{item.address}}</td>
-                                <td class="text-center" @click="gotoEdit(item.id)"><mdicon name="text-box-edit-outline" size="25" ></mdicon></td>
+                                <td class="text-center text-danger" @click="gotoEdit(item.id)"><mdicon name="text-box-edit-outline" size="25" ></mdicon></td>
                             </tr>
                         </tbody>
                     </table>

@@ -38,7 +38,31 @@ const getAllIngredient = async(req: any, res: any) => {
 }
 
 
+const getIngredientById = async(req: any, res: any) => {
+    const ingredientId = parseInt(req.params.id)
+    
+    const result = await prisma.ingredient.findUnique({
+        where: {
+            id: ingredientId
+        }
+    })
+    res.status(200).json(result)
+}
+
+const editIngredient = async(req: any, res: any) => {
+    const ingredientId = parseInt(req.params.id)
+    const ingredientInfo = req.body
+
+    const result = await prisma.ingredient.update({
+        where: { id: ingredientId },
+        data: ingredientInfo
+    })
+    res.status(200).json(result)
+}
+
 export {
     addIngredient,
-    getAllIngredient
+    getAllIngredient,
+    getIngredientById,
+    editIngredient
 }
