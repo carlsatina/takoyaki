@@ -1,5 +1,6 @@
 import prisma from '../../lib/prisma'
 import { startOfHour, format } from 'date-fns'
+import { toZonedTime, format as tzFormat } from 'date-fns-tz'
 
 const getSalesByPaymentMode = async(req: any, res: any) => {
     const { startDate, endDate } = req.query
@@ -164,7 +165,8 @@ const getSalesByHour = async(req: any, res: any) => {
     const hourlyMap: any = {};
 
     for (const sale of sales) {
-      const hourLabel = format(sale.date, 'ha').toLocaleLowerCase();
+      const timeZone = 'Asia/Manila'
+      const hourLabel = format(toZonedTime(sale.date, timeZone), 'ha').toLocaleLowerCase();
 
       if (!hourlyMap[hourLabel]) {
         hourlyMap[hourLabel] = 0;
