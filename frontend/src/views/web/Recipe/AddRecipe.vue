@@ -61,20 +61,11 @@
                 <div class="col-md-1"></div>
                 <div class="col-md-10">
                     <div class="mb-2 d-flex justify-content-between">
-                        <div class="d-flex flex-row align-items-center">
-                        <label for="entriesPerPage" class="me-2" style="font-size: 13px;">Show</label>
-                        <select v-model.number="itemsPerPage" id="entriesPerPage" class="form-select form-select-sm me-3" style="width: auto;">
-                            <option :value="5">5</option>
-                            <option :value="10">10</option>
-                            <option :value="25">25</option>
-                            <option :value="50">50</option>
-                        </select>
-                        </div>
-                        <input
-                            v-model="searchQuery"
-                            type="text"
-                            class="form-control w-25"
-                            placeholder="Search"
+                        <TableTopMenu
+                        :itemsPerPage="itemsPerPage"
+                        :searchQuery="searchQuery"
+                        @update-search="searchQuery = $event"
+                        @update-items="itemsPerPage = $event"
                         />
                     </div>
                     <table class="table tight-table">
@@ -101,31 +92,13 @@
                     </table>
 
                     <!-- pagination part -->
-                    <div class="d-flex justify-content-between align-items-center mt-3">
-                        <div style="font-size: 13px;">
-                            Showing {{ (currentPage - 1) * itemsPerPage + 1 }} to
-                            {{ Math.min(currentPage * itemsPerPage, filteredRecipe?.length || 0) }} of
-                            {{ filteredRecipe?.length || 0 }} entries
-                        </div>
-                        <div class="d-flex align-items-center">
-
-
-                            <button
-                                class="btn btn-sm btn-success me-1"
-                                :disabled="currentPage === 1"
-                                @click="currentPage--"
-                            >
-                                Prev
-                            </button>
-                            <button
-                                class="btn btn-sm btn-primary"
-                                :disabled="currentPage === totalPages"
-                                @click="currentPage++"
-                            >
-                                Next
-                            </button>
-                        </div>
-                    </div>
+                    <Pagination
+                        :currentPage="currentPage"
+                        :itemsPerPage="itemsPerPage"
+                        :numberOfEntries="filteredRecipe?.length || 0"
+                        :totalPages="totalPages"
+                        @update-page="currentPage = $event"
+                    />
                 </div>
                 <div class="col-md-1"></div>
             </div>
@@ -149,13 +122,17 @@ import getAllRecipe from '@/composables/recipe/getAllRecipe'
 import getAllIngredient from '@/composables/ingredients/getAllIngredient'
 import store from '@/store'
 import Datepicker from 'vuejs3-datepicker'
+import Pagination from '@/components/Table/Pagination.vue'
+import TableTopMenu from '@/components/Table/TableTopMenu.vue'
 
 export default {
     name: "AddRecipeMobile",
     components: {
         Modal,
         Loading,
-        Datepicker
+        Datepicker,
+        Pagination,
+        TableTopMenu
     },
     setup() {
         const modalActive = ref(false)

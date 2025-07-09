@@ -44,7 +44,12 @@
             <div class="row mt-4 mb-4">
                 <div class="col-md-1"></div>
                 <div class="col-md-10 d-flex flex-row justify-content-center">
-                    <button type="submit" class="btn btn-secondary shadow-sm w-100">Save</button>
+                    <button type="submit" 
+                    class="shadow-sm w-100"
+                    :class="isEdit ? 'btn btn-warning' : 'btn btn-success'"
+                    >
+                        {{isEdit ? 'Edit' : 'Save' }}
+                    </button>
                 </div>
                 <div class="col-md-1"></div>
             </div>
@@ -52,7 +57,16 @@
             <div class="row mt-4">
                 <div class="col-md-1"></div>
                 <div class="col-md-10">
-                    <!-- <table class="table table-striped">
+                    
+                    <div class="mb-2 d-flex justify-content-between">
+                        <TableTopMenu
+                        :itemsPerPage="itemsPerPage"
+                        :searchQuery="searchQuery"
+                        @update-search="searchQuery = $event"
+                        @update-items="itemsPerPage = $event"
+                        />
+                    </div>
+                    <table class="table table-striped">
                         <thead class=thead-dark>
                             <tr>
                                 <th>Name</th>
@@ -62,21 +76,24 @@
                             </tr>
                         </thead>
                         <tbody >
-                            <tr v-for="item in listSupplier" :key="item.id">
+                            <tr v-for="item in paginatedData" :key="item.id">
 
                                 <td>{{item.name}}</td>
                                 <td>{{item.contact_info}}</td>
                                 <td>{{item.address}}</td>
-                                <td>Edit</td>
+                                <td class="text-center" @click="gotoEdit(item.id)"><mdicon name="text-box-edit-outline" size="25" ></mdicon></td>
                             </tr>
                         </tbody>
-                    </table> -->
+                    </table>
                     
-                    <DataTable 
-                        :data="listSupplier"
-                        :columns="columns"
-                        :options="tableOptions"
-                        class="table table-striped"/>
+                    <!-- pagination part -->
+                    <Pagination
+                        :currentPage="currentPage"
+                        :itemsPerPage="itemsPerPage"
+                        :numberOfEntries="filteredSupplier?.length || 0"
+                        :totalPages="totalPages"
+                        @update-page="currentPage = $event"
+                    />
                 </div>
                 <div class="col-md-1"></div>
             </div>
@@ -90,17 +107,20 @@
 </template>
 
 <script>
-import { ref, provide, onBeforeMount } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, provide, onBeforeMount, watch, computed } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import Modal from '@/components/Modal.vue'
 import Loading from '@/components/Loading.vue'
 import getProfile from '@/composables/getProfile'
 import addSupplier from '@/composables/supplier/addSupplier'
 import getAllSupplier from '@/composables/supplier/getAllSupplier'
+import getSupplierById from '@/composables/supplier/getSupplierById'
+import editSupplier from '@/composables/supplier/editSupplier'
 import store from '@/store'
 import Datepicker from 'vuejs3-datepicker'
-import DataTable from 'datatables.net-vue3'
-import DataTablesLib from 'datatables.net-bs5'
+import Pagination from '@/components/Table/Pagination.vue'
+import TableTopMenu from '@/components/Table/TableTopMenu.vue'
+import { objectEntries } from '@vueuse/core'
 
 export default {
     name: "AddPurchaseWeb",
@@ -108,15 +128,18 @@ export default {
         Modal,
         Loading,
         Datepicker,
-        DataTable
+        Pagination,
+        TableTopMenu
     },
     setup() {
         const modalActive = ref(false)
         const router = useRouter()
+        const route = useRoute()
         const loading = ref(false)
         const user = ref(null)
         const isEdit = ref(false)
         const supplierInfo = ref({
+            id: 0,
             name: '',
             contact_no: '',
             address: '',
@@ -127,29 +150,31 @@ export default {
         const toggleModal = () => {
             modalActive.value = !modalActive
         }
+        const searchQuery = ref('')
+        const currentPage = ref(1)
+        const itemsPerPage = ref(10)
 
         // Required for the table functionality
-        DataTable.use(DataTablesLib)
         provide('store', store)
 
         onBeforeMount(async() => {
             loading.value = true
-            const { response, error } = await getProfile(userToken)
-            loading.value = false
-            if (error.value === null) {
-                user.value = response.value.userInfo
-            }
-
             const resp = await getAllSupplier(userToken)
 
             if (resp.error.value === null) {
                 listSupplier.value = resp.response.value
             }
+            loading.value = false
         })
 
         const saveSupplier = async() => {
             if (isEdit.value) {
-                console.log("Editing product");
+                loading.value = true;
+                const {response, error} = await editSupplier(supplierInfo.value, userToken)
+                loading.value = false
+                if (error.value === null) {
+                    router.go(0)
+                }
             } else {
                 loading.value = true;
                 const {response, error} = await addSupplier(supplierInfo.value, userToken)
@@ -166,20 +191,47 @@ export default {
                 supplierInfo.value.contact_no += '-'
             }
         }
-        const columns = [
-            { title: 'Name', data: 'name' },
-            { title: 'Contact#', data: 'contact_info' },
-            { title: 'Address', data: 'address' },
-            {
-                title: 'Actions',
-                data: null,
-                render: function (data, type, row) {
-                    return `<a href='#' disabled style='text-decoration:none;'>Edit</a>`
+
+        // Reset to first page when itemsPerPage changes
+        watch(itemsPerPage, () => {
+            currentPage.value = 1
+        })
+        const paginatedData = computed(() => {
+            const start = (currentPage.value - 1) * itemsPerPage.value
+            const end = start + itemsPerPage.value
+
+            return filteredSupplier.value?.slice(start, end) || []
+        })
+
+        const totalPages = computed(() => {
+            return Math.ceil((listSupplier.value?.length || 0) / itemsPerPage.value)
+        })
+        
+        // Search Implementation
+        const filteredSupplier = computed(() => {
+            
+            if (!listSupplier.value) return []
+            if (!searchQuery.value) return listSupplier.value
+
+            const query = searchQuery.value.toLowerCase();
+            return listSupplier.value.filter(supplier =>
+                (supplier.name || '').toLowerCase().includes(query) ||
+                (supplier.contact_info || '').toLowerCase().includes(query) ||
+                (supplier.address || '').toLowerCase().includes(query)
+            );
+        })
+
+        const gotoEdit = (id) => {
+            getSupplierById(id, userToken)
+            .then((supplier) => {
+                if (supplier.error.value === null) {
+                    supplierInfo.value.id = supplier.response.value.id
+                    supplierInfo.value.name = supplier.response.value.name
+                    supplierInfo.value.contact_no = supplier.response.value.contact_info
+                    supplierInfo.value.address = supplier.response.value.address
                 }
-            }
-        ]
-        const tableOptions = {
-            dom: '<"top"t><"bottom d-flex justify-content-between align-items-center mt-3"lip><"clear">'
+                isEdit.value = true
+            })
         }
         return {
             router,
@@ -191,8 +243,14 @@ export default {
             saveSupplier,
             listSupplier,
             formattedContactNum,
-            columns,
-            tableOptions
+            filteredSupplier,
+            totalPages,
+            itemsPerPage,
+            currentPage,
+            searchQuery,
+            paginatedData,
+            gotoEdit,
+            isEdit
         }
     }
 }

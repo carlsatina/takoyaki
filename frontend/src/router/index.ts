@@ -124,6 +124,11 @@ const routes: Array<RouteRecordRaw> = [
     name: 'addSupplier',
     component: AddSupplier
   },
+  {
+    path: '/editSupplier/:id',
+    name: 'editSupplier',
+    component: AddSupplier
+  },
 
   // Inventory
   {

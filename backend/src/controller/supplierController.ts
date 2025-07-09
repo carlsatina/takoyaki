@@ -29,8 +29,32 @@ const getAllSupplier = async(req: any, res: any) => {
     res.status(200).json(result)
 }
 
+const getSupplierById = async(req: any, res: any) => {
+    const supplierId = parseInt(req.params.id)
+    
+    const result = await prisma.supplier.findUnique({
+        where: {
+            id: supplierId
+        }
+    })
+    res.status(200).json(result)
+}
+
+const editSupplier = async(req: any, res: any) => {
+    const supplierId = parseInt(req.params.id)
+    const supplierInfo = req.body
+
+    const result = await prisma.supplier.update({
+        where: { id: supplierId },
+        data: supplierInfo
+    })
+    res.status(200).json(result)
+}
+
 
 export {
     addSupplier,
-    getAllSupplier
+    getAllSupplier,
+    getSupplierById,
+    editSupplier
 }
