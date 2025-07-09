@@ -9,31 +9,41 @@
                     <hr>
                     <div class="col-md-1"></div>
                     <div class="col-md-10">
-                        <!-- <table class="table">
+                        
+                        <div class="mb-2 d-flex justify-content-between">
+                            <TableTopMenu
+                            :itemsPerPage="itemsPerPage"
+                            :searchQuery="searchQuery"
+                            @update-search="searchQuery = $event"
+                            @update-items="itemsPerPage = $event"
+                            />
+                        </div>
+                        <table class="table">
                             <thead class=thead-dark>
                                 <tr>
                                     <th>Inventory Item</th>
-                                    <th>Current Stock</th>
-                                    <th>Low Stock Level</th>
-                                    <th>Actions</th>
+                                    <th class="text-center">Current Stock</th>
+                                    <th class="text-center">Low Stock Level</th>
                                 </tr>
                             </thead>
                             <tbody >
-                                <tr v-for="item in listInventory" :key="item.id">
+                                <tr v-for="item in paginatedData" :key="item.id">
 
                                     <td>{{item.name}}</td>
-                                    <td>{{formatNumber(item.current_stock)}}</td>
-                                    <td>{{item.low_stock_level}}</td>
-                                    <td>Edit</td>
+                                    <td class="text-center">{{formatNumber(item.current_stock)}}</td>
+                                    <td class="text-center">{{item.low_stock_level}}</td>
                                 </tr>
                             </tbody>
-                        </table> -->
+                        </table>
                         
-                    <DataTable 
-                        :data="listInventory"
-                        :columns="columns"
-                        :options="tableOptions"
-                        class="table table-striped"/>
+                        <!-- pagination part -->
+                        <Pagination
+                            :currentPage="currentPage"
+                            :itemsPerPage="itemsPerPage"
+                            :numberOfEntries="filteredInventory?.length || 0"
+                            :totalPages="totalPages"
+                            @update-page="currentPage = $event"
+                        />
                     </div>
                     <div class="col-md-1"></div>
                 </div>
@@ -51,20 +61,21 @@
 </template>
 
 <script>
-import { ref, provide, onBeforeMount } from 'vue'
+import { ref, provide, onBeforeMount, watch, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import Modal from '@/components/Modal.vue'
 import Loading from '@/components/Loading.vue'
 import getAllInventory from '@/composables/inventory/getAllInventory'
 import store from '@/store'
-import DataTable from 'datatables.net-vue3'
-import DataTablesLib from 'datatables.net-bs5'
+import Pagination from '@/components/Table/Pagination.vue'
+import TableTopMenu from '@/components/Table/TableTopMenu.vue'
 
 export default {
     name: "ListInventoryWeb",
     components: {
         Loading,
-        DataTable
+        Pagination,
+        TableTopMenu
     },
     setup() {
         const router = useRouter()
@@ -73,13 +84,14 @@ export default {
         const listInventory = ref();
 
         const userToken = localStorage.getItem('token')
+        const searchQuery = ref('')
+        const currentPage = ref(1)
+        const itemsPerPage = ref(10)
 
         if (!userToken) {
             router.push('/login')
         }
 
-        // Required for the table functionality
-        DataTable.use(DataTablesLib)
         provide('store', store)
 
         onBeforeMount(async() => {
@@ -103,41 +115,45 @@ export default {
             }
         }
 
-        const columns = [
-            { title: 'Name', data: 'name', width: '30%' },
-            { 
-                title: 'Current Stock',
-                data: 'current_stock',
-                className: 'text-center',
-                render: function (data) {
-                    return formatNumber(data)
-                }
-            },
-            { 
-                title: 'Low Stock Level',
-                data: 'low_stock_level',
-                className: 'text-center'
-            },
-            {
-                title: 'Actions',
-                data: null,
-                render: function (data, type, row) {
-                    return `<a href='#' disabled style='text-decoration:none;'>Edit</a>`
-                }
-            }
-        ]
-        const tableOptions = {
-    autoWidth: false,
-    dom: '<"top d-flex justify-content-between align-items-center mb-2"f>t<"bottom d-flex justify-content-between align-items-center mt-3"lip><"clear">'
-        }
+        // Reset to first page when itemsPerPage changes
+        watch(itemsPerPage, () => {
+            currentPage.value = 1
+        })
+        const paginatedData = computed(() => {
+            const start = (currentPage.value - 1) * itemsPerPage.value
+            const end = start + itemsPerPage.value
+
+            return filteredInventory.value?.slice(start, end) || []
+        })
+
+        const totalPages = computed(() => {
+            return Math.ceil((listInventory.value?.length || 0) / itemsPerPage.value)
+        })
+        
+        // Search Implementation
+        const filteredInventory = computed(() => {
+            
+            if (!listInventory.value) return []
+            if (!searchQuery.value) return listInventory.value
+
+            const query = searchQuery.value.toLowerCase();
+            return listInventory.value.filter(inventory =>
+                (inventory.name || '').toLowerCase().includes(query)
+            );
+        })
+
         return {
             router,
             loading,
             user,
             listInventory,
             formatNumber,
-            columns,
-            tableOptions
+            itemsPerPage,
+            currentPage,
+            totalPages,
+            searchQuery,
+            paginatedData,
+            filteredInventory
         }
     }
 }
