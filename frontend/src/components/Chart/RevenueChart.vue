@@ -1,5 +1,5 @@
 <template>
-  <div style="height: 300px">
+  <div class="p-3" style="height: 300px">
     <Bar v-if="chartData" :data="chartData" :options="chartOptions" />
   </div>
 </template>

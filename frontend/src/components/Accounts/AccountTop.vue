@@ -1,15 +1,11 @@
 <template>
-<nav class="navbar sticky-top navbar-expand-lg" style="background-color: lightslategray;">
+<nav class="navbar sticky-top navbar-expand-lg" style="background-color: lightslategray; height: 70px;">
     <div class="container-fluid" v-if="isPlatformMobile">
-        <div class="d-flex flex-row justify-content-start align-items-center mt-5">
+        <div class="d-flex flex-row justify-content-start align-items-center">
             <img src="@/assets/takoyaki-circle.png" width="60" style="border-radius: 50%;">
             <div class="d-flex flex-column justify-content-start align-items-start ms-3 text-light">
-                <div v-if="!store.state.isUserLoggedIn">
-                    <span class="fw-bold" >Guest</span><br>
-                    <span style="font-size: 14px;">Welcome to Quickworks</span>
-                </div>
-                <div v-else>
-                    <span class="fw-bold" v-if="user">{{user.full_name}}</span>
+                <div>
+                    <span class="fw-bold" v-if="user && user.userInfo">{{user.userInfo.full_name}}</span>
                 </div>
             </div>
         </div>

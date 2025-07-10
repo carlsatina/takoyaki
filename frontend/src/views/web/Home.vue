@@ -1,65 +1,62 @@
 <template>
     <div class="dashboard-container">
-      <!-- View Selector -->
-      <div class="view-selector">
-        <label v-for="option in viewOptions" :key="option.value">
-          <input class="form-check-input"
-            type="radio"
-            :value="option.value"
-            v-model="viewMode"
-          />
-          {{ option.label }}
-        </label>
-      </div>
-  
-      <!-- Date Navigation -->
-      <div class="date-nav">
-        <!-- <button @click="prevPeriod">◀ Back</button> -->
-        <button type="submit" class="btn shadow" @click="prevPeriod"><mdicon name="chevron-left"></mdicon></button>
+        <div class="report-view shadow">
+            <!-- View Selector -->
+            <div class="view-selector">
+                <label v-for="option in viewOptions" :key="option.value">
+                    <input class="form-check-input"
+                    type="radio"
+                    :value="option.value"
+                    v-model="viewMode"
+                    />
+                    {{ option.label }}
+                </label>
+            </div>
+            <!-- Date Navigation -->
+            <div class="date-nav">
+                <!-- <button @click="prevPeriod">◀ Back</button> -->
+                <button type="submit" class="btn shadow-sm" @click="prevPeriod"><mdicon name="chevron-left"></mdicon></button>
 
-        <span class="date-label">{{ formattedRange }}</span>
-        <button type="submit" class="btn shadow" @click="nextPeriod"><mdicon name="chevron-right"></mdicon></button>
-        <!-- <button @click="nextPeriod">Forward ▶</button> -->
-      </div>
-
-      <!-- Sales Cards -->
-
-        <div class="dashboard mt-3 d-flex flex-row">
-            <div class="card" style="border-left: 6px solid #28a745">
-                <div class="d-flex flex-row mt-2 align-items-center">
-                    <div><mdicon name="wallet-outline" size="23" style="color: #28a745;"></mdicon> </div>
-                    <div class="value fs-6 ms-2">{{ netSales }}</div>
-                </div>
-                <div class="info pt-2">
-                    <div class="label text-muted" style="font-size: 13px">Total Sales</div>
-                </div>
+                <span class="date-label">{{ formattedRange }}</span>
+                <button type="submit" class="btn shadow-sm" @click="nextPeriod"><mdicon name="chevron-right"></mdicon></button>
+                <!-- <button @click="nextPeriod">Forward ▶</button> -->
             </div>
 
-            <div class="card" style="border-left: 6px solid #ffc107">
-                <div class="d-flex flex-row mt-2 align-items-center">
-                    <div><mdicon name="receipt-text" size="25" style="color: #ffc107;"></mdicon> </div>
-                    <div class="value fs-6 ms-2">{{ receipts }}</div>
+            <!-- Sales Cards -->
+            <div class="dashboard mt-3 d-flex flex-row p-3">
+                <div class="card shadow" style="border-left: 6px solid #28a745">
+                    <div class="d-flex flex-row mt-2 align-items-center">
+                        <div><mdicon name="wallet-outline" size="23" style="color: #28a745;"></mdicon> </div>
+                        <div class="value fs-6 ms-2">{{ netSales }}</div>
+                    </div>
+                    <div class="info pt-2">
+                        <div class="label text-muted" style="font-size: 13px">Total Sales</div>
+                    </div>
                 </div>
-                <div class="info pt-2">
-                    <div class="label text-muted" style="font-size: 13px">Receipts</div>
+
+                <div class="card shadow" style="border-left: 6px solid #ffc107">
+                    <div class="d-flex flex-row mt-2 align-items-center">
+                        <div><mdicon name="receipt-text" size="25" style="color: #ffc107;"></mdicon> </div>
+                        <div class="value fs-6 ms-2">{{ receipts }}</div>
+                    </div>
+                    <div class="info pt-2">
+                        <div class="label text-muted" style="font-size: 13px">Receipts</div>
+                    </div>
+                </div>
+
+                <div class="card shadow" style="border-left: 6px solid #007bff">
+                    <div class="d-flex flex-row mt-2 align-items-center">
+                        <div> <mdicon name="finance" size="25" style="color: #007bff"></mdicon></div>
+                        <div class="value fs-6 ms-2">{{ profit }}</div>
+                    </div>
+                    <div class="info pt-2">
+                        <div class="label text-muted" style="font-size: 13px">Profit</div>
+                    </div>
                 </div>
             </div>
-
-            <div class="card" style="border-left: 6px solid #007bff">
-                <div class="d-flex flex-row mt-2 align-items-center">
-                    <div> <mdicon name="finance" size="25" style="color: #007bff"></mdicon></div>
-                    <div class="value fs-6 ms-2">{{ profit }}</div>
-                </div>
-                <div class="info pt-2">
-                    <div class="label text-muted" style="font-size: 13px">Profit</div>
-                </div>
-            </div>
-
+            <!-- -- Revenue Chart -- -->
+            <RevenueChart :salesData="chartSalesData" v-if="chartSalesData != null && salesReport && salesReport.length > 0"/>
         </div>
-
-      <!-- -- Revenue Chart -- -->
-      <RevenueChart :salesData="chartSalesData" v-if="chartSalesData != null && salesReport && salesReport.length > 0"/>
-
 
         <!-- Items sold  -->
         <div class="shadow mt-3" v-if="salesReport && salesReport.length > 0">
@@ -197,6 +194,8 @@ export default {
         const paymentMode = ref()
         const profit = ref(0)
         const chartSalesData = ref(null)
+        const startDate = ref()
+        const endDate = ref()
         
         const stats = ref({
             "Buko": 0,
@@ -218,111 +217,41 @@ export default {
             loading.value = false
         })
 
-        watchEffect(async() => {
-            const d = new Date(currentDate.value)
-            if (viewMode.value === 'daily') {
-                Object.keys(stats.value).forEach(key => {
-                    stats.value[key] = 0;
-                });
-                const target = d.toISOString().split('T')[0]
-                const { response, error } = await getSalesReport(target, target, userToken)
-                if (error.value === null) {
-                    netSales.value = response.value.reduce((sum, item) => sum + item.totalRevenue, 0)
-                    profit.value = response.value.reduce((sum, item) => sum + item.totalProfit, 0)
-                    salesReport.value = response.value
+        const refreshAllData = async () => {
+            loading.value = true
 
-                    if (salesReport.value.length > 0) {
-                        updateSales()
-                    }
+            const { response, error } = await getSalesReport(startDate.value, endDate.value, userToken)
+            if (error.value === null) {
+                netSales.value = response.value.reduce((sum, item) => sum + item.totalRevenue, 0)
+                profit.value = response.value.reduce((sum, item) => sum + item.totalProfit, 0)
+                salesReport.value = response.value
 
-                    salesReport.value = response.value.slice(0, 3)
-                }
-
-                // Hourly Sales
-                const hourly = await getSalesByHour(target, target, userToken)
-                if (hourly.error.value === null) {
-                    chartSalesData.value = hourly.response.value
-                }
-
-                const recptCount = await getNumberOfReceipts(target, target, userToken)
-                if (recptCount.error.value === null) {
-                    receipts.value = recptCount.response.value
-                }
-
-                const payment = await getSalesByPaymentMode(target, target, userToken)
-                if (payment.error.value === null) {
-                    paymentMode.value = payment.response.value
-                }
-
-            }
-
-            let start, end
-
-            if (viewMode.value === 'weekly') {
-                start = new Date(d)
-                start.setDate(d.getDate() - d.getDay()) // Sunday
-                end = new Date(start)
-                end.setDate(start.getDate() + 6)
-
-                const { response, error } = await getSalesReport(start, end, userToken)
-                if (error.value === null) {
-                    netSales.value = response.value.reduce((sum, item) => sum + item.totalRevenue, 0)
-                    profit.value = response.value.reduce((sum, item) => sum + item.totalProfit, 0)
-                    salesReport.value = response.value
-
+                console.log("alesRepors: ", salesReport.vaue)
+                if (salesReport.value.length > 0) {
                     updateSales()
-                    salesReport.value = response.value.slice(0, 2)
                 }
 
-                // Hourly Sales
-                const hourly = await getSalesByHour(start, end, userToken)
-                if (hourly.error.value === null) {
-                    chartSalesData.value = hourly.response.value
-                }
-
-                const recptCount = await getNumberOfReceipts(start, end, userToken)
-                if (recptCount.error.value === null) {
-                    receipts.value = recptCount.response.value
-                }
-                const payment = await getSalesByPaymentMode(start, end, userToken)
-                if (payment.error.value === null) {
-                    paymentMode.value = payment.response.value
-                }
-
+                salesReport.value = response.value.slice(0, 3)
             }
 
-            if (viewMode.value === 'monthly') {
-                start = new Date(d.getFullYear(), d.getMonth(), 1)
-                end = new Date(d.getFullYear(), d.getMonth() + 1, 0)
-                
-                const { response, error } = await getSalesReport(start, end, userToken)
-                if (error.value === null) {
-                    netSales.value = response.value.reduce((sum, item) => sum + item.totalRevenue, 0)
-                    profit.value = response.value.reduce((sum, item) => sum + item.totalProfit, 0)
-                    salesReport.value = response.value
-
-                    updateSales()
-                    salesReport.value = response.value.slice(0, 2)
-                }
-
-                // Hourly Sales
-                const hourly = await getSalesByHour(start, end, userToken)
-                if (hourly.error.value === null) {
-                    chartSalesData.value = hourly.response.value
-                }
-
-                const recptCount = await getNumberOfReceipts(start, end, userToken)
-                if (recptCount.error.value === null) {
-                    receipts.value = recptCount.response.value
-                }
-                const payment = await getSalesByPaymentMode(start, end, userToken)
-                if (payment.error.value === null) {
-                    paymentMode.value = payment.response.value
-                }
-
+            // Hourly Sales
+            const hourly = await getSalesByHour(startDate.value, endDate.value, userToken)
+            if (hourly.error.value === null) {
+                chartSalesData.value = hourly.response.value
             }
 
-        })
+            const recptCount = await getNumberOfReceipts(startDate.value, endDate.value, userToken)
+            if (recptCount.error.value === null) {
+                receipts.value = recptCount.response.value
+            }
+
+            const payment = await getSalesByPaymentMode(startDate.value, endDate.value, userToken)
+            if (payment.error.value === null) {
+                paymentMode.value = payment.response.value
+            }
+
+            loading.value = false
+        }
 
         const updateSales = () => {
             salesReport.value.forEach(product => {
@@ -379,6 +308,45 @@ export default {
             }
         })
         
+        watchEffect(async() => {
+            startDate.value= currentDate.value
+            if (viewMode.value === 'daily') {
+                Object.keys(stats.value).forEach(key => {
+                    stats.value[key] = 0;
+                });
+                if (startDate.value) {
+                    startDate.value = startDate.value.toISOString().split('T')[0]
+                    endDate.value = startDate.value
+                }
+                
+                refreshAllData()
+
+            }
+
+            let start, end
+
+            if (viewMode.value === 'weekly') {
+                startDate.value = currentDate.value
+                startDate.value.setDate(currentDate.value.getDate() - currentDate.value.getDay()) // Sunday
+                endDate.value = new Date(startDate.value)
+                endDate.value.setDate(startDate.value.getDate() + 6)
+
+                refreshAllData()
+
+            }
+
+            if (viewMode.value === 'monthly') {
+                startDate.value = new Date(currentDate.value.getFullYear(), currentDate.value.getMonth(), 1)
+                endDate.value = new Date(currentDate.value.getFullYear(), currentDate.value.getMonth() + 1, 0)
+                
+                
+                refreshAllData()
+
+            }
+
+        })
+
+        
 
         return {
             formattedRange,
@@ -394,7 +362,8 @@ export default {
             paymentMode,
             profit,
             router,
-            chartSalesData
+            chartSalesData,
+            refreshAllData
         }
     }
 }
@@ -444,12 +413,12 @@ export default {
 .view-selector {
     display: flex;
     gap: 25px;
-    margin-bottom: 16px;
+    margin-bottom: 6px;
     justify-content: center;
 }
 
 .view-selector label {
-    font-size: 14px;
+    font-size: 12px;
     cursor: pointer;
 }
 
