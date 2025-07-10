@@ -1,32 +1,52 @@
 <template>
     <div class="card border-0 home-container">
         <!-- New UI starts here -->
-        <div class="card-body home-inner" style="background-color: aliceblue;">
+        <div class="card-body home-inner">
 
-            <div class="row p-1">
-                <div class="col-md-1"></div>
-                <div class="col-md-10">
-                    <table class="table table-striped">
-                        <thead class=thead-dark>
-                            <tr>
-                                <th>Inventory Item</th>
-                                <th>Current Stock</th>
-                                <th>Low Stock Level</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody >
-                            <tr v-for="item in listInventory" :key="item.id">
+            <div class="card-title">
+                <h4 class="text-center fw-bold">Inventory Lists</h4>
+                <div class="row p-1">
+                    <hr>
+                    <div class="col-md-1"></div>
+                    <div class="col-md-10">
+                        
+                        <div class="mb-2 d-flex justify-content-between">
+                            <TableTopMenu
+                            :itemsPerPage="itemsPerPage"
+                            :searchQuery="searchQuery"
+                            @update-search="searchQuery = $event"
+                            @update-items="itemsPerPage = $event"
+                            />
+                        </div>
+                        <table class="table">
+                            <thead class=thead-dark>
+                                <tr>
+                                    <th>Inventory Item</th>
+                                    <th class="text-center">Current Stock</th>
+                                    <th class="text-center">Low Stock Level</th>
+                                </tr>
+                            </thead>
+                            <tbody >
+                                <tr v-for="item in paginatedData" :key="item.id">
 
-                                <td>{{item.name}}</td>
-                                <td>{{item.current_stock}}</td>
-                                <td>{{item.low_stock_level}}</td>
-                                <td>Edit</td>
-                            </tr>
-                        </tbody>
-                    </table>
+                                    <td>{{item.name}}</td>
+                                    <td class="text-center">{{formatNumber(item.current_stock)}}</td>
+                                    <td class="text-center">{{item.low_stock_level}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                        <!-- pagination part -->
+                        <Pagination
+                            :currentPage="currentPage"
+                            :itemsPerPage="itemsPerPage"
+                            :numberOfEntries="filteredInventory?.length || 0"
+                            :totalPages="totalPages"
+                            @update-page="currentPage = $event"
+                        />
+                    </div>
+                    <div class="col-md-1"></div>
                 </div>
-                <div class="col-md-1"></div>
             </div>
         </div>
         <!-- New UI ends here -->
@@ -41,17 +61,21 @@
 </template>
 
 <script>
-import { ref, provide, onBeforeMount } from 'vue'
+import { ref, provide, onBeforeMount, watch, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import Modal from '@/components/Modal.vue'
 import Loading from '@/components/Loading.vue'
 import getAllInventory from '@/composables/inventory/getAllInventory'
 import store from '@/store'
+import Pagination from '@/components/Table/Pagination.vue'
+import TableTopMenu from '@/components/Table/TableTopMenu.vue'
 
 export default {
     name: "ListInventoryMobile",
     components: {
-        Loading
+        Loading,
+        Pagination,
+        TableTopMenu
     },
     setup() {
         const router = useRouter()
@@ -60,6 +84,9 @@ export default {
         const listInventory = ref();
 
         const userToken = localStorage.getItem('token')
+        const searchQuery = ref('')
+        const currentPage = ref(1)
+        const itemsPerPage = ref(10)
 
         if (!userToken) {
             router.push('/login')
@@ -80,17 +107,69 @@ export default {
             loading.value = false
         })
 
+        const formatNumber = (value) => {
+            if (parseInt(value) == 0) {
+                return "-"
+            } else {
+                return parseFloat(value).toFixed(3)
+            }
+        }
+
+        // Reset to first page when itemsPerPage changes
+        watch(itemsPerPage, () => {
+            currentPage.value = 1
+        })
+        const paginatedData = computed(() => {
+            const start = (currentPage.value - 1) * itemsPerPage.value
+            const end = start + itemsPerPage.value
+
+            return filteredInventory.value?.slice(start, end) || []
+        })
+
+        const totalPages = computed(() => {
+            return Math.ceil((listInventory.value?.length || 0) / itemsPerPage.value)
+        })
+        
+        // Search Implementation
+        const filteredInventory = computed(() => {
+            
+            if (!listInventory.value) return []
+            if (!searchQuery.value) return listInventory.value
+
+            const query = searchQuery.value.toLowerCase();
+            return listInventory.value.filter(inventory =>
+                (inventory.name || '').toLowerCase().includes(query)
+            );
+        })
+
         return {
             router,
             loading,
             user,
             listInventory,
+            formatNumber,
+            itemsPerPage,
+            currentPage,
+            totalPages,
+            searchQuery,
+            paginatedData,
+            filteredInventory
         }
     }
 }
 </script>
 
 <style scoped>
+:deep(.dataTable.table tbody tr) {
+  height: 24px !important;
+  line-height: 1 !important;
+}
+
+:deep(.dataTable.table td),
+:deep(.dataTable.table th) {
+  font-size: 13px !important;
+}
+
 .suggestions {
     padding: 3px;
     border-radius: 5px;

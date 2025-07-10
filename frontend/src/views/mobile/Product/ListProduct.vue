@@ -1,23 +1,22 @@
 <template>
-    <Suspense>
-    <div class="card border-0 home-container" @scroll="onScroll">
+    <div class="card border-0 home-container">
         <!-- New UI starts here -->
         <div class="card-body home-inner" style="background-color: aliceblue;">
 
             <div class="row p-1">
                 <div class="col-md-1"></div>
                 <div class="col-md-10">
-                    <table class="table">
-                        <thread>
+                    <table class="table table-striped">
+                        <thead class=thead-dark>
                             <tr>
-                                <th scope="col">Product Name</th>
-                                <th scope="col">Short Description</th>
-                                <th scope="col">Category</th>
-                                <th scope="col">Actions</th>
+                                <th>Product Name</th>
+                                <th>Short Description</th>
+                                <th>Category</th>
+                                <th>Actions</th>
                             </tr>
-                        </thread>
-                        <tbody v-for="{item, index} in productLists">
-                            <tr>
+                        </thead>
+                        <tbody >
+                            <tr v-for="item in productLists" :key="item.product_id">
 
                                 <td>{{item.product_name}}</td>
                                 <td>{{item.short_description}}</td>
@@ -35,7 +34,10 @@
         <!-- Loading Modal -->
         <Loading v-if="loading"/>
     </div>
-    </Suspense>
+
+    <!-- <div v-else>
+        loading...
+    </div> -->
 </template>
 
 <script>
@@ -53,7 +55,6 @@ export default {
         Loading
     },
     setup() {
-        const services = ref(null)
         const router = useRouter()
         const loading = ref(false)
         const user = ref(null)
@@ -74,25 +75,17 @@ export default {
 
             loading.value = true
             const { response, error } = await getAllProduct(userToken)
-            loading.value = false
             if (error.value === null) {
                 productLists.value = response.value
             }
+            loading.value = false
         })
-
-        const onScroll = ({target: {scrollTop, clientHeight, scrollHeight}}) => {
-            if (scrollTop > 60) {
-                store.methods.setSearchIcon(true)
-            } else {
-                store.methods.setSearchIcon(false)
-            }
-        }
 
         return {
             router,
             loading,
             user,
-            productLists
+            productLists,
         }
     }
 }

@@ -2,15 +2,26 @@
     <form @submit.prevent="saveIngredient">
     <div class="card border-0 home-container">
         <!-- New UI starts here -->
-        <div class="card-body home-inner" style="background-color: aliceblue;">
+        <div class="card-body home-inner">
 
+            <div class="row">
+                <div class="col-md-1"></div>
+                <div class="col-md-10  d-flex flex-row justify-content-between align-items-center">
+                    <div class="d-flex flex-row justify-content-start align-items-center">
+                        <mdicon name="arrow-left" @click="router.go(-1)" size="30"/>
+                        <span class="ms-3 fw-bold">Ingredients</span>
+                    </div>
+                </div>
+                <div class="col-md-1"></div>
+            </div>
+            <hr>
             <div class="row mt-4">
-                <div class="col-md-2"></div>
-                <div class="col-md-8 d-flex flex-column justify-content-start">
+                <div class="col-md-1"></div>
+                <div class="col-md-10 d-flex flex-column justify-content-start">
                     <span style="font-size: 12px; text-align: left;">Ingredient Name</span>
                     <input type="text" class="service-form form-control lh-1" placeholder="" v-model="ingredientInfo.name" required/>
                 </div>
-                <div class="col-md-2"></div>
+                <div class="col-md-1"></div>
             </div>
             <!-- <div class="row mt-3">
                 <div class="col-md-2"></div>
@@ -21,26 +32,74 @@
                 <div class="col-md-2"></div>
             </div> -->
             <div class="row mt-3">
-                <div class="col-md-2"></div>
-                <div class="col-md-8 d-flex flex-column justify-content-start">
+                <div class="col-md-1"></div>
+                <div class="col-md-10 d-flex flex-column justify-content-start">
                     <span style="font-size: 12px; text-align: left;">Unit</span>
                     <div class="input-group mt-1" >
-                        <select class="form-select form-select service-form" v-model="ingredientInfo.unit">
-                            <option value="Selected" selected>Select Unit</option>
-                            <option value="g">Grams (g)</option>
-                            <option value="mg">Milligrams (mg)</option>
-                            <option value="kl">kilo (kl)</option>
+                        <select class="form-select" aria-label="Default select example" v-model="ingredientInfo.unit">
+                            <option value="grams">Grams (g)</option>
+                            <option value="kilograms">Kilograms (kg)</option>
+                            <option value="gallon">Gallon (gal)</option>
+                            <option value="liter">Liter (l)</option>
+                            <option value="milliliter">Millileter (ml)</option>
                         </select>
                     </div>
                 </div>
-                <div class="col-md-2"></div>
+                <div class="col-md-1"></div>
             </div>
             <div class="row mt-4 mb-4">
-                <div class="col-md-2"></div>
-                <div class="col-md-8 d-flex flex-row justify-content-center">
-                    <button type="submit" class="btn btn-secondary shadow-sm w-100">Save</button>
+                <div class="col-md-1"></div>
+                <div class="col-md-10 d-flex flex-row justify-content-center">
+                    <button type="submit" 
+                    class="shadow-sm w-100"
+                    :class="isEdit ? 'btn btn-warning' : 'btn btn-success'"
+                    >
+                        {{isEdit ? 'Edit' : 'Save' }}
+                    </button>
                 </div>
-                <div class="col-md-2"></div>
+                <div class="col-md-1"></div>
+            </div>
+
+            <hr>
+            <div class="row mt-4">
+                <div class="col-md-1"></div>
+                <div class="col-md-10">
+                    <div class="mb-2 d-flex justify-content-between">
+                        <TableTopMenu
+                        :itemsPerPage="itemsPerPage"
+                        :searchQuery="searchQuery"
+                        @update-search="searchQuery = $event"
+                        @update-items="itemsPerPage = $event"
+                        />
+                    </div>
+                    <table class="table table-striped">
+                        <thead class=thead-dark>
+                            <tr>
+                                <th>Name</th>
+                                <th>Unit</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody >
+                            <tr v-for="item in paginatedData" :key="item.id">
+
+                                <td>{{item.name}}</td>
+                                <td>{{item.unit}}</td>
+                                <td class="text-center text-danger" @click="gotoEdit(item.id)"><mdicon name="text-box-edit-outline" size="25" ></mdicon></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <!-- pagination part -->
+                    <Pagination
+                        :currentPage="currentPage"
+                        :itemsPerPage="itemsPerPage"
+                        :numberOfEntries="filteredIngredient?.length || 0"
+                        :totalPages="totalPages"
+                        @update-page="currentPage = $event"
+                    />
+                </div>
+                <div class="col-md-1"></div>
             </div>
         </div>
         <!-- New UI ends here -->
@@ -52,20 +111,28 @@
 </template>
 
 <script>
-import { ref, provide, onBeforeMount } from 'vue'
+import { ref, provide, onBeforeMount, watch, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import Modal from '@/components/Modal.vue'
 import Loading from '@/components/Loading.vue'
 import getProfile from '@/composables/getProfile'
+import addIngredient from '@/composables/ingredients/addIngredient'
+import getAllIngredient from '@/composables/ingredients/getAllIngredient'
+import getIngredientById from '@/composables/ingredients/getIngredientById'
+import editIngredient from '@/composables/ingredients/editIngredient'
 import store from '@/store'
 import Datepicker from 'vuejs3-datepicker'
+import Pagination from '@/components/Table/Pagination.vue'
+import TableTopMenu from '@/components/Table/TableTopMenu.vue'
 
 export default {
     name: "AddIngredientMobile",
     components: {
         Modal,
         Loading,
-        Datepicker
+        Datepicker,
+        Pagination,
+        TableTopMenu
     },
     setup() {
         const modalActive = ref(false)
@@ -74,16 +141,21 @@ export default {
         const user = ref(null)
         const isEdit = ref(false)
         const ingredientInfo = ref({
+            id: 0,
             name: '',
-            unit: ''
+            unit: 'grams'
         })
+        const listIngredients = ref()
 
         const userToken = localStorage.getItem('token')
         const toggleModal = () => {
             modalActive.value = !modalActive
-            serviceDetails.value = null
         }
+        const searchQuery = ref('')
+        const currentPage = ref(1)
+        const itemsPerPage = ref(10)
 
+        // Required for the table functionality
         provide('store', store)
 
         onBeforeMount(async() => {
@@ -93,19 +165,71 @@ export default {
             if (error.value === null) {
                 user.value = response.value.userInfo
             }
+
+            const resp = await getAllIngredient(userToken)
+
+            if (resp.error.value === null) {
+                listIngredients.value = resp.response.value
+            }
         })
 
         const saveIngredient = async() => {
             if (isEdit.value) {
-                console.log("Editing product");
-            } else {
                 loading.value = true;
-                const {response, error} = await addProduct(productInfo.value, userToken)
+                const {response, error} = await editIngredient(ingredientInfo.value, userToken)
                 loading.value = false
                 if (error.value === null) {
-                    router.push('/')
+                    router.go(0)
+                }
+            } else {
+                loading.value = true;
+                const {response, error} = await addIngredient(ingredientInfo.value, userToken)
+                loading.value = false
+                if (error.value === null) {
+                    router.go(0)
                 }
             }
+        }
+        
+        
+        // Reset to first page when itemsPerPage changes
+        watch(itemsPerPage, () => {
+            currentPage.value = 1
+        })
+        const paginatedData = computed(() => {
+            const start = (currentPage.value - 1) * itemsPerPage.value
+            const end = start + itemsPerPage.value
+
+            return filteredIngredient.value?.slice(start, end) || []
+        })
+
+        const totalPages = computed(() => {
+            return Math.ceil((listIngredients.value?.length || 0) / itemsPerPage.value)
+        })
+        
+        // Search Implementation
+        const filteredIngredient = computed(() => {
+            
+            if (!listIngredients.value) return []
+            if (!searchQuery.value) return listIngredients.value
+
+            const query = searchQuery.value.toLowerCase();
+            return listIngredients.value.filter(ingredient =>
+                (ingredient.name || '').toLowerCase().includes(query) ||
+                (ingredient.unit || '').toLowerCase().includes(query)
+            );
+        })
+
+        const gotoEdit = (id) => {
+            getIngredientById(id, userToken)
+            .then((ingredient) => {
+                if (ingredient.error.value === null) {
+                    ingredientInfo.value.id = ingredient.response.value.id
+                    ingredientInfo.value.name = ingredient.response.value.name
+                    ingredientInfo.value.unit = ingredient.response.value.unit
+                }
+                isEdit.value = true
+            })
         }
         return {
             router,
@@ -114,13 +238,36 @@ export default {
             loading,
             user,
             ingredientInfo,
-            saveIngredient
+            saveIngredient,
+            listIngredients,
+            paginatedData,
+            filteredIngredient,
+            itemsPerPage,
+            currentPage,
+            totalPages,
+            gotoEdit,
+            searchQuery,
+            isEdit
         }
     }
 }
 </script>
 
 <style scoped>
+select,
+select option {
+  font-size: 13px;
+}
+:deep(.dataTable.table tbody tr) {
+  height: 24px !important;
+  line-height: 1 !important;
+}
+
+:deep(.dataTable.table td),
+:deep(.dataTable.table th) {
+  font-size: 13px !important;
+}
+
 .suggestions {
     padding: 3px;
     border-radius: 5px;

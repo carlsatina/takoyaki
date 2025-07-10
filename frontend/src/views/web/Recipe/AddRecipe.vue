@@ -126,7 +126,7 @@ import Pagination from '@/components/Table/Pagination.vue'
 import TableTopMenu from '@/components/Table/TableTopMenu.vue'
 
 export default {
-    name: "AddRecipeMobile",
+    name: "AddRecipeWeb",
     components: {
         Modal,
         Loading,

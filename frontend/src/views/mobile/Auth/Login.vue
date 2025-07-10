@@ -14,7 +14,7 @@
     <div class="row mt-5">
         <div class="col-md-3"></div>
         <div class="col-md-6 text-center">
-            <h4>Log In to your account Web </h4>
+            <h4>Log In to your account Mobile </h4>
         </div>
         <div class="col-md-3"></div>
     </div>
@@ -82,7 +82,7 @@ import { Device } from '@capacitor/device'
 import { GoogleAuth, User } from '@codetrix-studio/capacitor-google-auth';
 
 export default {
-    name: "LoginWeb",
+    name: "LoginMobile",
     components: {
         Loading,
     },

@@ -1,12 +1,82 @@
 <template>
-    <div class="card border-0 home-container">
+    <div class="card border-0 view-container">
         <!-- New UI starts here -->
-         Sales Mobile
+        <div>
+            <div class="container">
+                <div class="row p-2" v-if="productLists != null">
+                    <div class="col-sm-2 card m-3 ripple" @click="handleClick(item)" v-for="item in productLists" :key="item.product_id" :class="item.category==='Buko' ? 'bg-light' : 'bg-danger text-light'">
+                        <div class="card-body d-flex justify-content-center">
+                            <h5 class="card-title">{{item.product_name}}</h5>
+                            <!-- <p class="text-muted">₱{{item.sell_price}}</p> -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="container">
+                <div class="row p-2">
+                    <div class="col-sm-11 bg-light m-3 border rounded">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-sm-7"><h5 class="card-title">Items</h5></div>
+                                <div class="col-sm-5">
+                                    <h5>{{currentDate}}</h5>
+                                    <input id="startDate" type="date" hidden/>
+                                </div>
+                            </div>
+                            <div class="row" v-for="item in cartItems" :key="item.product_id">
+                                <div class="col-sm-10">{{item.product_name}} &ensp; x{{item.quantity}} &ensp; ₱({{ item.quantity * item.price }})</div>
+                                <div class="col-sm-2 text-danger" @click="deleteItem(item)"><mdicon name="trash-can-outline" size="20"/></div>
+                            </div>
+                            <hr>
+                            <div class="fw-bold text-success">
+                                <h2>Total: ₱{{total}}</h2>
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <span style="font-size: 12px; text-align: left;">Payment Mode</span>
+                                    <div class="input-group mt-1" >
+                                        <select class="form-select form-select service-form" v-model="payment_mode">
+                                            <option value="Cash" selected>Cash</option>
+                                            <option value="GCash">G-Cash</option>
+                                            <option value="FoodPanda">Food Panda</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <span style="font-size: 12px; text-align: left;">Dine Mode</span>
+                                    <div class="input-group mt-1" >
+                                        <select class="form-select form-select service-form" v-model="dine_mode">
+                                            <option value="Dine-in" selected>Dine-in</option>
+                                            <option value="Takeout">Takeout</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <!-- <div class="col-sm-6">
+                                    <span style="font-size: 12px; text-align: left;">Cash Paid</span>
+                                    <input type="number" class="form-control" placeholder="" v-model="cashPaid" @input="calculateChange"/>
+                                </div>
+                                <p></p>
+                                <div class="col-sm-6 text-dark">
+                                    <h3>Change: ₱{{change}}</h3>
+                                </div> -->
+                            </div>
+                            <div class="row mt-5">
+                                <button type="submit" class="btn btn-primary shadow-sm w-100" @click="handleSubmit">Submit</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
         <!-- New UI ends here -->
 
         <!-- Loading Modal -->
         <Loading v-if="loading"/>
     </div>
+
 </template>
 
 <script>
@@ -15,6 +85,9 @@ import { useRouter } from 'vue-router'
 import Modal from '@/components/Modal.vue'
 import Loading from '@/components/Loading.vue'
 import getProfile from '@/composables/getProfile'
+import getAllProduct from '@/composables/products/getAllProduct'
+import getLatestSalesId from '@/composables/sales/getLatestSalesId'
+import addSales from '@/composables/sales/addSales'
 import store from '@/store'
 
 export default {
@@ -26,17 +99,138 @@ export default {
         const router = useRouter()
         const loading = ref(false)
         const user = ref(null)
+        const productLists = ref(null);
+        const userToken = localStorage.getItem('token')
+        const cartItems = ref([])
+        const total = ref(0)
+        const cashPaid = ref(0)
+        const change = ref(0)
+        const currentDate = ref(new Date().toLocaleDateString());
+        const payment_mode = ref('Cash')
+        const dine_mode = ref('Dine-in')
+        const sales_id = ref(0)
+
+        onBeforeMount(async() => {
+
+            if (!store.state.isUserLoggedIn) {
+                router.push('/login')
+            }
+            
+            const userToken = localStorage.getItem('token')
+
+            console.log("usertoken: ", userToken)
+            if (userToken) {
+                store.methods.loginUser(userToken)
+            }
+
+
+            loading.value = true
+
+            const { response, error } = await getAllProduct(userToken)
+            if (error.value === null) {
+                productLists.value = response.value
+            }
+
+            loading.value = false
+        })
+
+        const deleteItem = (param) => {
+            let id = param.product_id
+
+            const product = productLists.value.find(item => item.product_id === id)
+
+            const index = cartItems.value.findIndex(item => item.product_id === id)
+            if (index !== -1) {
+                total.value -= product.price
+                cartItems.value[index].quantity--
+
+                if (cartItems.value[index].quantity === 0) {
+                    cartItems.value.splice(index, 1)
+                }
+            }
+
+        }
+
+        const handleClick = (param) => {
+            let id = param.product_id
+
+            const index = cartItems.value.findIndex(item => item.product_id === id)
+
+            if (index !== -1) {
+                cartItems.value[index].quantity++
+                total.value += param.price
+            } else {
+                cartItems.value.push({
+                    product_id: id,
+                    product_name: param.product_name,
+                    quantity: 1,
+                    price: param.price
+                })
+                total.value += param.price
+            }
+        }
+
+        // const calculateChange = (event) => {
+        //     let value = parseFloat(event.target.value)
+
+        //     change.value = value - total.value
+        // }
+
+        const handleSubmit = async () => {
+            loading.value = true
+            const { response, error } = await addSales(cartItems.value, total.value, payment_mode.value, dine_mode.value, userToken)
+            if (error.value === null) {
+                router.go(0)
+            }
+            loading.value = false
+        }
 
         return {
             router,
             loading,
             user,
+            handleClick,
+            productLists,
+            cartItems,
+            total,
+            deleteItem,
+            cashPaid,
+            change,
+            currentDate,
+            handleSubmit,
+            payment_mode,
+            dine_mode
         }
     }
 }
 </script>
 
 <style scoped>
+
+@media (max-width: 768px) {
+  .view-container {
+    font-family: 'Helvetica', sans-serif;
+    font-size: 14px;
+  }
+
+  .view-selector label,
+  .date-label,
+  .card .value,
+  .card .label,
+  .items-container {
+    font-family: 'Helvetica Neue', sans-serif;
+    font-size: 13px;
+  }
+
+  .items-container {
+    grid-template-columns: 25% 50% 25%;
+  }
+
+  .dashboard {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
 .suggestions {
     padding: 3px;
     border-radius: 5px;
@@ -85,9 +279,10 @@ export default {
     background-color: #F1F0E8;
 }
 
-.home-container {
-    height: 90vh;
-    overflow: scroll;
+.view-container {
+    display: grid;
+    grid-template-columns: 65% 35%;
+    justify-content:start;
 }
 
 .home-inner {
