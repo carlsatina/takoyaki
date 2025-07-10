@@ -17,7 +17,6 @@ model UserInfo {
   password    String?
   is_admin    Boolean   @default(false)
   Sales       Sale[]
-  Expense     Expense[]
 
   @@map("user_info")
 }
@@ -47,13 +46,9 @@ model SaleItem {
 }
 
 model Expense {
-  expense_id   Int       @id @default(autoincrement())
-  expense_desc String?
-  user_info    UserInfo  @relation(fields: [user_id], references: [id])
-  user_id      Int
-  quantity     Int
+  id           Int       @id @default(autoincrement())
+  description  String
   cost         Int
-  total_amount Int
   expense_date DateTime?
 
   @@map("expense")

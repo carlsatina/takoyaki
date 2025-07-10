@@ -30,7 +30,8 @@ export default {
         searchQuery: {
             type: String,
         }
-    }
+    },
+    emit: ['update-search', 'update-items']
 }
 </script>
 

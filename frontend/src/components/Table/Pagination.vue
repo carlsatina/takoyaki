@@ -45,7 +45,9 @@ export default {
         totalPages: {
             type: Number
         }
-    }
+    },
+    emit: ['update-page']
+
 }
 </script>
 

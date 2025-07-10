@@ -33,6 +33,10 @@ import AddSupplier from '@/views/LandingPage/AddSupplier.vue'
 // Inventory
 import ListInventory from '@/views/LandingPage/ListInventory.vue'
 
+// Expense
+import AddExpense from '@/views/LandingPage/AddExpense.vue'
+
+
 const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
@@ -130,6 +134,13 @@ const routes: Array<RouteRecordRaw> = [
     path: '/listInventory',
     name: 'listInventory',
     component: ListInventory
+  },
+
+  // Expense
+  {
+    path: '/addExpense',
+    name: 'addExpense',
+    component: AddExpense
   },
 
 ]

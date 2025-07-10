@@ -19,12 +19,6 @@
                 <div class="col-md-1"></div>
                 <div class="col-md-10 d-flex flex-column justify-content-start">
                     <span style="font-size: 12px; text-align: left;">Purchase Date</span>
-                    <!-- <datepicker
-                        :full-month-name="true"
-                        :hideInput="false"
-                        @input="dateSelected"
-                        :value="purchaseInfo.date"
-                    /> -->
                     <flat-pickr
                         
                         :model-value="purchaseInfo.date"
