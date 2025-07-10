@@ -26,38 +26,49 @@
       <!-- Date Navigation -->
       <div class="date-nav">
         <!-- <button @click="prevPeriod">◀ Back</button> -->
-        <button type="submit" class="btn shadow-sm" @click="prevPeriod"><mdicon name="chevron-double-left"></mdicon></button>
+        <button type="submit" class="btn shadow-sm" @click="prevPeriod"><mdicon name="chevron-left"></mdicon></button>
 
         <span class="date-label">{{ formattedRange }}</span>
-        <button type="submit" class="btn shadow-sm" @click="nextPeriod"><mdicon name="chevron-double-right"></mdicon></button>
+        <button type="submit" class="btn shadow-sm" @click="nextPeriod"><mdicon name="chevron-right"></mdicon></button>
         <!-- <button @click="nextPeriod">Forward ▶</button> -->
       </div>
 
-        <!-- Items sold  -->
-        <div class="shadow" v-if="salesReport && salesReport.length > 0">
-            <div class="" v-for="item in salesReport" :key="item.product_id">
-                <div class="solid-line"></div>
-                <div class="items-container text-start">
-                    <div v-if="item.category === 'Takoyaki'">
-                        <img src="@/assets/takoyaki-circle.png" width="50">
-                    </div>
-                    <div v-else>
-                        <img src="@/assets/Buko.png" width="50">
-                    </div>
-                    <div class="">
-                        {{item.name}} 
-                        <div class="text-muted" v-if="item.category === 'Takoyaki'">
-                            <span class="me-1">₱{{item.price}}</span>x{{item.totalSold}} ({{item.totalSold * 4}})
+        <div class="shadow mt-3" v-if="salesReport && salesReport.length > 0"></div>
+            <!-- Items sold  -->
+            <div class="shadow" v-if="salesReport && salesReport.length > 0">
+                <div class="" v-for="item in salesReport" :key="item.product_id">
+                    <div class="solid-line"></div>
+                    <div class="items-container text-start">
+                        <div v-if="item.category === 'Takoyaki'">
+                            <img src="@/assets/takoyaki-circle.png" width="50">
                         </div>
-                        <div class="text-muted" v-else>
-                            <span class="me-1">₱{{item.price}}</span>x{{item.totalSold}}
+                        <div v-else>
+                            <img src="@/assets/Buko.png" width="50">
                         </div>
+                        <div class="">
+                            {{item.name}} 
+                            <div class="text-muted" v-if="item.category === 'Takoyaki'">
+                                <span class="me-1">₱{{item.price}}</span>x{{item.totalSold}} ({{item.totalSold * 4}})
+                            </div>
+                            <div class="text-muted" v-else>
+                                <span class="me-1">₱{{item.price}}</span>x{{item.totalSold}}
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center fw-bold">₱ {{item.price * item.totalSold}} </div>
                     </div>
-                    <div class="fw-bold">₱ {{item.price * item.totalSold}} </div>
                 </div>
             </div>
-        </div>
 
+        <br>
+        <br>
+        <br>
+        <div class="mt-3" v-if="salesReport && salesReport.length <= 0">
+            <div class="d-flex flex-column justify-content-center align-items-center">
+            <img src="@/assets/no-data.png" width="80" />
+            <br>
+            <span class="text-muted">No Sales Data</span>
+            </div>
+        </div>
         <!-- Loading Modal -->
         <Loading v-if="loading"/>
     </div>
@@ -258,13 +269,13 @@ export default {
 
 .view-selector {
     display: flex;
-    gap: 16px;
-    margin-bottom: 16px;
+    gap: 25px;
+    margin-bottom: 6px;
     justify-content: center;
 }
 
 .view-selector label {
-    font-size: 14px;
+    font-size: 12px;
     cursor: pointer;
 }
 
@@ -306,7 +317,7 @@ export default {
 
 .solid-line {
   border-top: 1px solid #e0e0e0; /* Adjust color as needed */
-  margin: 10px 0; /* Adjust spacing as needed */
+  margin: 2px 0; /* Adjust spacing as needed */
   width: 100%;
 }
 

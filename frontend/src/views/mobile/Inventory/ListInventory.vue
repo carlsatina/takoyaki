@@ -18,12 +18,12 @@
                             @update-items="itemsPerPage = $event"
                             />
                         </div>
-                        <table class="table">
-                            <thead class=thead-dark>
+                        <table class="table tight-table">
+                            <thead class="thead-dark">
                                 <tr>
-                                    <th>Inventory Item</th>
-                                    <th class="text-center">Current Stock</th>
-                                    <th class="text-center">Low Stock Level</th>
+                                    <th style="width: 40%;">Inventory Item</th>
+                                    <th class="text-center">Stock</th>
+                                    <th class="text-center">Low Level</th>
                                 </tr>
                             </thead>
                             <tbody >
@@ -160,6 +160,59 @@ export default {
 </script>
 
 <style scoped>
+
+select,
+select option {
+  font-size: 13px;
+}
+
+@media (max-width: 768px) {
+    select,
+    select option {
+    font-size: 13px;
+    }
+  .home-container {
+    font-family: 'Helvetica', sans-serif;
+    font-size: 14px;
+  }
+
+  .view-selector label,
+  .date-label,
+  .card .value,
+  .card .label,
+  .items-container {
+    font-family: 'Helvetica Neue', sans-serif;
+    font-size: 13px;
+  }
+
+  .items-container {
+    grid-template-columns: 25% 50% 25%;
+  }
+
+  .dashboard {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+.tight-table {
+    font-size: 13px;
+}
+
+.tight-table th,
+.tight-table td {
+    padding: 0.3rem 0.5rem; /* reduce vertical and horizontal spacing */
+    vertical-align: middle;
+}
+
+.tight-table ul {
+    padding-left: 1rem;
+    margin: 0;
+}
+
+.tight-table li {
+    margin: 0;
+    padding: 0;
+}
 :deep(.dataTable.table tbody tr) {
   height: 24px !important;
   line-height: 1 !important;

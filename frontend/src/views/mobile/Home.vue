@@ -27,7 +27,7 @@
                 <div class="card shadow" style="border-left: 6px solid #28a745">
                     <div class="d-flex flex-row mt-2 align-items-center">
                         <div><mdicon name="wallet-outline" size="23" style="color: #28a745;"></mdicon> </div>
-                        <div class="value fs-6 ms-2">{{ netSales }}</div>
+                        <div class="value fs-6 ps-1 pe-2 fw-bold">{{ netSales }}</div>
                     </div>
                     <div class="info pt-2">
                         <div class="label text-muted" style="font-size: 13px">Total Sales</div>
@@ -37,7 +37,7 @@
                 <div class="card shadow" style="border-left: 6px solid #ffc107">
                     <div class="d-flex flex-row mt-2 align-items-center">
                         <div><mdicon name="receipt-text" size="25" style="color: #ffc107;"></mdicon> </div>
-                        <div class="value fs-6 ms-2">{{ receipts }}</div>
+                        <div class="value fs-6 ps-1 pe-2 fw-bold">{{ receipts }}</div>
                     </div>
                     <div class="info pt-2">
                         <div class="label text-muted" style="font-size: 13px">Receipts</div>
@@ -47,7 +47,7 @@
                 <div class="card shadow" style="border-left: 6px solid #007bff">
                     <div class="d-flex flex-row mt-2 align-items-center">
                         <div> <mdicon name="finance" size="25" style="color: #007bff"></mdicon></div>
-                        <div class="value fs-6 ms-2">{{ profit }}</div>
+                        <div class="value fs-6 ps-1 pe-2 fw-bold">{{ profit }}</div>
                     </div>
                     <div class="info pt-2">
                         <div class="label text-muted" style="font-size: 13px">Profit</div>
@@ -60,8 +60,8 @@
 
         <!-- Items sold  -->
         <div class="shadow mt-3" v-if="salesReport && salesReport.length > 0">
-        <h6 class="text-center pt-2 fw-bold">Sold by Items</h6>
-            <div class="pb-2" v-for="item in salesReport" :key="item.product_id">
+        <h6 class="text-center fw-bold pt-1">Sold by Items</h6>
+            <div class="" v-for="item in salesReport" :key="item.product_id">
                 <div class="solid-line"></div>
                 <div class="items-container text-start" @click="router.push('/salesByItem')">
                     <div v-if="item.category === 'Takoyaki'">
@@ -79,14 +79,14 @@
                             <span class="me-1">₱{{item.price}}</span>x{{item.totalSold}}
                         </div>
                     </div>
-                    <div class="fw-bold">₱ {{item.price * item.totalSold}} </div>
+                    <div class="fd-flex align-items-center fw-bold">₱ {{item.price * item.totalSold}} </div>
                 </div>
             </div>
         </div>
 
         <!-- Sold by Category -->
-        <div class="shadow mt-3" v-if="salesReport && salesReport.length > 0">
-        <h6 class="text-center pt-2 fw-bold">Sold by Category</h6>
+        <div class="shadow" v-if="salesReport && salesReport.length > 0">
+        <h6 class="text-center pt-2 fw-bold pt-1">Sold by Category</h6>
             <div class="">
                 <div class="solid-line"></div>
                 
@@ -98,7 +98,7 @@
                             x{{stats.Takoyaki.totalSold}} ({{stats.Takoyaki.totalSold * 4}})
                         </div>
                     </div>
-                    <div class="fw-bold">₱{{stats.Takoyaki.totalRevenue}} </div>
+                    <div class="d-flex align-items-center fw-bold">₱{{stats.Takoyaki.totalRevenue}} </div>
                 </div>
             </div>
             <div class="pb-2">
@@ -112,14 +112,14 @@
                             x{{stats.Buko.totalSold}}
                         </div>
                     </div>
-                    <div class="fw-bold">₱{{stats.Buko.totalRevenue}} </div>
+                    <div class="d-flex align-items-center fw-bold">₱{{stats.Buko.totalRevenue}} </div>
                 </div>
             </div>
         </div>
 
         <!-- Sold by Payment Mode -->
         <div class="shadow mt-3" v-if="salesReport && salesReport.length > 0">
-        <h6 class="text-center pt-2 fw-bold">Sold by Payment mode</h6>
+        <h6 class="text-center pt-2 fw-bold pt-1">Sold by Payment mode</h6>
             <div class="" v-for="item in paymentMode">
                 <div class="solid-line"></div>
                 <div class="items-container text-start">
@@ -136,7 +136,7 @@
                             <span class="me-1">x{{item.transactionCount}}</span>
                         </div>
                     </div>
-                    <div class="fw-bold">₱{{item.totalRevenue}} </div>
+                    <div class="d-flex align-items-center fw-bold">₱{{item.totalRevenue}} </div>
                 </div>
             </div>
         </div>
@@ -474,7 +474,7 @@ export default {
 
 .solid-line {
   border-top: 1px solid #e0e0e0; /* Adjust color as needed */
-  margin: 10px 0; /* Adjust spacing as needed */
+  margin: 2px 0; /* Adjust spacing as needed */
   width: 100%;
 }
 

@@ -222,7 +222,7 @@ export default {
                 const {response, error} = await addProduct(productInfo.value, productPackaging.value, userToken)
                 loading.value = false
                 if (error.value === null) {
-                    router.push('/')
+                    router.go(0)
                 }
             }
         }

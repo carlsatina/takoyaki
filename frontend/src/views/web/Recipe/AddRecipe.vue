@@ -188,8 +188,6 @@ export default {
             } else {
                 loading.value = true;
 
-                console.log("Ingredients: ", ingredientsUsed.value)
-                console.log("Recipe: ", recipeInfo.value)
                 const {response, error} = await addRecipe(recipeInfo.value, ingredientsUsed.value, userToken)
                 loading.value = false
                 if (error.value === null) {
