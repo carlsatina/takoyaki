@@ -19,12 +19,12 @@
             <div class="row mt-4">
                 <div class="col-md-1"></div>
                 <div class="col-md-10 d-flex flex-column justify-content-start">
-                    <span style="font-size: 12px; text-align: left;">Purchase Date</span>
+                    <span style="font-size: 12px; text-align: left;">Purchase Date (mm-dd-yyyy)</span>
                     <flat-pickr
                         
-                        :model-value="expenseInfo.date"
-                        @update:model-value="val => expenseInfo.date = val"
+                        :model-value="expenseInfo.expense_date"
                         :config="config"
+                        @update:model-value="val => expenseInfo.expense_date = val"
                         class="form-control"
                         placeholder="Select date"
                         name="purchase-date"></flat-pickr>
@@ -36,7 +36,7 @@
                 <div class="col-md-1"></div>
                 <div class="col-md-10 d-flex flex-column justify-content-start">
                     <span style="font-size: 12px; text-align: left;">Description</span>
-                    <input type="text" class="service-form form-control lh-1" placeholder="" v-model="expense.description" required/>
+                    <input type="text" class="service-form form-control lh-1" placeholder="" v-model="expenseInfo.description" required/>
                 </div>
                 <div class="col-md-1"></div>
             </div>
@@ -52,7 +52,7 @@
                 <div class="col-md-1"></div>
                 <div class="col-md-10 d-flex flex-column justify-content-start">
                     <span style="font-size: 12px; text-align: left;">Cost</span>
-                    <input type="number" class="service-form form-control lh-1" placeholder="" v-model="expense.cost" required/>
+                    <input type="number" class="service-form form-control lh-1" placeholder="" v-model="expenseInfo.cost" required/>
                 </div>
                 <div class="col-md-1"></div>
             </div>
@@ -83,6 +83,7 @@
                     <table class="table table-striped">
                         <thead class=thead-dark>
                             <tr>
+                                <th>Date</th>
                                 <th>Description</th>
                                 <th class="text-center">Cost</th>
                                 <th class="text-center">Actions</th>
@@ -91,6 +92,7 @@
                         <tbody >
                             <tr v-for="item in paginatedData" :key="item.id">
 
+                                <td>{{formatDate(item.expense_date)}}</td>
                                 <td>{{item.description}}</td>
                                 <td class="text-center">{{item.cost}}</td>
                                 <td class="text-center text-danger" @click="gotoEdit(item.id)"><mdicon name="text-box-edit-outline" size="25" ></mdicon></td>
@@ -102,7 +104,7 @@
                     <Pagination
                         :currentPage="currentPage"
                         :itemsPerPage="itemsPerPage"
-                        :numberOfEntries="filteredPackaging?.length || 0"
+                        :numberOfEntries="filteredExpense?.length || 0"
                         :totalPages="totalPages"
                         @update-page="currentPage = $event"
                     />
@@ -153,7 +155,7 @@ export default {
         const isEdit = ref(false)
         const expenseInfo = ref({
             id: 0,
-            date: null,
+            expense_date: new Date(),
             description: '',
             cost: 0
         })
@@ -189,13 +191,20 @@ export default {
                 }
             } else {
                 loading.value = true;
-                const {response, error} = await addExpense(expense.value, userToken)
+                const {response, error} = await addExpense(expenseInfo.value, userToken)
                 loading.value = false
                 if (error.value === null) {
                     router.go(0)
                 }
             }
         }
+        
+        const config = ref({
+            altInput: true,
+            altFormat: "m-d-Y",
+            dateFormat: "m-d-Y",
+        });
+
         
         // Reset to first page when itemsPerPage changes
         watch(itemsPerPage, () => {
@@ -219,22 +228,33 @@ export default {
             if (!searchQuery.value) return listExpense.value
 
             const query = searchQuery.value.toLowerCase();
-            return listExpense.value.filter(packaging =>
-                (packaging.name || '').toLowerCase().includes(query)
+            return listExpense.value.filter(expense =>
+                (expense.description || '').toLowerCase().includes(query)
             );
         })
 
         const gotoEdit = (id) => {
             getExpenseById(id, userToken)
             .then((expense) => {
+                console.log("expense: ", expense.response.value.id)
                 if (expense.error.value === null) {
-                    expenseInfo.value.id = packaging.response.value.id
-                    expenseInfo.value.name = packaging.response.value.name
-                    expenseInfo.value.quantity = packaging.response.value.quantity
+                    expenseInfo.value.id = expense.response.value.id
+                    expenseInfo.value.expense_date = expense.response.value.expense_date
+                    expenseInfo.value.description = expense.response.value.description
+                    expenseInfo.value.cost = expense.response.value.cost
                 }
                 isEdit.value = true
             })
         }
+
+        const formatDate = (date) => {
+
+            // return new Date(date).toISOString().split('T')[0]
+            const d = new Date(date)
+            const result = String(d.getMonth()+1).padStart(2, '0')  + "-" + String(d.getDate()).padStart(2, '0') + "-" + d.getFullYear()
+            return result
+        }
+
         return {
             router,
             toggleModal,
@@ -250,7 +270,9 @@ export default {
             filteredExpense,
             paginatedData,
             gotoEdit,
-            isEdit
+            isEdit,
+            config,
+            formatDate
         }
     }
 }

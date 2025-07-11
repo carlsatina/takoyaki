@@ -167,6 +167,7 @@ import getSalesByPaymentMode from '@/composables/reports/getSalesByPaymentMode'
 import getSalesByHour from '@/composables/reports/getSalesByhour'
 import store from '@/store'
 import RevenueChart from '@/components/Chart/RevenueChart.vue'
+import getProfile from '@/composables/getProfile'
 import {format} from 'date-fns'
 
 export default {
