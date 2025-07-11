@@ -71,3 +71,15 @@ VUE_APP_GOOGLE_CLIENT_ID=1030438905076-4pgaqbi73u4sarm2c9o365g39s39tknm.apps.goo
 VUE_APP_GOOGLE_CLIENT_ID_ANDROID=1030438905076-karhs0snjpfemb3o08bkkerndmtn719m.apps.googleusercontent.com
 VUE_APP_GOOGE_CLIENT_SECRET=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
 ```
+
+### Deployment
+
+#### For `Frontend`
+* Just copy the generated `dist` folder into the VPS `/var/www/html/takoyaki/frontend/` to update the contents.
+
+#### For `Backend`
+* Update the code located in `/var/www/html/takoyaki/backend` and restart the pm2
+```
+pm2 status
+pm2 restart <id>
+```
