@@ -205,13 +205,24 @@ export default {
         onBeforeMount(async() => {
 
             loading.value = true
-            if (!store.state.isUserLoggedIn) {
-                router.push('/login')
-            }
             const userToken = localStorage.getItem('token')
-
             if (userToken) {
                 store.methods.loginUser(userToken)
+                getProfile(userToken)
+                .then((data) => {
+                    if (data.error.value === null) {
+                        store.methods.setUserAdmin(data.response.value.userInfo.is_admin)
+
+                        if (data.response.value.userInfo.is_admin) {
+                            router.push('/admin')
+                        } else {
+                            router.push('/')
+                        }
+                    }
+                })
+            }
+            if (!store.state.isUserLoggedIn) {
+                router.push('/login')
             }
 
             loading.value = false

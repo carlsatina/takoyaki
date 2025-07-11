@@ -104,8 +104,6 @@ export default {
             });
         })
 
-        console.log("Login from web")
-
         const handleLogin = async() => {
             hasError.value = false
             if (email.value === '' && password.value === '') {
