@@ -124,7 +124,8 @@ const login = async(req: any, res: any) => {
                 id: user.id,
                 full_name: user.full_name,
                 email: user.email,
-                is_admin: user.is_admin
+                is_admin: user.is_admin,
+                role: user.role
              }
             const accessToken = jwt.sign(userObj, process.env.ACCESS_TOKEN_SECRET || 'defaultSecret1234')
             res.json({
