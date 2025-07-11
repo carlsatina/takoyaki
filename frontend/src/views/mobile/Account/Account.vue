@@ -24,6 +24,7 @@
                     <div class="row ripple" @click="gotoAddIngredient"><AccountMenu menu="Add Ingredient" iconName="food-outline"/></div>
                     <div class="row ripple" @click="gotoAddPackaging"><AccountMenu menu="Add Packaging" iconName="package-variant"/></div>
                     <div class="row ripple" @click="gotoAddRecipe"><AccountMenu menu="Add Recipe" iconName="bowl-mix-outline"/></div>
+                    <div class="row ripple" @click="gotoAddExpense"><AccountMenu menu="Add Expense" iconName="bowl-mix-outline"/></div>
                 </div>
             </div>
     
@@ -103,6 +104,11 @@
                     router.push('/accountDetails')
                 }, 400)
             }
+            const gotoAddExpense = () => {
+                setTimeout(() => {
+                    router.push('/addExpense')
+                }, 400)
+            }
             const logout = async () => {
                 store.methods.logoutUser()
                 FB.logout(function(reponse) {
@@ -126,7 +132,8 @@
                 gotoAddRecipe,
                 gotoAccountDetails,
                 gotoAddPurchase,
-                gotoAddSupplier
+                gotoAddSupplier,
+                gotoAddExpense
                 
             }
         }
