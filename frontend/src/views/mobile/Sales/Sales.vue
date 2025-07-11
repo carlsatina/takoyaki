@@ -112,19 +112,25 @@ export default {
 
         onBeforeMount(async() => {
 
-            if (!store.state.isUserLoggedIn) {
-                router.push('/login')
-            }
-            
+            loading.value = true
             const userToken = localStorage.getItem('token')
-
-            console.log("usertoken: ", userToken)
             if (userToken) {
                 store.methods.loginUser(userToken)
+                getProfile(userToken)
+                .then((data) => {
+                    if (data.error.value === null) {
+                        store.methods.setUserAdmin(data.response.value.userInfo.is_admin)
+
+                        if (data.response.value.userInfo.is_admin) {
+                            router.push('/admin')
+                        } else {
+                            router.push('/')
+                        }
+                    }
+                })
+            } else {
+                router.push('/login')
             }
-
-
-            loading.value = true
 
             const { response, error } = await getAllProduct(userToken)
             if (error.value === null) {

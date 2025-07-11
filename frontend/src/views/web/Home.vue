@@ -30,7 +30,7 @@
                         <div class="value fs-6 ps-1 pe-2 fw-bold">{{netSales}}</div>
                     </div>
                     <div class="info pt-2">
-                        <div class="label text-muted" style="font-size: 13px">Total Sales</div>
+                        <!-- <div class="label text-muted" style="font-size: 13px">Total Sales</div> -->
                     </div>
                 </div>
 
@@ -220,8 +220,7 @@ export default {
                         }
                     }
                 })
-            }
-            if (!store.state.isUserLoggedIn) {
+            } else {
                 router.push('/login')
             }
 
@@ -237,7 +236,6 @@ export default {
                 profit.value = response.value.reduce((sum, item) => sum + item.totalProfit, 0)
                 salesReport.value = response.value
 
-                console.log("alesRepors: ", salesReport.vaue)
                 if (salesReport.value.length > 0) {
                     updateSales()
                 }

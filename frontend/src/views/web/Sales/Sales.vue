@@ -3,12 +3,10 @@
         <!-- New UI starts here -->
         <div>
             <div class="container">
-                <div class="row p-2" v-if="productLists != null">
-                    <div class="col-sm-2 card m-3 ripple" @click="handleClick(item)" v-for="item in productLists" :key="item.product_id" :class="item.category==='Buko' ? 'bg-light' : 'bg-danger text-light'">
-                        <div class="card-body d-flex justify-content-center">
-                            <h5 class="card-title">{{item.product_name}}</h5>
+                <div class="row p-3" v-if="productLists != null" style="gap: 3px;">
+                    <div class="col-sm-2 card ripple p-2 ms-2 mt-2" @click="handleClick(item)" v-for="item in productLists" :key="item.product_id" :class="item.category==='Buko' ? 'bg-light' : 'bg-danger text-light'">
+                        <span class="card-title fw-bold" style="font-size: 14px;">{{item.product_name}}</span>
                             <!-- <p class="text-muted">₱{{item.sell_price}}</p> -->
-                        </div>
                     </div>
                 </div>
             </div>
@@ -16,24 +14,24 @@
         <div>
             <div class="container">
                 <div class="row p-2">
-                    <div class="col-sm-11 bg-light m-3 border rounded">
+                    <div class="col-sm-11 bg-light m-3 border rounded shadow">
                         <div class="card-body">
                             <div class="row">
-                                <div class="col-sm-7"><h5 class="card-title">Items</h5></div>
-                                <div class="col-sm-5">
-                                    <h5>{{currentDate}}</h5>
+                                <div class="col-sm-5"><h6 class="card-title">Items</h6></div>
+                                <div class="col-sm-7">
+                                    <h6>{{currentDate}}</h6>
                                     <input id="startDate" type="date" hidden/>
                                 </div>
                             </div>
-                            <div class="row" v-for="item in cartItems" :key="item.product_id">
+                            <div class="row" v-for="item in cartItems" :key="item.product_id" style="font-size: 13px;">
                                 <div class="col-sm-10">{{item.product_name}} &ensp; x{{item.quantity}} &ensp; ₱({{ item.quantity * item.price }})</div>
                                 <div class="col-sm-2 text-danger" @click="deleteItem(item)"><mdicon name="trash-can-outline" size="20"/></div>
                             </div>
-                            <hr>
-                            <div class="fw-bold text-success">
-                                <h2>Total: ₱{{total}}</h2>
+                            <div class="solid-line"></div>
+                            <div class="fw-bold text-success mt-1">
+                                <h3>Total: ₱{{total}}</h3>
                             </div>
-                            <hr>
+                            <div class="solid-line"></div>
                             <div class="row">
                                 <div class="col-sm-6">
                                     <span style="font-size: 12px; text-align: left;">Payment Mode</span>
@@ -63,7 +61,7 @@
                                     <h3>Change: ₱{{change}}</h3>
                                 </div> -->
                             </div>
-                            <div class="row mt-5">
+                            <div class="row mt-2">
                                 <button type="submit" class="btn btn-primary shadow-sm w-100" @click="handleSubmit">Submit</button>
                             </div>
                         </div>
@@ -112,6 +110,7 @@ export default {
 
         onBeforeMount(async() => {
 
+            loading.value = true
             const userToken = localStorage.getItem('token')
             if (userToken) {
                 store.methods.loginUser(userToken)
@@ -127,12 +126,9 @@ export default {
                         }
                     }
                 })
-            }
-            if (!store.state.isUserLoggedIn) {
+            } else {
                 router.push('/login')
             }
-
-            loading.value = true
 
             const { response, error } = await getAllProduct(userToken)
             if (error.value === null) {
@@ -310,5 +306,11 @@ export default {
 .fade-enter-from,
 .fade-leave-to {
     opacity: 0;
+}
+
+.solid-line {
+  border-top: 1px solid #e0e0e0; /* Adjust color as needed */
+  margin: 2px 0; /* Adjust spacing as needed */
+  width: 100%;
 }
 </style>
