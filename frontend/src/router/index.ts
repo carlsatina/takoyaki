@@ -6,8 +6,11 @@ import store from '@/store'
 // Auth 
 import Login from '@/views/LandingPage/Login.vue'
 import Register from '@/views/LandingPage/Register.vue'
+
+// Accounts
 import Account from '@/views/LandingPage/Account.vue'
 import AccountDetails from '@/views/LandingPage/AccountDetails.vue'
+import Guest from '@/views/LandingPage/Guest.vue'
 
 // Sales
 import Sales from '@/views/LandingPage/Sales.vue'
@@ -58,6 +61,8 @@ const routes: Array<RouteRecordRaw> = [
     name: 'register',
     component: Register
   },
+
+  // Account
   {
     path: '/account',
     name: 'account',
@@ -68,6 +73,11 @@ const routes: Array<RouteRecordRaw> = [
     path: '/accountDetails',
     name: 'accountDetails',
     component: AccountDetails
+  },
+  {
+    path: '/guest',
+    name: 'guest',
+    component: Guest
   },
 
 

@@ -124,9 +124,14 @@ export default {
                         if (data.error.value === null) {
                             store.methods.setUserAdmin(data.response.value.userInfo.is_admin)
 
+                            console.log("userInfo: ", data.response.value.userInfo)
                             if (data.response.value.userInfo.is_admin) {
                                 router.push('/admin')
+                            } else if (data.response.value.userInfo.role === "Guest"){
+                                console.log("userInfo Role: ", data.response.value.userInfo.role)
+                                router.push('/guest')
                             } else {
+                                console.log("userInfo staff")
                                 router.push('/')
                             }
                         }

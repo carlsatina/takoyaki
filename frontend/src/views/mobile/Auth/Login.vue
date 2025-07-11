@@ -14,7 +14,7 @@
     <div class="row mt-5">
         <div class="col-md-3"></div>
         <div class="col-md-6 text-center">
-            <h4>Log In to your account Mobile </h4>
+            <h4>Log In to your account Web </h4>
         </div>
         <div class="col-md-3"></div>
     </div>
@@ -104,7 +104,6 @@ export default {
             });
         })
 
-        console.log("Login from web")
 
         const handleLogin = async() => {
             hasError.value = false
@@ -128,6 +127,8 @@ export default {
 
                             if (data.response.value.userInfo.is_admin) {
                                 router.push('/admin')
+                            } else if (data.response.value.userInfo.role === "Guest"){
+                                router.push('/guest')
                             } else {
                                 router.push('/')
                             }
