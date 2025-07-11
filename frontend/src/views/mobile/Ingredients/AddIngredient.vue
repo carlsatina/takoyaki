@@ -19,7 +19,11 @@
                 <div class="col-md-1"></div>
                 <div class="col-md-10 d-flex flex-column justify-content-start">
                     <span style="font-size: 12px; text-align: left;">Ingredient Name</span>
-                    <input type="text" class="service-form form-control lh-1" placeholder="" v-model="ingredientInfo.name" required/>
+                    <input type="text" class="service-form form-control lh-1"
+                        placeholder=""
+                        v-model="ingredientInfo.name"
+                        ref="nameInput"
+                        required/>
                 </div>
                 <div class="col-md-1"></div>
             </div>
@@ -154,10 +158,15 @@ export default {
         const searchQuery = ref('')
         const currentPage = ref(1)
         const itemsPerPage = ref(10)
+        // Ref for the input DOM element
+        const nameInput = ref(null)
 
         // Required for the table functionality
         provide('store', store)
 
+        onMounted(() => {
+            nameInput.value?.focus()
+        })
         onBeforeMount(async() => {
             loading.value = true
             const { response, error } = await getProfile(userToken)
@@ -247,7 +256,8 @@ export default {
             totalPages,
             gotoEdit,
             searchQuery,
-            isEdit
+            isEdit,
+            nameInput
         }
     }
 }

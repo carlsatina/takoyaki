@@ -36,7 +36,11 @@
                 <div class="col-md-1"></div>
                 <div class="col-md-10 d-flex flex-column justify-content-start">
                     <span style="font-size: 12px; text-align: left;">Description</span>
-                    <input type="text" class="service-form form-control lh-1" placeholder="" v-model="expenseInfo.description" required/>
+                    <input type="text" class="service-form form-control lh-1"
+                        placeholder=""
+                        v-model="expenseInfo.description"
+                        ref="descInput"
+                        required/>
                 </div>
                 <div class="col-md-1"></div>
             </div>
@@ -121,7 +125,7 @@
 </template>
 
 <script>
-import { ref, provide, onBeforeMount, watch, computed } from 'vue'
+import { ref, provide, onBeforeMount, watch, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import Modal from '@/components/Modal.vue'
 import Loading from '@/components/Loading.vue'
@@ -168,9 +172,13 @@ export default {
         const searchQuery = ref('')
         const currentPage = ref(1)
         const itemsPerPage = ref(10)
+        const descInput = ref(null)
 
         provide('store', store)
 
+        onMounted(() => {
+            descInput?.value.focus()
+        })
         onBeforeMount(async() => {
             loading.value = true
 
@@ -272,7 +280,8 @@ export default {
             gotoEdit,
             isEdit,
             config,
-            formatDate
+            formatDate,
+            descInput
         }
     }
 }

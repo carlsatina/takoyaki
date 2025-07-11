@@ -19,7 +19,11 @@
                 <div class="col-md-1"></div>
                 <div class="col-md-10 d-flex flex-column justify-content-start">
                     <span style="font-size: 12px; text-align: left;">Supplier Name</span>
-                    <input type="text" class="service-form form-control lh-1" placeholder="" v-model="supplierInfo.name" required/>
+                    <input type="text" class="service-form form-control lh-1"
+                        placeholder=""
+                        v-model="supplierInfo.name"
+                        ref="nameInput"
+                        required/>
                 </div>
                 <div class="col-md-1"></div>
             </div>
@@ -107,7 +111,7 @@
 </template>
 
 <script>
-import { ref, provide, onBeforeMount, watch, computed } from 'vue'
+import { ref, provide, onBeforeMount, watch, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import Modal from '@/components/Modal.vue'
 import Loading from '@/components/Loading.vue'
@@ -153,10 +157,14 @@ export default {
         const searchQuery = ref('')
         const currentPage = ref(1)
         const itemsPerPage = ref(10)
+        const nameInput = ref(null)
 
         // Required for the table functionality
         provide('store', store)
 
+        onMounted(() => {
+            nameInput?.value.focus()
+        })
         onBeforeMount(async() => {
             loading.value = true
             const resp = await getAllSupplier(userToken)
@@ -250,7 +258,8 @@ export default {
             searchQuery,
             paginatedData,
             gotoEdit,
-            isEdit
+            isEdit,
+            nameInput
         }
     }
 }

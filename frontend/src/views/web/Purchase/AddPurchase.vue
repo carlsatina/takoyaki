@@ -35,7 +35,11 @@
                 <div class="col-md-1"></div>
                 <div class="col-md-10 d-flex flex-column justify-content-start">
                     <span style="font-size: 12px; text-align: left;">Invoice No.</span>
-                    <input type="text" class="service-form form-control lh-1" placeholder="Enter Invoice#" v-model="purchaseInfo.invoice_no" required/>
+                    <input type="text" class="service-form form-control lh-1"
+                        placeholder="Enter Invoice#"
+                        v-model="purchaseInfo.invoice_no"
+                        ref="invoiceInput"
+                        required/>
                 </div>
                 <div class="col-md-1"></div>
             </div>
@@ -215,7 +219,7 @@
 </template>
 
 <script>
-import { ref, provide, onBeforeMount, computed, watch } from 'vue'
+import { ref, provide, onBeforeMount, computed, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import Modal from '@/components/Modal.vue'
 import Loading from '@/components/Loading.vue'
@@ -264,6 +268,7 @@ export default {
         const searchQuery = ref('')
         const currentPage = ref(1)
         const itemsPerPage = ref(10)
+        const invoiceInput = ref(null)
 
 
 
@@ -274,6 +279,9 @@ export default {
 
         provide('store', store)
 
+        onMounted(() => {
+            invoiceInput?.value.focus()
+        })
         onBeforeMount(async() => {
             loading.value = true
             const { response, error } = await getProfile(userToken)
@@ -413,7 +421,8 @@ export default {
             itemsPerPage,
             totalPages,
             filteredPurchases,
-            searchQuery
+            searchQuery,
+            invoiceInput
         }
     }
 }
