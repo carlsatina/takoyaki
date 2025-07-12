@@ -206,6 +206,9 @@ const listAccounts = async(req: ExtendedRequest, res: any) => {
         const user = await prisma.userInfo.findMany({
             orderBy: {
                 id: 'asc'
+            },
+            where: {
+                is_admin: false
             }
         })
 

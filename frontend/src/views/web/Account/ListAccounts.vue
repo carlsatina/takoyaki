@@ -118,7 +118,6 @@ export default {
             loading.value = true
             const { response, error } = await getAllAccounts(userToken)
             if (error.value === null) {
-                console.log("list accounts: ", response.value.userInfo)
                 listAccounts.value = response.value.userInfo
             }
             loading.value = false
