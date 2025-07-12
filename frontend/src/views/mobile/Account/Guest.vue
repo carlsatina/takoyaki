@@ -1,7 +1,10 @@
 <template>
   <div class="center-screen">
     <div class="content">
-      You're a Guest
+        <div class="d-flex flex-column">
+            <span>Access restricted: Your account has not yet been approved.</span>
+            <button type="button" class="btn btn-danger mt-2" @click="handleLogout">Logout</button>
+        </div>
     </div>
   </div>
 </template>
@@ -26,15 +29,23 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import Loading from '@/components/Loading.vue'
+
+import store from '@/store'
 export default {
-    name: "GuestWeb",
+    name: "GuestMobile",
     components: {
         Loading,
     },
     setup() {
         const router = useRouter()
+
+        const handleLogout = () => {
+            store.methods.logoutUser()
+            router.push('/login')
+        }
         return {
-            router
+            router,
+            handleLogout
         }
     }
 }

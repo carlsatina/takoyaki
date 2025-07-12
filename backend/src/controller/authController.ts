@@ -199,10 +199,56 @@ const getProfile = async (req: ExtendedRequest, res: any) => {
         })
     }
 }
+
+const listAccounts = async(req: ExtendedRequest, res: any) => {
+    try {
+        // create the user
+        const user = await prisma.userInfo.findMany({
+            orderBy: {
+                id: 'asc'
+            }
+        })
+
+        res.status(201).json({
+            status: 201,
+            userInfo: user
+        })
+    } catch (e) {
+        console.log("error: ", e)
+    }
+}
+
+const editAccount = async(req: ExtendedRequest, res: any) => {
+    try {
+        const { id, role } = req.body;
+
+        if (!id || !role) {
+            return res.status(400).json({ message: "User ID and role are required" });
+        }
+
+        const user = await prisma.userInfo.update({
+            where: { id: Number(id) },
+            data: { role },
+        });
+
+        res.status(200).json({
+            status: 200,
+            message: "User role updated",
+            userInfo: user,
+        });
+    } catch (e) {
+        console.error("error: ", e);
+        res.status(500).json({ message: "Internal server error" });
+    }
+}
+
+
 export {
     googleLogin,
     fbLogin,
     login,
     register,
-    getProfile
+    getProfile,
+    listAccounts,
+    editAccount
 }

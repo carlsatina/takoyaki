@@ -233,6 +233,8 @@ export default {
 
                         if (data.response.value.userInfo.is_admin) {
                             router.push('/admin')
+                        } else if (data.response.value.userInfo.role === "Guest"){
+                            router.push('/guest')
                         } else {
                             router.push('/')
                         }

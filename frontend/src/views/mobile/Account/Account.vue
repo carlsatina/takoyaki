@@ -24,7 +24,7 @@
                     <div class="row ripple" @click="gotoAddIngredient"><AccountMenu menu="Add Ingredient" iconName="food-outline"/></div>
                     <div class="row ripple" @click="gotoAddPackaging"><AccountMenu menu="Add Packaging" iconName="package-variant"/></div>
                     <div class="row ripple" @click="gotoAddRecipe"><AccountMenu menu="Add Recipe" iconName="bowl-mix-outline"/></div>
-                    <div class="row ripple" @click="gotoAddExpense"><AccountMenu menu="Add Expense" iconName="bowl-mix-outline"/></div>
+                    <div class="row ripple" @click="gotoAddExpense"><AccountMenu menu="Add Expense" iconName="bank-transfer-out"/></div>
                 </div>
             </div>
     
@@ -34,6 +34,7 @@
                         <span>Settings</span>
                     </div>
                 </div>
+                <div class="row ripple" @click="gotoListAccount" v-if="store.state.isUserAdmin"><AccountMenu menu="List Accounts" iconName="account-multiple-check-outline"/></div>
                 <div class="row ripple" @click="gotoAccountDetails"><AccountMenu menu="Account" iconName="account-cog-outline"/></div>
             </div>
     
@@ -122,6 +123,12 @@
                 router.push('/')
             }
 
+            const gotoListAccount = () => {
+                
+                setTimeout(() => {
+                    router.push('/listAccounts')
+                }, 400)
+            }
             return {
                 store,
                 router,
@@ -133,8 +140,8 @@
                 gotoAccountDetails,
                 gotoAddPurchase,
                 gotoAddSupplier,
-                gotoAddExpense
-                
+                gotoAddExpense,
+                gotoListAccount
             }
         }
     }

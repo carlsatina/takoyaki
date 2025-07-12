@@ -3,7 +3,8 @@ import { reactive } from 'vue'
 const state = reactive ({
     isUserLoggedIn: false,
     isUserAdmin: false,
-    showSearchIcon: false
+    isUserGuest: false,
+    isUserStaff: false
 })
 
 const methods = {
@@ -27,8 +28,13 @@ const methods = {
     setUserAdmin(val) {
         state.isUserAdmin = val
     },
-    setSearchIcon(val) {
-        state.showSearchIcon = val
+    setUserGuest(val) {
+        state.isUserGuest = val
+        state.isUserStaff = !val
+    },
+    setUserStaff(val) {
+        state.isUserStaff = val
+        state.isUserGuest = !val
     }
 }
 

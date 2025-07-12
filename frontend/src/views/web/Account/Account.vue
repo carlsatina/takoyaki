@@ -34,6 +34,7 @@
                         <span>Settings</span>
                     </div>
                 </div>
+                <div class="row ripple" @click="gotoListAccount" v-if="store.state.isUserAdmin"><AccountMenu menu="List Accounts" iconName="account-cog-outline"/></div>
                 <div class="row ripple" @click="gotoAccountDetails"><AccountMenu menu="Account" iconName="account-cog-outline"/></div>
             </div>
     
@@ -122,6 +123,13 @@
                 router.push('/')
             }
 
+            const gotoListAccount = () => {
+                
+                setTimeout(() => {
+                    router.push('/listAccounts')
+                }, 400)
+            }
+
             return {
                 store,
                 router,
@@ -133,7 +141,8 @@
                 gotoAccountDetails,
                 gotoAddPurchase,
                 gotoAddSupplier,
-                gotoAddExpense
+                gotoAddExpense,
+                gotoListAccount
                 
             }
         }

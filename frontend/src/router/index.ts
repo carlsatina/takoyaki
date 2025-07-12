@@ -11,6 +11,7 @@ import Register from '@/views/LandingPage/Register.vue'
 import Account from '@/views/LandingPage/Account.vue'
 import AccountDetails from '@/views/LandingPage/AccountDetails.vue'
 import Guest from '@/views/LandingPage/Guest.vue'
+import ListAccounts from '@/views/LandingPage/ListAccounts.vue'
 
 // Sales
 import Sales from '@/views/LandingPage/Sales.vue'
@@ -78,6 +79,11 @@ const routes: Array<RouteRecordRaw> = [
     path: '/guest',
     name: 'guest',
     component: Guest
+  },
+  {
+    path: '/listAccounts',
+    name: 'listAccounts',
+    component: ListAccounts
   },
 
 

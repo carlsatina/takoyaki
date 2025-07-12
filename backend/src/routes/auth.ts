@@ -8,7 +8,9 @@ import {
     fbLogin,
     login,
     register,
-    getProfile
+    getProfile,
+    listAccounts,
+    editAccount
 } from '../controller/authController'
 
 dotenv.config()
@@ -34,6 +36,11 @@ const makeRouter = (
     // Get Profile
     router.get('/profile', authenticateUser, getProfile)
 
+    // List ACcounts
+    router.get('/accounts', authenticateUser, listAccounts)
+
+    // Edit Account
+    router.put('/edit-account', authenticateUser, editAccount)
   
     return router
 }

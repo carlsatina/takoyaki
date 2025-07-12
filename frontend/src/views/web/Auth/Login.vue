@@ -122,16 +122,14 @@ export default {
                     getProfile(response.value.token)
                     .then((data) => {
                         if (data.error.value === null) {
-                            store.methods.setUserAdmin(data.response.value.userInfo.is_admin)
-
-                            console.log("userInfo: ", data.response.value.userInfo)
                             if (data.response.value.userInfo.is_admin) {
+                                store.methods.setUserAdmin(data.response.value.userInfo.is_admin)
                                 router.push('/admin')
                             } else if (data.response.value.userInfo.role === "Guest"){
-                                console.log("userInfo Role: ", data.response.value.userInfo.role)
+                                store.methods.setUserGuest(true)
                                 router.push('/guest')
                             } else {
-                                console.log("userInfo staff")
+                                store.methods.setUserStaff(true)
                                 router.push('/')
                             }
                         }

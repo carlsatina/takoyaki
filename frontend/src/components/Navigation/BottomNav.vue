@@ -1,5 +1,5 @@
 <template>
-  <div class="mobile-nav shadow">
+  <div class="mobile-nav shadow" v-if="store.state.isUserAdmin || store.state.isUserStaff">
     <div class="bloc-icon w-100" v-if="store.state.isUserAdmin">
       <router-link to="/admin"  class="icon w-100 p-3 text-center"
       :class="route.name === 'salesByItem' ? 'router-link-active':''"
@@ -50,6 +50,8 @@ export default {
     provide('store', store)
     const route = useRoute()
 
+    console.log("User is guest?: ", store.state.isUserGuest)
+    console.log("User is staff?: ", store.state.isUserStaff)
     return {
         store,
         route
