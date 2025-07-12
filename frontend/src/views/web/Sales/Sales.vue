@@ -1,4 +1,5 @@
 <template>
+    <AccountTop />
     <div class="card border-0 view-container">
         <!-- New UI starts here -->
         <div>
@@ -87,11 +88,13 @@ import getAllProduct from '@/composables/products/getAllProduct'
 import getLatestSalesId from '@/composables/sales/getLatestSalesId'
 import addSales from '@/composables/sales/addSales'
 import store from '@/store'
+import AccountTop from '@/components/Accounts/AccountTop.vue'
 
 export default {
     name: "SalesWeb",
     components: {
-        Loading
+        Loading,
+        AccountTop
     },
     setup() {
         const router = useRouter()

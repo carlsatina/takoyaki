@@ -1,5 +1,5 @@
 <template>
-<nav class="navbar sticky-top navbar-expand-lg" style="background-color: lightslategray; height: 70px;">
+<nav class="navbar sticky-top navbar-expand-lg" style="background-color: #17a589; height: 70px;">
     <div class="container-fluid" v-if="isPlatformMobile">
         <div class="d-flex flex-row justify-content-start align-items-center">
             <img src="@/assets/takoyaki-circle.png" width="60" style="border-radius: 50%;">
@@ -14,18 +14,15 @@
 
     <!-- Platform is web here -->
     <div class="container-fluid" v-else>
-        <div class="d-flex flex-row justify-content-start align-items-center mt-5">
-            <img src="@/assets/female-avatar.png" width="60" style="border-radius: 50%;">
-            <div class="d-flex flex-column justify-content-start align-items-start ms-3 text-light">
-                <div v-if="!store.state.isUserLoggedIn">
-                    <span class="fw-bold" >Guest</span><br>
-                    <span style="font-size: 14px;">Welcome to Quickworksssss</span>
-                </div>
-                <div v-else>
-                    <span class="fw-bold">rc</span>
+        <div class="d-flex flex-row justify-content-start align-items-center">
+            <img src="@/assets/takoyaki-circle.png" width="60" style="border-radius: 50%;">
+            <div class="d-flex flex-column justify-content-start align-items-center ms-3 text-light">
+                <div>
+                    <span class="fw-bold" v-if="user && user.userInfo">{{user.userInfo.full_name}}</span>
                 </div>
             </div>
         </div>
+        <div class="text-center">Invekdkf</div>
         <div class="app-version text-light me-3" style="font-size: 12px;">version 0.0.3</div>
     </div>
 </nav>

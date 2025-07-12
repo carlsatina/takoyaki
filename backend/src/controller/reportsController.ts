@@ -1,6 +1,7 @@
 import prisma from '../../lib/prisma'
 import { startOfHour, format } from 'date-fns'
 import { toZonedTime, format as tzFormat } from 'date-fns-tz'
+import { userInfo } from 'os'
 
 const getSalesByPaymentMode = async(req: any, res: any) => {
     const { startDate, endDate } = req.query
@@ -97,23 +98,28 @@ const getSalesReport = async(req: any, res: any) => {
                 }
               }
             },
-            select: {
-              quantity: true,
-              unit_price: true,
-              sale_id: true,
-              sale: {
-                select: {
-                  date: true
+            include: {
+                sale: {
+                    include: {
+                        user_info: true
+                    }
                 }
-              }
             }
           }
         }
       });
   
+        // 🧾 Count total number of receipts (sales)
+        const totalReceipts = await prisma.sale.count({
+            where: {
+                date: {
+                gte: startDateObj,
+                lt: adjustedEndDate,
+                },
+            },
+        });
       // Format the response
       const finalResult = products.map(product => {
-
         const totalSold = product.saleItems.reduce((sum, item) => sum + item.quantity, 0);
         const totalRevenue = product.saleItems.reduce(
           (sum, item) => sum + (item.quantity * item.unit_price), 0
@@ -121,7 +127,6 @@ const getSalesReport = async(req: any, res: any) => {
         const totalProfit = product.saleItems.reduce(
           (sum, item) => sum + (item.quantity * product.cost), 0
         );
-  
         return {
           productId: product.product_id,
           name: product.product_name,
@@ -134,8 +139,40 @@ const getSalesReport = async(req: any, res: any) => {
         };
       });
 
+    // Sales per user
+    const userSales = await prisma.sale.groupBy({
+        by: ['user_id'],
+        where: {
+            date: {
+                gte: startDateObj,
+                lt: adjustedEndDate,
+            }
+        },
+        _sum: {
+        total: true,
+        },
+    })
+
+    const userSalesReport = await Promise.all(
+        userSales.map(async (r) => {
+            const user = await prisma.userInfo.findUnique({
+                where: { id: r.user_id },
+                select: { full_name: true },
+            });
+            return {
+                user_id: r.user_id,
+                full_name: user?.full_name || null,
+                total_sales: r._sum.total,
+            };
+        })
+    );
+
     // const jsonData = JSON.parse(`{"revenue":${revenue},"receipts":${numOfReceipts}}`)
-    res.status(200).json(finalResult)  
+    res.status(200).json({
+        totalReceipts,
+        products: finalResult,
+        userSales: userSalesReport
+    })
 
 }
 

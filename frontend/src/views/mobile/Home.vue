@@ -1,4 +1,5 @@
 <template>
+    <AccountTop />
     <div class="dashboard-container">
         <div class="report-view shadow">
             <!-- View Selector -->
@@ -27,10 +28,10 @@
                 <div class="card shadow" style="border-left: 6px solid #28a745">
                     <div class="d-flex flex-row mt-2 align-items-center">
                         <div><mdicon name="wallet-outline" size="23" style="color: #28a745;"></mdicon> </div>
-                        <div class="value fs-6 ps-1 pe-2 fw-bold">{{ netSales }}</div>
+                        <div class="value fs-6 ps-1 pe-2 fw-bold">{{netSales}}</div>
                     </div>
                     <div class="info pt-2">
-                        <div class="label text-muted" style="font-size: 13px">Total Sales</div>
+                        <!-- <div class="label text-muted" style="font-size: 13px">Total Sales</div> -->
                     </div>
                 </div>
 
@@ -79,14 +80,14 @@
                             <span class="me-1">₱{{item.price}}</span>x{{item.totalSold}}
                         </div>
                     </div>
-                    <div class="fd-flex align-items-center fw-bold">₱ {{item.price * item.totalSold}} </div>
+                    <div class="d-flex align-items-center fw-bold">₱ {{item.price * item.totalSold}} </div>
                 </div>
             </div>
         </div>
 
         <!-- Sold by Category -->
         <div class="shadow" v-if="salesReport && salesReport.length > 0">
-        <h6 class="text-center pt-2 fw-bold pt-1">Sold by Category</h6>
+        <h6 class="text-center pt-2 fw-bold pt-1">Category</h6>
             <div class="">
                 <div class="solid-line"></div>
                 
@@ -119,7 +120,7 @@
 
         <!-- Sold by Payment Mode -->
         <div class="shadow mt-3" v-if="salesReport && salesReport.length > 0">
-        <h6 class="text-center pt-2 fw-bold pt-1">Sold by Payment mode</h6>
+        <h6 class="text-center pt-2 fw-bold pt-1">Payment mode</h6>
             <div class="" v-for="item in paymentMode">
                 <div class="solid-line"></div>
                 <div class="items-container text-start">
@@ -141,6 +142,22 @@
             </div>
         </div>
 
+        <!-- Sold by User -->
+        <div class="shadow mt-3" v-if="salesReport && salesReport.length > 0">
+        <h6 class="text-center pt-2 fw-bold pt-1">Employees</h6>
+            <div class="" v-for="item in userSales">
+                <div class="solid-line"></div>
+                <div class="items-container text-start">
+                    <div class="ms-2">
+                        <img src="@/assets/avatar-takoyaki.png" width="30">
+                    </div>
+                    <div class="mb-2 d-flex align-items-center">
+                        {{item.full_name}} 
+                    </div>
+                    <div class="d-flex align-items-center fw-bold">₱{{item.total_sales}} </div>
+                </div>
+            </div>
+        </div>
         <br>
         <br>
         <br>
@@ -158,7 +175,7 @@
 </template>
   
 <script>
-import { ref, computed, onBeforeMount, onBeforeUnmount, watchEffect, onMounted } from 'vue'
+import { ref, computed, onBeforeMount, watchEffect } from 'vue'
 import { useRouter } from 'vue-router'
 import Loading from '@/components/Loading.vue'
 import getSalesReport from '@/composables/reports/getSalesReport'
@@ -167,13 +184,15 @@ import getSalesByPaymentMode from '@/composables/reports/getSalesByPaymentMode'
 import getSalesByHour from '@/composables/reports/getSalesByhour'
 import store from '@/store'
 import RevenueChart from '@/components/Chart/RevenueChart.vue'
-// import {format} from 'date-fns'
-// import PullToRefresh from 'pulltorefreshjs'
+import getProfile from '@/composables/getProfile'
+import {format} from 'date-fns'
+import AccountTop from '@/components/Accounts/AccountTop.vue'
 
 export default {
     name: "HomeMobile",
     components: {
         Loading,
+        AccountTop,
         RevenueChart
     },
     setup() {
@@ -195,30 +214,14 @@ export default {
         const paymentMode = ref()
         const profit = ref(0)
         const chartSalesData = ref(null)
-
         const startDate = ref()
         const endDate = ref()
+        const userSales = ref()
         
         const stats = ref({
             "Buko": 0,
             "Takoyaki": 0
         })
-
-        // onMounted(() => {
-        //     PullToRefresh.init({
-        //         mainElement: '.dashboard-container',
-        //         onRefresh() {
-        //             return refreshAllData()
-        //         },
-        //         distThreshold: 80,
-        //         instructionsPullToRefresh: 'Pull to refresh',
-        //         instructionsReleaseToRefresh: 'Release to refresh',
-        //         instructionsRefreshing: 'Refreshing...',
-        //     })
-        // })
-        // onBeforeUnmount(() => {
-        //     PullToRefresh.destroyAll()
-        // })
 
         onBeforeMount(async() => {
 
@@ -234,8 +237,10 @@ export default {
                         if (data.response.value.userInfo.is_admin) {
                             router.push('/admin')
                         } else if (data.response.value.userInfo.role === "Guest"){
+                            store.methods.setUserGuest(true)
                             router.push('/guest')
                         } else {
+                            store.methods.setUserStaff(true)
                             router.push('/')
                         }
                     }
@@ -246,6 +251,38 @@ export default {
 
             loading.value = false
         })
+
+        const refreshAllData = async () => {
+            loading.value = true
+
+            const { response, error } = await getSalesReport(startDate.value, endDate.value, userToken)
+            if (error.value === null) {
+                netSales.value = response.value.products.reduce((sum, item) => sum + item.totalRevenue, 0)
+                profit.value = response.value.products.reduce((sum, item) => sum + item.totalProfit, 0)
+                salesReport.value = response.value.products
+                userSales.value = response.value.userSales
+
+                if (salesReport.value.length > 0) {
+                    updateSales()
+                }
+
+                salesReport.value = response.value.products.slice(0, 3)
+                receipts.value = response.value.totalReceipts
+            }
+
+            // Hourly Sales
+            const hourly = await getSalesByHour(startDate.value, endDate.value, userToken)
+            if (hourly.error.value === null) {
+                chartSalesData.value = hourly.response.value
+            }
+
+            const payment = await getSalesByPaymentMode(startDate.value, endDate.value, userToken)
+            if (payment.error.value === null) {
+                paymentMode.value = payment.response.value
+            }
+
+            loading.value = false
+        }
 
         const updateSales = () => {
             salesReport.value.forEach(product => {
@@ -302,56 +339,18 @@ export default {
             }
         })
         
-        const refreshAllData = async () => {
-            loading.value = true
-
-            const { response, error } = await getSalesReport(startDate.value, endDate.value, userToken)
-            if (error.value === null) {
-                netSales.value = response.value.reduce((sum, item) => sum + item.totalRevenue, 0)
-                profit.value = response.value.reduce((sum, item) => sum + item.totalProfit, 0)
-                salesReport.value = response.value
-
-                if (salesReport.value.length > 0) {
-                    updateSales()
-                }
-
-                salesReport.value = response.value.slice(0, 3)
-            }
-
-            // Hourly Sales
-            const hourly = await getSalesByHour(startDate.value, endDate.value, userToken)
-            if (hourly.error.value === null) {
-                chartSalesData.value = hourly.response.value
-            }
-
-            const recptCount = await getNumberOfReceipts(startDate.value, endDate.value, userToken)
-            if (recptCount.error.value === null) {
-                receipts.value = recptCount.response.value
-            }
-
-            const payment = await getSalesByPaymentMode(startDate.value, endDate.value, userToken)
-            if (payment.error.value === null) {
-                paymentMode.value = payment.response.value
-            }
-
-            loading.value = false
-        }
-
         watchEffect(async() => {
-            startDate.value = currentDate.value
+            startDate.value= currentDate.value
             if (viewMode.value === 'daily') {
                 Object.keys(stats.value).forEach(key => {
                     stats.value[key] = 0;
                 });
-                
                 if (startDate.value) {
                     startDate.value = startDate.value.toISOString().split('T')[0]
                     endDate.value = startDate.value
                 }
                 
-
                 refreshAllData()
-
             }
 
             let start, end
@@ -363,7 +362,6 @@ export default {
                 endDate.value.setDate(startDate.value.getDate() + 6)
 
                 refreshAllData()
-
             }
 
             if (viewMode.value === 'monthly') {
@@ -390,7 +388,9 @@ export default {
             paymentMode,
             profit,
             router,
-            chartSalesData
+            chartSalesData,
+            refreshAllData,
+            userSales
         }
     }
 }
@@ -433,18 +433,19 @@ export default {
 
 .dashboard-container {
     padding: 20px;
-    height: 80vh; /* ensure full height */
+    height: 80vh;
+    font-family: Arial, sans-serif;
 }
 
 .view-selector {
     display: flex;
     gap: 25px;
-    margin-bottom: 16px;
+    margin-bottom: 6px;
     justify-content: center;
 }
 
 .view-selector label {
-    font-size: 14px;
+    font-size: 12px;
     cursor: pointer;
 }
 

@@ -1,4 +1,5 @@
 <template>
+    <AccountTop />
     <div class="dashboard-container">
         <div class="report-view shadow">
             <!-- View Selector -->
@@ -86,7 +87,7 @@
 
         <!-- Sold by Category -->
         <div class="shadow" v-if="salesReport && salesReport.length > 0">
-        <h6 class="text-center pt-2 fw-bold pt-1">Sold by Category</h6>
+        <h6 class="text-center pt-2 fw-bold pt-1">Category</h6>
             <div class="">
                 <div class="solid-line"></div>
                 
@@ -119,7 +120,7 @@
 
         <!-- Sold by Payment Mode -->
         <div class="shadow mt-3" v-if="salesReport && salesReport.length > 0">
-        <h6 class="text-center pt-2 fw-bold pt-1">Sold by Payment mode</h6>
+        <h6 class="text-center pt-2 fw-bold pt-1">Payment mode</h6>
             <div class="" v-for="item in paymentMode">
                 <div class="solid-line"></div>
                 <div class="items-container text-start">
@@ -141,6 +142,22 @@
             </div>
         </div>
 
+        <!-- Sold by User -->
+        <div class="shadow mt-3" v-if="salesReport && salesReport.length > 0">
+        <h6 class="text-center pt-2 fw-bold pt-1">Employees</h6>
+            <div class="" v-for="item in userSales">
+                <div class="solid-line"></div>
+                <div class="items-container text-start">
+                    <div class="ms-2">
+                        <img src="@/assets/avatar-takoyaki.png" width="30">
+                    </div>
+                    <div class="mb-2 d-flex align-items-center">
+                        {{item.full_name}} 
+                    </div>
+                    <div class="d-flex align-items-center fw-bold">₱{{item.total_sales}} </div>
+                </div>
+            </div>
+        </div>
         <br>
         <br>
         <br>
@@ -169,11 +186,13 @@ import store from '@/store'
 import RevenueChart from '@/components/Chart/RevenueChart.vue'
 import getProfile from '@/composables/getProfile'
 import {format} from 'date-fns'
+import AccountTop from '@/components/Accounts/AccountTop.vue'
 
 export default {
     name: "HomeWeb",
     components: {
         Loading,
+        AccountTop,
         RevenueChart
     },
     setup() {
@@ -197,6 +216,7 @@ export default {
         const chartSalesData = ref(null)
         const startDate = ref()
         const endDate = ref()
+        const userSales = ref()
         
         const stats = ref({
             "Buko": 0,
@@ -217,8 +237,10 @@ export default {
                         if (data.response.value.userInfo.is_admin) {
                             router.push('/admin')
                         } else if (data.response.value.userInfo.role === "Guest"){
+                            store.methods.setUserGuest(true)
                             router.push('/guest')
                         } else {
+                            store.methods.setUserStaff(true)
                             router.push('/')
                         }
                     }
@@ -235,26 +257,23 @@ export default {
 
             const { response, error } = await getSalesReport(startDate.value, endDate.value, userToken)
             if (error.value === null) {
-                netSales.value = response.value.reduce((sum, item) => sum + item.totalRevenue, 0)
-                profit.value = response.value.reduce((sum, item) => sum + item.totalProfit, 0)
-                salesReport.value = response.value
+                netSales.value = response.value.products.reduce((sum, item) => sum + item.totalRevenue, 0)
+                profit.value = response.value.products.reduce((sum, item) => sum + item.totalProfit, 0)
+                salesReport.value = response.value.products
+                userSales.value = response.value.userSales
 
                 if (salesReport.value.length > 0) {
                     updateSales()
                 }
 
-                salesReport.value = response.value.slice(0, 3)
+                salesReport.value = response.value.products.slice(0, 3)
+                receipts.value = response.value.totalReceipts
             }
 
             // Hourly Sales
             const hourly = await getSalesByHour(startDate.value, endDate.value, userToken)
             if (hourly.error.value === null) {
                 chartSalesData.value = hourly.response.value
-            }
-
-            const recptCount = await getNumberOfReceipts(startDate.value, endDate.value, userToken)
-            if (recptCount.error.value === null) {
-                receipts.value = recptCount.response.value
             }
 
             const payment = await getSalesByPaymentMode(startDate.value, endDate.value, userToken)
@@ -332,7 +351,6 @@ export default {
                 }
                 
                 refreshAllData()
-
             }
 
             let start, end
@@ -344,21 +362,17 @@ export default {
                 endDate.value.setDate(startDate.value.getDate() + 6)
 
                 refreshAllData()
-
             }
 
             if (viewMode.value === 'monthly') {
                 startDate.value = new Date(currentDate.value.getFullYear(), currentDate.value.getMonth(), 1)
                 endDate.value = new Date(currentDate.value.getFullYear(), currentDate.value.getMonth() + 1, 0)
                 
-                
                 refreshAllData()
 
             }
 
         })
-
-        
 
         return {
             formattedRange,
@@ -375,7 +389,8 @@ export default {
             profit,
             router,
             chartSalesData,
-            refreshAllData
+            refreshAllData,
+            userSales
         }
     }
 }

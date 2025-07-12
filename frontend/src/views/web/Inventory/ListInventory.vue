@@ -1,4 +1,5 @@
 <template>
+    <AccountTop />
     <div class="card border-0 home-container">
         <!-- New UI starts here -->
         <div class="card-body home-inner">
@@ -69,13 +70,15 @@ import getAllInventory from '@/composables/inventory/getAllInventory'
 import store from '@/store'
 import Pagination from '@/components/Table/Pagination.vue'
 import TableTopMenu from '@/components/Table/TableTopMenu.vue'
+import AccountTop from '@/components/Accounts/AccountTop.vue'
 
 export default {
     name: "ListInventoryWeb",
     components: {
         Loading,
         Pagination,
-        TableTopMenu
+        TableTopMenu,
+        AccountTop
     },
     setup() {
         const router = useRouter()
