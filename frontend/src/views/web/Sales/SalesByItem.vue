@@ -33,10 +33,10 @@
         <!-- <button @click="nextPeriod">Forward ▶</button> -->
       </div>
 
-        <div class="shadow mt-3" v-if="salesReport && salesReport.length > 0"></div>
+        <div class="shadow mt-3" v-if="salesReport && salesReport.products.length > 0"></div>
             <!-- Items sold  -->
-            <div class="shadow" v-if="salesReport && salesReport.length > 0">
-                <div class="" v-for="item in salesReport" :key="item.product_id">
+            <div class="shadow" v-if="salesReport && salesReport.products.length > 0">
+                <div class="" v-for="item in salesReport.products" :key="item.productId">
                     <div class="solid-line"></div>
                     <div class="items-container text-start">
                         <div v-if="item.category === 'Takoyaki'">
@@ -62,7 +62,7 @@
         <br>
         <br>
         <br>
-        <div class="mt-3" v-if="salesReport && salesReport.length <= 0">
+        <div class="mt-3" v-if="salesReport && salesReport.products.length <= 0">
             <div class="d-flex flex-column justify-content-center align-items-center">
             <img src="@/assets/no-data.png" width="80" />
             <br>
@@ -135,7 +135,6 @@ export default {
                 if (error.value === null) {
                     salesReport.value = response.value
                 }
-
             }
 
             let start, end

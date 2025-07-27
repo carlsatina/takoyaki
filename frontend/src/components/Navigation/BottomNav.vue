@@ -50,8 +50,6 @@ export default {
     provide('store', store)
     const route = useRoute()
 
-    console.log("User is guest?: ", store.state.isUserGuest)
-    console.log("User is staff?: ", store.state.isUserStaff)
     return {
         store,
         route
