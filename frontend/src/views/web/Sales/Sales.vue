@@ -30,10 +30,18 @@
                             </div>
                             <div class="solid-line"></div>
                             <div class="fw-bold text-success mt-1">
-                                <h3>Total: ₱{{total}}</h3>
+                                <h3>Total: ₱{{total - seniorDiscountAmount}}</h3>
                             </div>
                             <div class="solid-line"></div>
                             <div class="row">
+                                <div class="col-sm-12 d-flex flex-column justify-content-start mt-2 mb-2">
+                                    <div class="form-check" for="discount">
+                                        <input class="form-check-input" type="checkbox" id="discount" v-model="hasDiscount" @change="handleDiscount">
+                                        <label class="form-check-label" for="discount">
+                                            Senior Discount
+                                        </label>
+                                    </div>
+                                </div>
                                 <div class="col-sm-6">
                                     <span style="font-size: 12px; text-align: left;">Payment Mode</span>
                                     <div class="input-group mt-1" >
@@ -89,6 +97,7 @@ import getLatestSalesId from '@/composables/sales/getLatestSalesId'
 import addSales from '@/composables/sales/addSales'
 import store from '@/store'
 import AccountTop from '@/components/Accounts/AccountTop.vue'
+import TableTopMenu from '@/components/Table/TableTopMenu.vue'
 
 export default {
     name: "SalesWeb",
@@ -109,7 +118,8 @@ export default {
         const currentDate = ref(new Date().toLocaleDateString());
         const payment_mode = ref('Cash')
         const dine_mode = ref('Dine-in')
-        const sales_id = ref(0)
+        const hasDiscount = ref(false)
+        const seniorDiscountAmount = ref(0);
 
         onBeforeMount(async() => {
 
@@ -189,11 +199,20 @@ export default {
 
         const handleSubmit = async () => {
             loading.value = true
-            const { response, error } = await addSales(cartItems.value, total.value, payment_mode.value, dine_mode.value, userToken)
+            const { response, error } = await addSales(cartItems.value, (total.value - seniorDiscountAmount.value), payment_mode.value, dine_mode.value, userToken)
             if (error.value === null) {
                 router.go(0)
             }
             loading.value = false
+        }
+
+        const handleDiscount = () => {
+            if (hasDiscount.value === true) {
+                // calculate 20% discount for senior citizen
+                seniorDiscountAmount.value = total.value * 0.2
+            } else {
+                seniorDiscountAmount.value = 0
+            }
         }
 
         return {
@@ -210,7 +229,10 @@ export default {
             currentDate,
             handleSubmit,
             payment_mode,
-            dine_mode
+            dine_mode,
+            handleDiscount,
+            hasDiscount,
+            seniorDiscountAmount
         }
     }
 }
