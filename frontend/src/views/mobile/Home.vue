@@ -1,4 +1,14 @@
 <template>
+  <pull-to 
+    :top-load-method="refresh"
+    :top-config="{
+        pullText: 'Pull down to refresh',
+        triggerText: 'Release to update',
+        loadingText: 'Loading...',
+        doneText: 'Done',
+        failText: 'Failed to refresh',
+    }"
+  >
     <AccountTop />
     <div class="dashboard-container">
         <div class="report-view shadow">
@@ -172,6 +182,7 @@
         <!-- Loading Modal -->
         <Loading v-if="loading"/>
     </div>
+  </pull-to>
 </template>
   
 <script>
@@ -188,12 +199,15 @@ import getProfile from '@/composables/getProfile'
 import {format} from 'date-fns'
 import AccountTop from '@/components/Accounts/AccountTop.vue'
 
+import PullTo from 'vue3-pull-to'
+
 export default {
     name: "HomeMobile",
     components: {
         Loading,
         AccountTop,
-        RevenueChart
+        RevenueChart,
+        PullTo
     },
     setup() {
         
@@ -374,6 +388,13 @@ export default {
 
         })
 
+        const refresh = (loaded) => {
+            setTimeout(() => {
+                refreshAllData()
+                loaded('done')
+            }, 500)
+        }
+
         return {
             formattedRange,
             nextPeriod,
@@ -390,7 +411,8 @@ export default {
             router,
             chartSalesData,
             refreshAllData,
-            userSales
+            userSales,
+            refresh
         }
     }
 }

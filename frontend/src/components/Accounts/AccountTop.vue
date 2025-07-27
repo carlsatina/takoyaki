@@ -1,15 +1,15 @@
 <template>
-<nav class="navbar sticky-top navbar-expand-lg" style="background-color: #17a589; height: 70px;">
+<nav class="navbar sticky-top navbar-expand-lg" style="background-color: #17a589; height: 40px;">
     <div class="container-fluid" v-if="isPlatformMobile">
         <div class="d-flex flex-row justify-content-start align-items-center">
-            <img src="@/assets/takoyaki-circle.png" width="60" style="border-radius: 50%;">
+            <img src="@/assets/takoyaki-circle.png" width="30" style="border-radius: 50%;">
             <div class="d-flex flex-column justify-content-start align-items-start ms-3 text-light">
                 <div>
                     <span class="fw-bold" v-if="user && user.userInfo">{{user.userInfo.full_name}}</span>
                 </div>
             </div>
         </div>
-        <div class="app-version text-light me-3" style="font-size: 12px;">version 0.0.3</div>
+        <div class="app-version text-light me-3" style="font-size: 12px;">version {{packageVersion}}</div>
     </div>
 
     <!-- Platform is web here -->
@@ -23,7 +23,7 @@
             </div>
         </div>
         <div class="text-center">Invekdkf</div>
-        <div class="app-version text-light me-3" style="font-size: 12px;">version 0.0.3</div>
+        <div class="app-version text-light me-3" style="font-size: 12px;">version {{ packageVersion }}</div>
     </div>
 </nav>
 </template>
@@ -36,6 +36,7 @@ import getProfile from '@/composables/getProfile'
 import { googleLogout } from 'vue3-google-login'
 import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth';
 import { Device } from '@capacitor/device'
+import pkg from '../../../package.json'
 
 export default {
     name: "AccountTop",
@@ -44,6 +45,7 @@ export default {
         const route = useRoute()
         const userToken = localStorage.getItem('token')
         const user = ref({})
+        const packageVersion = ref(pkg.version)
 
         if (userToken) {
             store.methods.loginUser(userToken)
@@ -56,12 +58,13 @@ export default {
             })
         }
         provide('store', store)
+
         const logout = async () => {
             store.methods.logoutUser()
-            FB.logout(function(reponse) {
-                console.log("FB Logout")
-            })
-            googleLogout()
+            // FB.logout(function(reponse) {
+            //     console.log("FB Logout")
+            // })
+            // googleLogout()
             const device = await Device.getInfo()
             if (device.platform === 'android') {
                 GoogleAuth.signOut()
@@ -82,7 +85,8 @@ export default {
             store,
             logout,
             isPlatformMobile,
-            user
+            user,
+            packageVersion
         }
     }
 }
