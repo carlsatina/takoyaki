@@ -1,0 +1,30 @@
+import { ref } from 'vue'
+
+const getSales = async(token, limit = null, includeItems = false) => {
+    const response = ref(null)
+    const error = ref(null)
+
+    const bearer = "Bearer " + token
+    try {
+        // Build query parameters
+        const params = new URLSearchParams()
+        if (limit) params.append('limit', limit)
+        if (includeItems) params.append('includeItems', 'true')
+        
+        const queryString = params.toString() ? `?${params.toString()}` : ''
+        
+        const reqOptions = {
+            method: "GET",
+            headers: {"Content-Type":"application/json", "Authorization":bearer}
+        }
+        
+        const data = await fetch(process.env.VUE_APP_BACKEND_API + '/api/v1/sales/getSales' + queryString, reqOptions)
+        response.value = await data.json()
+
+    } catch (err) {
+        error.value = err
+    }
+    return { response, error }
+}
+
+export default getSales

@@ -127,6 +127,42 @@ const addSales = async(req: ExtendedRequest, res: any) => {
 
 }
 
+const getSales = async(req: any, res: any) => {
+    try {
+        const limit = req.query.limit ? parseInt(req.query.limit) : undefined
+        const includeItems = req.query.includeItems === 'true'
+        
+        const result = await prisma.sale.findMany({
+            ...(limit && { take: limit }),
+            orderBy: {
+                id: 'desc'
+            },
+            where: {
+                user_id: req.user.id
+            },
+            ...(includeItems && {
+                include: {
+                    saleItems: {
+                        include: {
+                            product: {
+                                select: {
+                                    product_id: true,
+                                    product_name: true,
+                                    price: true
+                                }
+                            }
+                        }
+                    }
+                }
+            })
+        })
+        res.status(200).json(result)
+    } catch(err) {
+        console.log("err: ", err)
+        res.status(500).json({ error: "Failed to fetch sales" })
+    }
+}
+
 const getAllSales = async(req: any, res: any) => {
     
     const result = await prisma.sale.findMany({
@@ -153,38 +189,10 @@ const getLatestSalesId = async(req: any, res: any) => {
     res.status(200).json(result)
 }
 
-const getLastTwoSales = async(req: any, res: any) => {
-    try {
-        const result = await prisma.sale.findMany({
-            take: 2,
-            orderBy: {
-                id: 'desc'
-            },
-            include: {
-                saleItems: {
-                    include: {
-                        product: {
-                            select: {
-                                product_id: true,
-                                product_name: true,
-                                price: true
-                            }
-                        }
-                    }
-                }
-            }
-        })
-        res.status(200).json(result)
-    } catch(err) {
-        console.log("err: ", err)
-        res.status(500).json({ error: "Failed to fetch last two sales" })
-    }
-}
-
 
 export {
     addSales,
+    getSales,
     getAllSales,
-    getLatestSalesId,
-    getLastTwoSales
+    getLatestSalesId
 }

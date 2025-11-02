@@ -31,7 +31,16 @@
                         <div class="value fs-6 ps-1 pe-2 fw-bold">{{netSales}}</div>
                     </div>
                     <div class="info pt-2">
-                        <!-- <div class="label text-muted" style="font-size: 13px">Total Sales</div> -->
+                        <div class="label text-muted" style="font-size: 13px">Total Sales</div>
+                    </div>
+                </div>
+                <div class="card shadow" style="border-left: 6px solid #6D2E0C">
+                    <div class="d-flex flex-row mt-2 align-items-center">
+                        <div> <mdicon name="human-cane" size="25" style="color: #6D2E0C"></mdicon></div>
+                        <div class="value fs-6 ps-1 pe-2 fw-bold">{{ seniorDiscount }}</div>
+                    </div>
+                    <div class="info pt-2">
+                        <div class="label text-muted" style="font-size: 13px">Senior Discount</div>
                     </div>
                 </div>
 
@@ -217,6 +226,7 @@ export default {
         const startDate = ref()
         const endDate = ref()
         const userSales = ref()
+        const seniorDiscount = ref(0)
         
         const stats = ref({
             "Buko": 0,
@@ -261,6 +271,7 @@ export default {
                 profit.value = response.value.products.reduce((sum, item) => sum + item.totalProfit, 0)
                 salesReport.value = response.value.products
                 userSales.value = response.value.userSales
+                seniorDiscount.value = netSales.value - (userSales.value.reduce((sum, item) => sum + item.total_sales, 0))
 
                 if (salesReport.value.length > 0) {
                     updateSales()
@@ -390,7 +401,8 @@ export default {
             router,
             chartSalesData,
             refreshAllData,
-            userSales
+            userSales,
+            seniorDiscount
         }
     }
 }
