@@ -153,9 +153,38 @@ const getLatestSalesId = async(req: any, res: any) => {
     res.status(200).json(result)
 }
 
+const getLastTwoSales = async(req: any, res: any) => {
+    try {
+        const result = await prisma.sale.findMany({
+            take: 2,
+            orderBy: {
+                id: 'desc'
+            },
+            include: {
+                saleItems: {
+                    include: {
+                        product: {
+                            select: {
+                                product_id: true,
+                                product_name: true,
+                                price: true
+                            }
+                        }
+                    }
+                }
+            }
+        })
+        res.status(200).json(result)
+    } catch(err) {
+        console.log("err: ", err)
+        res.status(500).json({ error: "Failed to fetch last two sales" })
+    }
+}
+
 
 export {
     addSales,
     getAllSales,
-    getLatestSalesId
+    getLatestSalesId,
+    getLastTwoSales
 }
