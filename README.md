@@ -83,3 +83,14 @@ VUE_APP_GOOGE_CLIENT_SECRET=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
 pm2 status
 pm2 restart <id>
 ```
+
+### Capacitor
+Before running the commands below make sure that you have compile the frontend and the backend as production.
+
+
+#### Compile and build for android
+```
+npx cap sync <ios or android>
+npx cap copy <ios or android>
+npx cap run <ios or android>
+```
