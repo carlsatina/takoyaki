@@ -17,15 +17,15 @@
                 <div class="row p-2">
                     <div class="col-sm-11 bg-light m-3 border rounded shadow">
                         <div class="card-body">
-                            <div class="row">
-                                <div class="col-sm-5"><h6 class="card-title">Items</h6></div>
-                                <div class="col-sm-7 d-flex justify-content-between align-items-center">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h6 class="card-title mb-0">Items</h6>
+                                <div class="d-flex align-items-center gap-2">
                                     <h6 class="mb-0">{{currentDate}}</h6>
                                     <button class="btn btn-sm btn-outline-primary" @click="openModal" style="font-size: 11px; padding: 2px 8px;">
                                         <mdicon name="history" size="16"/>
                                     </button>
-                                    <input id="startDate" type="date" hidden/>
                                 </div>
+                                <input id="startDate" type="date" hidden/>
                             </div>
                             <div class="row" v-for="item in cartItems" :key="item.product_id" style="font-size: 13px;">
                                 <div class="col-sm-10">{{item.product_name}} &ensp; x{{item.quantity}} &ensp; ₱({{ item.quantity * item.price }})</div>
