@@ -131,14 +131,29 @@ const getSales = async(req: any, res: any) => {
     try {
         const limit = req.query.limit ? parseInt(req.query.limit) : undefined
         const includeItems = req.query.includeItems === 'true'
+        const startDate = req.query.startDate
+        const endDate = req.query.endDate
+        
+        // Build where clause for date filtering
+        const whereClause: any = {}
+        if (startDate || endDate) {
+            whereClause.date = {}
+            if (startDate) {
+                whereClause.date.gte = new Date(startDate)
+            }
+            if (endDate) {
+                // Add one day to include the entire end date
+                const endDateTime = new Date(endDate)
+                endDateTime.setDate(endDateTime.getDate() + 1)
+                whereClause.date.lt = endDateTime
+            }
+        }
         
         const result = await prisma.sale.findMany({
             ...(limit && { take: limit }),
+            ...(Object.keys(whereClause).length > 0 && { where: whereClause }),
             orderBy: {
                 id: 'desc'
-            },
-            where: {
-                user_id: req.user.id
             },
             ...(includeItems && {
                 include: {
@@ -156,6 +171,7 @@ const getSales = async(req: any, res: any) => {
                 }
             })
         })
+
         res.status(200).json(result)
     } catch(err) {
         console.log("err: ", err)
