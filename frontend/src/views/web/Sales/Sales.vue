@@ -19,8 +19,11 @@
                         <div class="card-body">
                             <div class="row">
                                 <div class="col-sm-5"><h6 class="card-title">Items</h6></div>
-                                <div class="col-sm-7">
-                                    <h6>{{currentDate}}</h6>
+                                <div class="col-sm-7 d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0">{{currentDate}}</h6>
+                                    <button class="btn btn-sm btn-outline-primary" @click="openModal" style="font-size: 11px; padding: 2px 8px;">
+                                        <mdicon name="history" size="16"/>
+                                    </button>
                                     <input id="startDate" type="date" hidden/>
                                 </div>
                             </div>
@@ -82,6 +85,41 @@
 
         <!-- Loading Modal -->
         <Loading v-if="loading"/>
+
+        <!-- Last Sales Modal -->
+        <div v-if="showLastSalesModal" class="modal-overlay" @click="showLastSalesModal = false">
+            <div class="modal-content" @click.stop>
+                <div class="modal-header">
+                    <h5 class="modal-title">Last 2 Sales</h5>
+                    <button type="button" class="btn-close" @click="showLastSalesModal = false"></button>
+                </div>
+                <div class="modal-body">
+                    <div v-if="lastSales.length === 0" class="text-center text-muted">
+                        No recent sales found
+                    </div>
+                    <div v-else>
+                        <div v-for="(sale, index) in lastSales" :key="sale.id" class="sale-item mb-3">
+                            <div class="sale-header">
+                                <strong>Sale #{{ sale.id }}</strong>
+                                <span class="text-muted ms-2" style="font-size: 12px;">{{ formatDate(sale.date) }}</span>
+                            </div>
+                            <div class="sale-products mt-2">
+                                <div v-for="item in sale.saleItems" :key="item.id" class="product-row">
+                                    <span class="product-name">{{ item.product.product_name }}</span>
+                                    <span class="product-qty">x{{ item.quantity }}</span>
+                                    <span class="product-price">₱{{ item.unit_price }}</span>
+                                    <span class="product-total">₱{{ (item.quantity * item.unit_price).toFixed(2) }}</span>
+                                </div>
+                            </div>
+                            <div class="sale-total mt-2">
+                                <strong>Total: ₱{{ sale.total.toFixed(2) }}</strong>
+                            </div>
+                            <hr v-if="index < lastSales.length - 1">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
 </template>
@@ -95,6 +133,7 @@ import getProfile from '@/composables/getProfile'
 import getAllProduct from '@/composables/products/getAllProduct'
 import getLatestSalesId from '@/composables/sales/getLatestSalesId'
 import addSales from '@/composables/sales/addSales'
+import getSales from '@/composables/sales/getSales'
 import store from '@/store'
 import AccountTop from '@/components/Accounts/AccountTop.vue'
 import TableTopMenu from '@/components/Table/TableTopMenu.vue'
@@ -120,6 +159,8 @@ export default {
         const dine_mode = ref('Dine-in')
         const hasDiscount = ref(false)
         const seniorDiscountAmount = ref(0);
+        const showLastSalesModal = ref(false)
+        const lastSales = ref([])
 
         onBeforeMount(async() => {
 
@@ -215,6 +256,32 @@ export default {
             }
         }
 
+        const fetchLastSales = async () => {
+            loading.value = true
+            const { response, error } = await getSales(userToken, 2, true)
+            if (error.value === null) {
+                lastSales.value = response.value
+            }
+            loading.value = false
+        }
+
+        const formatDate = (dateString) => {
+            const date = new Date(dateString)
+            return date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            })
+        }
+
+        // Watch for modal opening to fetch data
+        const openModal = async () => {
+            showLastSalesModal.value = true
+            await fetchLastSales()
+        }
+
         return {
             router,
             loading,
@@ -232,7 +299,11 @@ export default {
             dine_mode,
             handleDiscount,
             hasDiscount,
-            seniorDiscountAmount
+            seniorDiscountAmount,
+            showLastSalesModal,
+            lastSales,
+            formatDate,
+            openModal
         }
     }
 }
@@ -341,5 +412,118 @@ export default {
   border-top: 1px solid #e0e0e0; /* Adjust color as needed */
   margin: 2px 0; /* Adjust spacing as needed */
   width: 100%;
+}
+
+/* Modal Styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background-color: white;
+  border-radius: 8px;
+  width: 90%;
+  max-width: 500px;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.modal-header {
+  padding: 1rem;
+  border-bottom: 1px solid #e0e0e0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.btn-close {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-close:hover {
+  opacity: 0.7;
+}
+
+.btn-close::before {
+  content: "×";
+}
+
+.modal-body {
+  padding: 1rem;
+  font-size: 13px;
+}
+
+.sale-item {
+  padding: 10px;
+  background-color: #f8f9fa;
+  border-radius: 5px;
+}
+
+.sale-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.sale-products {
+  margin-left: 10px;
+}
+
+.product-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 12px;
+}
+
+.product-name {
+  font-weight: 500;
+}
+
+.product-qty {
+  text-align: center;
+}
+
+.product-price {
+  text-align: right;
+}
+
+.product-total {
+  text-align: right;
+  font-weight: 600;
+  color: #28a745;
+}
+
+.sale-total {
+  text-align: right;
+  padding-top: 8px;
+  border-top: 1px solid #dee2e6;
+  color: #28a745;
 }
 </style>

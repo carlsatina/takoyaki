@@ -4,7 +4,12 @@
         <div class="card-body home-inner">
 
             <div class="card-title">
-                <h4 class="text-center fw-bold">Inventory Lists</h4>
+                <div class="d-flex align-items-center mb-2">
+                    <button class="btn btn-outline-secondary btn-sm me-3" @click="router.back()" style="display: flex; align-items: center;">
+                        <mdicon name="arrow-left" size="20"/>
+                    </button>
+                    <h4 class="mb-0 fw-bold">Inventory Lists</h4>
+                </div>
                 <div class="row p-1">
                     <hr>
                     <div class="col-md-1"></div>

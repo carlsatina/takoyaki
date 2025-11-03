@@ -5,7 +5,15 @@
         <div class="card-body home-inner">
 
             <div class="card-title">
-                <h4 class="text-center fw-bold">Sale Items</h4>
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="d-flex align-items-center">
+                        <button class="btn btn-outline-secondary btn-sm me-3" @click="router.back()" style="display: flex; align-items: center;">
+                            <mdicon name="arrow-left" size="20"/>
+                        </button>
+                        <h4 class="mb-0 fw-bold">Sale Items</h4>
+                    </div>
+                    <span class="text-muted" style="font-size: 14px;">{{ currentDate }}</span>
+                </div>
                 <div class="row p-1">
                     <hr>
                     <div class="col-md-1"></div>
@@ -13,16 +21,14 @@
                         <table class="table tight-table">
                             <thead class="thead-dark">
                                 <tr>
-                                    <th style="width: 10%;">Sale ID</th>
-                                    <th style="width: 15%;">Date</th>
-                                    <th style="width: 55%;">Products</th>
+                                    <th style="width: 15%;">Time</th>
+                                    <th style="width: 65%;">Products</th>
                                     <th class="text-center" style="width: 20%;">Total Price</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr v-for="sale in salesData" :key="sale.id">
-                                    <td>{{ sale.id }}</td>
-                                    <td>{{ formatDate(sale.date) }}</td>
+                                    <td>{{ formatTime(sale.date) }}</td>
                                     <td>
                                         <div v-for="item in sale.saleItems" :key="item.id" class="product-item">
                                             <span class="fw-bold">{{ item.product.product_name }}</span> - 
@@ -66,6 +72,7 @@ export default {
         const route = useRoute()
         const loading = ref(false)
         const salesData = ref([])
+        const currentDate = ref('')
 
         const userToken = localStorage.getItem('token')
 
@@ -87,6 +94,23 @@ export default {
             
             console.log("startDate: ", startDate)
             console.log("endDate: ", endDate)
+            
+            // Set current date for display
+            if (startDate) {
+                const date = new Date(startDate)
+                currentDate.value = date.toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric'
+                })
+            } else {
+                currentDate.value = new Date().toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric'
+                })
+            }
+            
             // Get all sales with sale items included, filtered by date range
             const { response, error } = await getSales(userToken, null, true, startDate, endDate)
             if (error.value === null) {
@@ -106,11 +130,22 @@ export default {
             })
         }
 
+        const formatTime = (dateString) => {
+            const date = new Date(dateString)
+            return date.toLocaleTimeString('en-US', { 
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: true
+            })
+        }
+
         return {
             router,
             loading,
             salesData,
-            formatDate
+            formatDate,
+            formatTime,
+            currentDate
         }
     }
 }

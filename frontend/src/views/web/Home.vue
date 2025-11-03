@@ -31,7 +31,7 @@
                         <div class="value fs-6 ps-1 pe-2 fw-bold">{{netSales}}</div>
                     </div>
                     <div class="info pt-2">
-                        <div class="label text-muted" style="font-size: 13px">Total Sales</div>
+                        <div class="label text-muted" style="font-size: 13px">Sales</div>
                     </div>
                 </div>
                 <div class="card shadow" style="border-left: 6px solid #6D2E0C">
@@ -40,7 +40,7 @@
                         <div class="value fs-6 ps-1 pe-2 fw-bold">{{ seniorDiscount }}</div>
                     </div>
                     <div class="info pt-2">
-                        <div class="label text-muted" style="font-size: 13px">Senior Discount</div>
+                        <div class="label text-muted" style="font-size: 13px">Senior%</div>
                     </div>
                 </div>
 
