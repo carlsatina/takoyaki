@@ -18,6 +18,14 @@
                     <hr>
                     <div class="col-md-1"></div>
                     <div class="col-md-10">
+                        <div class="mb-2 d-flex justify-content-between">
+                            <TableTopMenu
+                            :itemsPerPage="itemsPerPage"
+                            :searchQuery="searchQuery"
+                            @update-search="searchQuery = $event"
+                            @update-items="itemsPerPage = $event"
+                            />
+                        </div>
                         <table class="table tight-table">
                             <thead class="thead-dark">
                                 <tr>
@@ -27,7 +35,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="sale in salesData" :key="sale.id">
+                                <tr v-for="sale in paginatedData" :key="sale.id">
                                     <td>{{ formatTime(sale.date) }}</td>
                                     <td>
                                         <div v-for="item in sale.saleItems" :key="item.id" class="product-item">
@@ -41,6 +49,15 @@
                                 </tr>
                             </tbody>
                         </table>
+                        
+                        <!-- pagination part -->
+                        <Pagination
+                            :currentPage="currentPage"
+                            :itemsPerPage="itemsPerPage"
+                            :numberOfEntries="filteredSales?.length || 0"
+                            :totalPages="totalPages"
+                            @update-page="currentPage = $event"
+                        />
                     </div>
                     <div class="col-md-1"></div>
                 </div>
@@ -54,10 +71,12 @@
 </template>
 
 <script>
-import { ref, provide, onBeforeMount } from 'vue'
+import { ref, provide, onBeforeMount, watch, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import Loading from '@/components/Loading.vue'
 import AccountTop from '@/components/Accounts/AccountTop.vue'
+import Pagination from '@/components/Table/Pagination.vue'
+import TableTopMenu from '@/components/Table/TableTopMenu.vue'
 import getSales from '@/composables/sales/getSales'
 import store from '@/store'
 
@@ -65,7 +84,9 @@ export default {
     name: "ListSaleItemsWeb",
     components: {
         Loading,
-        AccountTop
+        AccountTop,
+        Pagination,
+        TableTopMenu
     },
     setup() {
         const router = useRouter()
@@ -73,6 +94,9 @@ export default {
         const loading = ref(false)
         const salesData = ref([])
         const currentDate = ref('')
+        const searchQuery = ref('')
+        const currentPage = ref(1)
+        const itemsPerPage = ref(10)
 
         const userToken = localStorage.getItem('token')
 
@@ -136,13 +160,59 @@ export default {
             })
         }
 
+        // Reset to first page when itemsPerPage changes
+        watch(itemsPerPage, () => {
+            currentPage.value = 1
+        })
+
+        // Search Implementation
+        const filteredSales = computed(() => {
+            if (!salesData.value) return []
+            if (!searchQuery.value) return salesData.value
+
+            const query = searchQuery.value.toLowerCase()
+            return salesData.value.filter(sale => {
+                // Search in sale ID
+                if (sale.id.toString().includes(query)) return true
+                
+                // Search in product names
+                const hasMatchingProduct = sale.saleItems?.some(item => 
+                    (item.product?.product_name || '').toLowerCase().includes(query)
+                )
+                if (hasMatchingProduct) return true
+                
+                // Search in total
+                if (sale.total.toString().includes(query)) return true
+                
+                return false
+            })
+        })
+
+        const paginatedData = computed(() => {
+            const start = (currentPage.value - 1) * itemsPerPage.value
+            const end = start + itemsPerPage.value
+
+            return filteredSales.value?.slice(start, end) || []
+        })
+
+        const totalPages = computed(() => {
+            return Math.ceil((filteredSales.value?.length || 0) / itemsPerPage.value)
+        })
+
+        console.log("SalesData: ", salesData.value);
         return {
             router,
             loading,
             salesData,
             formatDate,
             formatTime,
-            currentDate
+            currentDate,
+            searchQuery,
+            currentPage,
+            itemsPerPage,
+            filteredSales,
+            paginatedData,
+            totalPages
         }
     }
 }

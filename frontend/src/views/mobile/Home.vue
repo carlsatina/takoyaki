@@ -12,25 +12,16 @@
     <AccountTop />
     <div class="dashboard-container">
         <div class="report-view shadow">
-            <!-- View Selector -->
-            <div class="view-selector">
-                <label v-for="option in viewOptions" :key="option.value">
-                    <input class="form-check-input"
-                    type="radio"
-                    :value="option.value"
-                    v-model="viewMode"
-                    />
-                    {{ option.label }}
-                </label>
-            </div>
-            <!-- Date Navigation -->
+            <!-- Date Range Button -->
             <div class="date-nav">
-                <!-- <button @click="prevPeriod">◀ Back</button> -->
                 <button type="submit" class="btn shadow-sm" @click="prevPeriod"><mdicon name="chevron-left"></mdicon></button>
-
-                <span class="date-label">{{ formattedRange }}</span>
+                
+                <div class="date-display shadow-sm" @click="showDateModal = true">
+                    <mdicon name="calendar" size="18" class="me-1"/>
+                    {{ formattedRange }}
+                </div>
+                
                 <button type="submit" class="btn shadow-sm" @click="nextPeriod"><mdicon name="chevron-right"></mdicon></button>
-                <!-- <button @click="nextPeriod">Forward ▶</button> -->
             </div>
 
             <!-- Sales Cards -->
@@ -190,8 +181,85 @@
 
         <!-- Loading Modal -->
         <Loading v-if="loading"/>
+
+        <!-- Date Range Modal -->
+        <div v-if="showDateModal" class="modal-overlay" @click="showDateModal = false">
+            <div class="modal-content" @click.stop>
+                <div class="modal-header">
+                    <h5 class="modal-title">Select Date Range</h5>
+                    <button type="button" class="btn-close" @click="showDateModal = false"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="date-option-buttons">
+                        <button 
+                            class="btn btn-outline-success w-100 mb-3" 
+                            @click="selectToday">
+                            <mdicon name="calendar-check" size="20" class="me-2"/>
+                            Today
+                        </button>
+                        <button 
+                            class="btn btn-outline-primary w-100 mb-2" 
+                            :class="{ 'active': viewMode === 'daily' }"
+                            @click="selectViewMode('daily')">
+                            <mdicon name="calendar-today" size="20" class="me-2"/>
+                            Daily
+                        </button>
+                        <button 
+                            class="btn btn-outline-primary w-100 mb-2" 
+                            :class="{ 'active': viewMode === 'weekly' }"
+                            @click="selectViewMode('weekly')">
+                            <mdicon name="calendar-week" size="20" class="me-2"/>
+                            Weekly
+                        </button>
+                        <button 
+                            class="btn btn-outline-primary w-100 mb-2" 
+                            :class="{ 'active': viewMode === 'monthly' }"
+                            @click="selectViewMode('monthly')">
+                            <mdicon name="calendar-month" size="20" class="me-2"/>
+                            Monthly
+                        </button>
+                        <button 
+                            class="btn btn-outline-primary w-100 mb-3" 
+                            :class="{ 'active': viewMode === 'custom' }"
+                            @click="viewMode = 'custom'">
+                            <mdicon name="calendar-range" size="20" class="me-2"/>
+                            Custom Range
+                        </button>
+                    </div>
+
+                    <!-- Custom Date Range Inputs -->
+                    <div v-if="viewMode === 'custom'" class="custom-date-inputs">
+                        <div class="mb-3">
+                            <label class="form-label">Start Date</label>
+                            <input 
+                                type="date" 
+                                class="form-control" 
+                                v-model="customStartDate"
+                                :max="customEndDate || today"
+                            />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">End Date</label>
+                            <input 
+                                type="date" 
+                                class="form-control" 
+                                v-model="customEndDate"
+                                :min="customStartDate"
+                                :max="today"
+                            />
+                        </div>
+                        <button 
+                            class="btn btn-primary w-100" 
+                            @click="applyCustomRange"
+                            :disabled="!customStartDate || !customEndDate">
+                            Apply Custom Range
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-  </pull-to>
+    </pull-to>
 </template>
   
 <script>
@@ -241,6 +309,10 @@ export default {
         const endDate = ref()
         const userSales = ref()
         const seniorDiscount = ref(0)
+        const showDateModal = ref(false)
+        const customStartDate = ref('')
+        const customEndDate = ref('')
+        const today = ref(new Date().toISOString().split('T')[0])
         
         const stats = ref({
             "Buko": 0,
@@ -310,6 +382,14 @@ export default {
         }
 
         const updateSales = () => {
+            // Reset stats before recalculating
+            Object.keys(stats.value).forEach(key => {
+                stats.value[key] = {
+                    totalSold: 0,
+                    totalRevenue: 0
+                };
+            });
+
             salesReport.value.forEach(product => {
                 if (!stats.value[product.category]) {
                     stats.value[product.category] = {
@@ -361,6 +441,15 @@ export default {
 
             if (viewMode.value === 'monthly') {
                 return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long' })
+            }
+
+            if (viewMode.value === 'custom') {
+                if (startDate.value && endDate.value) {
+                    const start = new Date(startDate.value)
+                    const end = new Date(endDate.value)
+                    return `${start.toLocaleDateString()} – ${end.toLocaleDateString()}`
+                }
+                return 'Select Custom Range'
             }
         })
         
@@ -428,6 +517,28 @@ export default {
             })
         }
 
+        const selectViewMode = (mode) => {
+            viewMode.value = mode
+            showDateModal.value = false
+            refreshAllData()
+        }
+
+        const selectToday = () => {
+            currentDate.value = new Date()
+            viewMode.value = 'daily'
+            showDateModal.value = false
+            refreshAllData()
+        }
+
+        const applyCustomRange = () => {
+            if (customStartDate.value && customEndDate.value) {
+                startDate.value = new Date(customStartDate.value)
+                endDate.value = new Date(customEndDate.value)
+                showDateModal.value = false
+                refreshAllData()
+            }
+        }
+
         return {
             formattedRange,
             nextPeriod,
@@ -447,7 +558,14 @@ export default {
             userSales,
             refresh,
             navigateToSaleItems,
-            seniorDiscount
+            seniorDiscount,
+            showDateModal,
+            customStartDate,
+            customEndDate,
+            today,
+            selectViewMode,
+            selectToday,
+            applyCustomRange
         }
     }
 }
@@ -546,6 +664,122 @@ export default {
   border-top: 1px solid #e0e0e0; /* Adjust color as needed */
   margin: 2px 0; /* Adjust spacing as needed */
   width: 100%;
+}
+
+.date-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px;
+}
+
+.date-nav .btn {
+  padding: 6px 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  min-width: auto;
+}
+
+.date-display {
+  background-color: white;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  padding: 6px 16px;
+  min-width: 200px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  height: 38px;
+}
+
+.date-display:hover {
+  background-color: #f8f9fa;
+  border-color: #adb5bd;
+}
+
+/* Modal Styles */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background-color: white;
+  border-radius: 8px;
+  width: 90%;
+  max-width: 400px;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.modal-header {
+  padding: 1rem;
+  border-bottom: 1px solid #e0e0e0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.btn-close {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-close:hover {
+  opacity: 0.7;
+}
+
+.btn-close::before {
+  content: "×";
+}
+
+.modal-body {
+  padding: 1.5rem;
+}
+
+.date-option-buttons .btn.active {
+  background-color: #0d6efd;
+  color: white;
+  border-color: #0d6efd;
+}
+
+.custom-date-inputs {
+  border-top: 1px solid #e0e0e0;
+  padding-top: 1rem;
+  margin-top: 0.5rem;
+}
+
+.form-label {
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
 }
 
 </style>
