@@ -92,9 +92,6 @@ export default {
             const startDate = route.query.startDate || null
             const endDate = route.query.endDate || null
             
-            console.log("startDate: ", startDate)
-            console.log("endDate: ", endDate)
-            
             // Set current date for display
             if (startDate) {
                 const date = new Date(startDate)
