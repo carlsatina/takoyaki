@@ -25,7 +25,7 @@
 
             <!-- Sales Cards -->
             <div class="dashboard mt-3 d-flex flex-row p-3">
-                <div class="card shadow" style="border-left: 6px solid #28a745">
+                <div class="card shadow" style="border-left: 6px solid #28a745; cursor: pointer;" @click="navigateToSaleItems">
                     <div class="d-flex flex-row mt-2 align-items-center">
                         <div><mdicon name="wallet-outline" size="23" style="color: #28a745;"></mdicon> </div>
                         <div class="value fs-6 ps-1 pe-2 fw-bold">{{netSales}}</div>
@@ -385,6 +385,28 @@ export default {
 
         })
 
+        const navigateToSaleItems = () => {
+            // Format dates to ISO string format (YYYY-MM-DD)
+            let start = startDate.value
+            let end = endDate.value
+            
+            // Convert Date objects to string format if needed
+            if (start instanceof Date) {
+                start = start.toISOString().split('T')[0]
+            }
+            if (end instanceof Date) {
+                end = end.toISOString().split('T')[0]
+            }
+            
+            router.push({ 
+                path: '/listSaleItems', 
+                query: { 
+                    startDate: start, 
+                    endDate: end 
+                } 
+            })
+        }
+
         return {
             formattedRange,
             nextPeriod,
@@ -402,7 +424,8 @@ export default {
             chartSalesData,
             refreshAllData,
             userSales,
-            seniorDiscount
+            seniorDiscount,
+            navigateToSaleItems
         }
     }
 }

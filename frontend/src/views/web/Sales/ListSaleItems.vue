@@ -1,0 +1,271 @@
+<template>
+    <AccountTop />
+    <div class="card border-0 home-container">
+        <!-- New UI starts here -->
+        <div class="card-body home-inner">
+
+            <div class="card-title">
+                <h4 class="text-center fw-bold">Sale Items</h4>
+                <div class="row p-1">
+                    <hr>
+                    <div class="col-md-1"></div>
+                    <div class="col-md-10">
+                        <table class="table tight-table">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th style="width: 10%;">Sale ID</th>
+                                    <th style="width: 15%;">Date</th>
+                                    <th style="width: 55%;">Products</th>
+                                    <th class="text-center" style="width: 20%;">Total Price</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="sale in salesData" :key="sale.id">
+                                    <td>{{ sale.id }}</td>
+                                    <td>{{ formatDate(sale.date) }}</td>
+                                    <td>
+                                        <div v-for="item in sale.saleItems" :key="item.id" class="product-item">
+                                            <span class="fw-bold">{{ item.product.product_name }}</span> - 
+                                            <span>Qty: {{ item.quantity }}</span> × 
+                                            <span>₱{{ item.unit_price }}</span> = 
+                                            <span class="text-success">₱{{ (item.quantity * item.unit_price).toFixed(2) }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center fw-bold">₱{{ sale.total.toFixed(2) }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="col-md-1"></div>
+                </div>
+            </div>
+        </div>
+        <!-- New UI ends here -->
+
+        <!-- Loading Modal -->
+        <Loading v-if="loading"/>
+    </div>
+</template>
+
+<script>
+import { ref, provide, onBeforeMount } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import Loading from '@/components/Loading.vue'
+import AccountTop from '@/components/Accounts/AccountTop.vue'
+import getSales from '@/composables/sales/getSales'
+import store from '@/store'
+
+export default {
+    name: "ListSaleItemsWeb",
+    components: {
+        Loading,
+        AccountTop
+    },
+    setup() {
+        const router = useRouter()
+        const route = useRoute()
+        const loading = ref(false)
+        const salesData = ref([])
+
+        const userToken = localStorage.getItem('token')
+
+        if (!userToken) {
+            router.push('/login')
+        }
+
+        provide('store', store)
+
+        onBeforeMount(async() => {
+            if (!store.state.isUserLoggedIn) {
+                router.push('/login')
+            }
+
+            loading.value = true
+            // Get query parameters for date filtering
+            const startDate = route.query.startDate || null
+            const endDate = route.query.endDate || null
+            
+            console.log("startDate: ", startDate)
+            console.log("endDate: ", endDate)
+            // Get all sales with sale items included, filtered by date range
+            const { response, error } = await getSales(userToken, null, true, startDate, endDate)
+            if (error.value === null) {
+                salesData.value = response.value
+            }
+            loading.value = false
+        })
+
+        const formatDate = (dateString) => {
+            const date = new Date(dateString)
+            return date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            })
+        }
+
+        return {
+            router,
+            loading,
+            salesData,
+            formatDate
+        }
+    }
+}
+</script>
+
+<style scoped>
+
+select,
+select option {
+  font-size: 13px;
+}
+
+@media (max-width: 768px) {
+    select,
+    select option {
+    font-size: 13px;
+    }
+  .home-container {
+    font-family: 'Helvetica', sans-serif;
+    font-size: 14px;
+  }
+
+  .view-selector label,
+  .date-label,
+  .card .value,
+  .card .label,
+  .items-container {
+    font-family: 'Helvetica Neue', sans-serif;
+    font-size: 13px;
+  }
+
+  .items-container {
+    grid-template-columns: 25% 50% 25%;
+  }
+
+  .dashboard {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+.tight-table {
+    font-size: 13px;
+}
+
+.tight-table th,
+.tight-table td {
+    padding: 0.3rem 0.5rem;
+    vertical-align: middle;
+}
+
+.tight-table ul {
+    padding-left: 1rem;
+    margin: 0;
+}
+
+.tight-table li {
+    margin: 0;
+    padding: 0;
+}
+
+:deep(.dataTable.table tbody tr) {
+  height: 24px !important;
+  line-height: 1 !important;
+}
+
+:deep(.dataTable.table td),
+:deep(.dataTable.table th) {
+  font-size: 13px !important;
+}
+
+.product-item {
+    padding: 4px 0;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 13px;
+}
+
+.product-item:last-child {
+    border-bottom: none;
+}
+
+.suggestions {
+    padding: 3px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: .2s all;
+}
+
+.suggestions:hover{
+    transform: scale(1.2)
+}
+
+.service-info {
+    font-size: 14px;
+}
+
+.contact-info {
+    font-size: 14px
+}
+
+.service-label {
+    font-size: 12px;
+}
+
+.service-value {
+    font-size: 14px;
+}
+
+.addr {
+    white-space: nowrap;
+    width: calc(100% - 20px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.serv {
+    white-space: nowrap;
+    width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.persons {
+    display: grid;
+    grid-template-columns: 100px 1fr 50px;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: center;
+}
+
+.service-table:hover {
+    background-color: #F1F0E8;
+}
+
+.home-container {
+    height: 90vh;
+    overflow: scroll;
+}
+
+.home-inner {
+    height: 90vh;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.popular-services-container::-webkit-scrollbar {
+    display: none;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+    transition: all 0.6s ease;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+    opacity: 0;
+}
+</style>

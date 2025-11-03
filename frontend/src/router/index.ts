@@ -16,6 +16,7 @@ import ListAccounts from '@/views/LandingPage/ListAccounts.vue'
 // Sales
 import Sales from '@/views/LandingPage/Sales.vue'
 import SalesByItem from '@/views/LandingPage/SalesByItem.vue'
+import ListSaleItems from '@/views/LandingPage/ListSaleItems.vue'
 
 // Product
 import AddProduct from '@/views/LandingPage/AddProduct.vue'
@@ -157,6 +158,13 @@ const routes: Array<RouteRecordRaw> = [
     path: '/addExpense',
     name: 'addExpense',
     component: AddExpense
+  },
+
+  // Sale Items
+  {
+    path: '/listSaleItems',
+    name: 'listSaleItems',
+    component: ListSaleItems
   },
 
 ]
