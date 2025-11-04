@@ -24,44 +24,35 @@
                 <button type="submit" class="btn shadow-sm" @click="nextPeriod"><mdicon name="chevron-right"></mdicon></button>
             </div>
 
-            <!-- Sales Cards -->
-            <div class="dashboard mt-3 d-flex flex-row p-3">
-                <div class="card shadow" style="border-left: 6px solid #28a745; cursor: pointer;" @click="navigateToSaleItems">
-                    <div class="d-flex flex-row mt-2 align-items-center">
-                        <div><mdicon name="wallet-outline" size="23" style="color: #28a745;"></mdicon> </div>
-                        <div class="value fs-6 ps-1 pe-2 fw-bold">{{netSales}}</div>
+            <!-- Stats Cards -->
+            <div class="stats-grid mt-3">
+                <div class="stat-card sales-card" @click="navigateToSaleItems">
+                    <div class="stat-icon">
+                        <mdicon name="cash-multiple" size="20"/>
                     </div>
-                    <div class="info pt-2">
-                        <div class="label text-muted" style="font-size: 13px">Sales</div>
-                    </div>
-                </div>
-                <div class="card shadow" style="border-left: 6px solid #6D2E0C">
-                    <div class="d-flex flex-row mt-2 align-items-center">
-                        <div> <mdicon name="human-cane" size="25" style="color: #6D2E0C"></mdicon></div>
-                        <div class="value fs-6 ps-1 pe-2 fw-bold">{{ seniorDiscount }}</div>
-                    </div>
-                    <div class="info pt-2">
-                        <div class="label text-muted" style="font-size: 13px">Senior%</div>
+                    <div class="stat-content">
+                        <div class="stat-label">Sales</div>
+                        <div class="stat-value">₱{{netSales.toLocaleString()}}</div>
                     </div>
                 </div>
 
-                <div class="card shadow" style="border-left: 6px solid #ffc107">
-                    <div class="d-flex flex-row mt-2 align-items-center">
-                        <div><mdicon name="receipt-text" size="25" style="color: #ffc107;"></mdicon> </div>
-                        <div class="value fs-6 ps-1 pe-2 fw-bold">{{ receipts }}</div>
+                <div class="stat-card senior-card">
+                    <div class="stat-icon">
+                        <mdicon name="account-heart" size="20"/>
                     </div>
-                    <div class="info pt-2">
-                        <div class="label text-muted" style="font-size: 13px">Receipts</div>
+                    <div class="stat-content">
+                        <div class="stat-label">Senior</div>
+                        <div class="stat-value">₱{{seniorDiscount.toLocaleString()}}</div>
                     </div>
                 </div>
 
-                <div class="card shadow" style="border-left: 6px solid #007bff">
-                    <div class="d-flex flex-row mt-2 align-items-center">
-                        <div> <mdicon name="finance" size="25" style="color: #007bff"></mdicon></div>
-                        <div class="value fs-6 ps-1 pe-2 fw-bold">{{ profit }}</div>
+                <div class="stat-card profit-card">
+                    <div class="stat-icon">
+                        <mdicon name="trending-up" size="20"/>
                     </div>
-                    <div class="info pt-2">
-                        <div class="label text-muted" style="font-size: 13px">Profit</div>
+                    <div class="stat-content">
+                        <div class="stat-label">Profit</div>
+                        <div class="stat-value">₱{{profit.toLocaleString()}}</div>
                     </div>
                 </div>
             </div>
@@ -617,6 +608,103 @@ export default {
     padding: 20px;
     height: 80vh;
     font-family: Arial, sans-serif;
+}
+
+/* Stats Cards Grid */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+    padding: 0 16px;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 8px;
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+}
+
+.stat-card:active {
+    transform: scale(0.96);
+}
+
+.sales-card {
+    cursor: pointer;
+}
+
+.sales-card::before {
+    background: linear-gradient(90deg, #28a745, #20c997);
+}
+
+.sales-card .stat-icon {
+    background: linear-gradient(135deg, #28a745, #20c997);
+}
+
+.senior-card::before {
+    background: linear-gradient(90deg, #6D2E0C, #8B4513);
+}
+
+.senior-card .stat-icon {
+    background: linear-gradient(135deg, #6D2E0C, #8B4513);
+}
+
+.profit-card::before {
+    background: linear-gradient(90deg, #007bff, #0056b3);
+}
+
+.profit-card .stat-icon {
+    background: linear-gradient(135deg, #007bff, #0056b3);
+}
+
+.stat-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    flex-shrink: 0;
+}
+
+.stat-content {
+    width: 100%;
+}
+
+.stat-label {
+    font-size: 10px;
+    color: #6c757d;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 4px;
+}
+
+.stat-value {
+    font-size: 15px;
+    font-weight: 700;
+    color: #212529;
+    line-height: 1;
+    word-break: break-all;
 }
 
 .view-selector {
