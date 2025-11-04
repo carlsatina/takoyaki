@@ -70,101 +70,108 @@
         </div>
 
         <!-- Items sold  -->
-        <div class="shadow mt-3" v-if="salesReport && salesReport.length > 0">
-        <h6 class="text-center fw-bold pt-1">Sold by Items</h6>
-            <div class="" v-for="item in salesReport" :key="item.product_id">
-                <div class="solid-line"></div>
-                <div class="items-container text-start" @click="router.push('/salesByItem')">
-                    <div v-if="item.category === 'Takoyaki'">
-                        <img src="@/assets/takoyaki-circle.png" width="50">
+        <div class="sales-section shadow" v-if="salesReport && salesReport.length > 0">
+            <div class="section-header">
+                <h6 class="section-title">Top Selling Items</h6>
+            </div>
+            <div class="sales-list">
+                <div class="sales-item" v-for="item in salesReport" :key="item.product_id" @click="router.push('/salesByItem')">
+                    <div class="item-image">
+                        <img :src="item.category === 'Takoyaki' ? require('@/assets/takoyaki-circle.png') : require('@/assets/Buko.png')" alt="">
                     </div>
-                    <div v-else>
-                        <img src="@/assets/Buko.png" width="50">
-                    </div>
-                    <div class="">
-                        {{item.name}} 
-                        <div class="text-muted" v-if="item.category === 'Takoyaki'">
-                            <span class="me-1">₱{{item.price}}</span>x{{item.totalSold}} ({{item.totalSold * 4}})
-                        </div>
-                        <div class="text-muted" v-else>
-                            <span class="me-1">₱{{item.price}}</span>x{{item.totalSold}}
+                    <div class="item-details">
+                        <div class="item-name">{{item.name}}</div>
+                        <div class="item-meta">
+                            <span class="price">₱{{item.price}}</span>
+                            <span class="separator">•</span>
+                            <span class="quantity">{{item.totalSold}} sold</span>
+                            <span v-if="item.category === 'Takoyaki'" class="pieces">({{item.totalSold * 4}} pcs)</span>
                         </div>
                     </div>
-                    <div class="d-flex align-items-center fw-bold">₱ {{item.price * item.totalSold}} </div>
+                    <div class="item-revenue">
+                        <div class="revenue-amount">₱{{(item.price * item.totalSold).toLocaleString()}}</div>
+                        <div class="revenue-label">Revenue</div>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- Sold by Category -->
-        <div class="shadow" v-if="salesReport && salesReport.length > 0">
-        <h6 class="text-center pt-2 fw-bold pt-1">Category</h6>
-            <div class="">
-                <div class="solid-line"></div>
-                
-                <div class="items-container text-start">
-                    <div><img src="@/assets/takoyaki-circle.png" width="50"></div>
-                    <div class="">
-                        Takoyaki
-                        <div class="text-muted">
-                            x{{stats.Takoyaki.totalSold}} ({{stats.Takoyaki.totalSold * 4}})
-                        </div>
-                    </div>
-                    <div class="d-flex align-items-center fw-bold">₱{{stats.Takoyaki.totalRevenue}} </div>
-                </div>
+        <div class="sales-section shadow" v-if="salesReport && salesReport.length > 0">
+            <div class="section-header">
+                <h6 class="section-title">Sales by Category</h6>
             </div>
-            <div class="pb-2">
-                <div class="solid-line"></div>
-                
-                <div class="items-container text-start">
-                    <div><img src="@/assets/Buko.png" width="50"></div>
-                    <div class="">
-                        Buko
-                        <div class="text-muted">
-                            x{{stats.Buko.totalSold}}
-                        </div>
+            <div class="category-grid">
+                <div class="category-card">
+                    <div class="category-icon">
+                        <img src="@/assets/takoyaki-circle.png" alt="Takoyaki">
                     </div>
-                    <div class="d-flex align-items-center fw-bold">₱{{stats.Buko.totalRevenue}} </div>
+                    <div class="category-info">
+                        <div class="category-name">Takoyaki</div>
+                        <div class="category-stats">
+                            <span class="stat-value">{{stats.Takoyaki?.totalSold || 0}}</span>
+                            <span class="stat-label">orders</span>
+                            <span class="pieces-info">({{(stats.Takoyaki?.totalSold || 0) * 4}} pcs)</span>
+                        </div>
+                        <div class="category-revenue">₱{{(stats.Takoyaki?.totalRevenue || 0).toLocaleString()}}</div>
+                    </div>
+                </div>
+                <div class="category-card">
+                    <div class="category-icon">
+                        <img src="@/assets/Buko.png" alt="Buko">
+                    </div>
+                    <div class="category-info">
+                        <div class="category-name">Buko</div>
+                        <div class="category-stats">
+                            <span class="stat-value">{{stats.Buko?.totalSold || 0}}</span>
+                            <span class="stat-label">orders</span>
+                        </div>
+                        <div class="category-revenue">₱{{(stats.Buko?.totalRevenue || 0).toLocaleString()}}</div>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- Sold by Payment Mode -->
-        <div class="shadow mt-3" v-if="salesReport && salesReport.length > 0">
-        <h6 class="text-center pt-2 fw-bold pt-1">Payment mode</h6>
-            <div class="" v-for="item in paymentMode">
-                <div class="solid-line"></div>
-                <div class="items-container text-start">
-                    <div class="ms-1" v-if="item.paymentMode === 'Cash'">
-                        <img src="@/assets/cash-peso.png" width="40">
+        <div class="sales-section shadow" v-if="salesReport && salesReport.length > 0">
+            <div class="section-header">
+                <h6 class="section-title">Payment Methods</h6>
+            </div>
+            <div class="payment-list">
+                <div class="payment-item" v-for="item in paymentMode" :key="item.paymentMode">
+                    <div class="payment-icon">
+                        <img v-if="item.paymentMode === 'Cash'" src="@/assets/cash-peso.png" alt="Cash">
+                        <img v-else-if="item.paymentMode === 'GCash'" src="@/assets/g-cash.png" alt="GCash">
+                        <img v-else src="@/assets/foodpanda.png" alt="FoodPanda">
                     </div>
-                    <div class="ms-2" v-else>
-                        <img src="@/assets/g-cash.png" width="40" v-if="item.paymentMode === 'GCash'">
-                        <img src="@/assets/foodpanda.png" width="40" v-else>
+                    <div class="payment-details">
+                        <div class="payment-name">{{ item.paymentMode }}</div>
+                        <div class="payment-count">{{ item.transactionCount }} transactions</div>
                     </div>
-                    <div class="mb-2">
-                        {{item.paymentMode}} 
-                        <div class="text-muted">
-                            <span class="me-1">x{{item.transactionCount}}</span>
-                        </div>
+                    <div class="payment-revenue">
+                        <div class="revenue-amount">₱{{ item.totalRevenue.toLocaleString() }}</div>
                     </div>
-                    <div class="d-flex align-items-center fw-bold">₱{{item.totalRevenue}} </div>
                 </div>
             </div>
         </div>
 
         <!-- Sold by User -->
-        <div class="shadow mt-3" v-if="salesReport && salesReport.length > 0">
-        <h6 class="text-center pt-2 fw-bold pt-1">Employees</h6>
-            <div class="" v-for="item in userSales">
-                <div class="solid-line"></div>
-                <div class="items-container text-start">
-                    <div class="ms-2">
-                        <img src="@/assets/avatar-takoyaki.png" width="30">
+        <div class="sales-section shadow" v-if="salesReport && salesReport.length > 0">
+            <div class="section-header">
+                <h6 class="section-title">Employee Sales</h6>
+            </div>
+            <div class="employee-list">
+                <div class="employee-item" v-for="item in userSales" :key="item.full_name">
+                    <div class="employee-avatar">
+                        <img src="@/assets/avatar-takoyaki.png" alt="Avatar">
                     </div>
-                    <div class="mb-2 d-flex align-items-center">
-                        {{item.full_name}} 
+                    <div class="employee-details">
+                        <div class="employee-name">{{ item.full_name }}</div>
+                        <div class="employee-label">Sales Representative</div>
                     </div>
-                    <div class="d-flex align-items-center fw-bold">₱{{item.total_sales}} </div>
+                    <div class="employee-revenue">
+                        <div class="revenue-amount">₱{{ item.total_sales.toLocaleString() }}</div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -780,6 +787,345 @@ export default {
   font-size: 14px;
   font-weight: 500;
   margin-bottom: 0.5rem;
+}
+
+/* Sales Section Styles */
+.sales-section {
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-top: 16px;
+}
+
+.sales-section:first-of-type {
+  margin-top: 0;
+}
+
+.section-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid #f0f0f0;
+  background: linear-gradient(to bottom, #fafafa, #ffffff);
+}
+
+.section-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* Sales Items List */
+.sales-list {
+  padding: 8px 0;
+}
+
+.sales-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 20px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  border-bottom: 1px solid #f5f5f5;
+}
+
+.sales-item:last-child {
+  border-bottom: none;
+}
+
+.sales-item:hover {
+  background-color: #f8f9fa;
+}
+
+.item-image {
+  flex-shrink: 0;
+  width: 50px;
+  height: 50px;
+  margin-right: 16px;
+}
+
+.item-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.item-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.item-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+.item-meta {
+  font-size: 13px;
+  color: #666;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.item-meta .price {
+  font-weight: 500;
+  color: #28a745;
+}
+
+.item-meta .separator {
+  color: #ccc;
+}
+
+.item-meta .quantity {
+  color: #666;
+}
+
+.item-meta .pieces {
+  color: #999;
+  font-size: 12px;
+}
+
+.item-revenue {
+  text-align: right;
+  flex-shrink: 0;
+  margin-left: 12px;
+}
+
+.revenue-amount {
+  font-size: 16px;
+  font-weight: 700;
+  color: #007bff;
+  margin-bottom: 2px;
+}
+
+.revenue-label {
+  font-size: 11px;
+  color: #999;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Category Grid */
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  padding: 16px;
+}
+
+.category-card {
+  background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+  border: 1px solid #e9ecef;
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+.category-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+  border-color: #007bff;
+}
+
+.category-icon {
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+}
+
+.category-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.category-info {
+  flex: 1;
+  text-align: left;
+}
+
+.category-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+.category-stats {
+  font-size: 11px;
+  color: #666;
+  margin-bottom: 6px;
+}
+
+.category-stats .stat-value {
+  font-weight: 700;
+  color: #007bff;
+  font-size: 14px;
+}
+
+.category-stats .stat-label {
+  color: #999;
+  margin-left: 2px;
+}
+
+.category-stats .pieces-info {
+  display: inline;
+  font-size: 10px;
+  color: #999;
+  margin-left: 4px;
+}
+
+.category-revenue {
+  font-size: 16px;
+  font-weight: 700;
+  color: #28a745;
+  margin-top: 2px;
+}
+
+/* Payment Methods List */
+.payment-list {
+  padding: 8px 0;
+}
+
+.payment-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f5f5f5;
+  transition: background-color 0.2s;
+}
+
+.payment-item:last-child {
+  border-bottom: none;
+}
+
+.payment-item:hover {
+  background-color: #f8f9fa;
+}
+
+.payment-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  margin-right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.payment-icon img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.payment-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.payment-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 3px;
+}
+
+.payment-count {
+  font-size: 12px;
+  color: #999;
+}
+
+.payment-revenue {
+  text-align: right;
+  flex-shrink: 0;
+  margin-left: 12px;
+}
+
+.payment-revenue .revenue-amount {
+  font-size: 15px;
+  font-weight: 700;
+  color: #007bff;
+}
+
+/* Employee List */
+.employee-list {
+  padding: 8px 0;
+}
+
+.employee-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f5f5f5;
+  transition: background-color 0.2s;
+}
+
+.employee-item:last-child {
+  border-bottom: none;
+}
+
+.employee-item:hover {
+  background-color: #f8f9fa;
+}
+
+.employee-avatar {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  margin-right: 12px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.employee-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.employee-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.employee-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 3px;
+}
+
+.employee-label {
+  font-size: 11px;
+  color: #999;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.employee-revenue {
+  text-align: right;
+  flex-shrink: 0;
+  margin-left: 12px;
+}
+
+.employee-revenue .revenue-amount {
+  font-size: 15px;
+  font-weight: 700;
+  color: #28a745;
 }
 
 </style>

@@ -1,63 +1,63 @@
 <template>
     <div class="dashboard-container">
-        <div class="row">
-            <div class="col-md-1"></div>
-            <div class="col-md-10  d-flex flex-row justify-content-between align-items-center">
-                <div class="d-flex flex-row justify-content-start align-items-center">
-                    <mdicon name="arrow-left" @click="router.go(-1)" size="30"/>
-                    <span class="ms-3 fw-bold">Sold By Items</span>
+        <!-- Page Header -->
+        <div class="page-header">
+            <button class="back-btn" @click="router.go(-1)">
+                <mdicon name="arrow-left" size="24"/>
+            </button>
+            <h4 class="page-title">Sales by Items</h4>
+        </div>
+
+        <!-- Date Navigation -->
+        <div class="date-nav-container">
+            <button class="nav-btn" @click="prevPeriod">
+                <mdicon name="chevron-left" size="20"/>
+            </button>
+            
+            <div class="date-display shadow-sm" @click="showDateModal = true">
+                <mdicon name="calendar" size="18" class="me-1"/>
+                {{ formattedRange }}
+            </div>
+            
+            <button class="nav-btn" @click="nextPeriod">
+                <mdicon name="chevron-right" size="20"/>
+            </button>
+        </div>
+
+        <!-- Items List -->
+        <div class="sales-section shadow-sm mt-3" v-if="salesReport && salesReport.products.length > 0">
+            <div class="section-header">
+                <h6 class="section-title">
+                    <mdicon name="chart-bar" size="20" class="me-2"/>
+                    All Items ({{ salesReport.products.length }})
+                </h6>
+                <div class="total-revenue">
+                    Total: ₱{{ salesReport.products.reduce((sum, item) => sum + (item.price * item.totalSold), 0).toLocaleString() }}
                 </div>
             </div>
-            <div class="col-md-1"></div>
-        </div>
-        <hr>
-      <!-- View Selector -->
-      <div class="view-selector">
-        <label v-for="option in viewOptions" :key="option.value">
-          <input class="form-check-input"
-            type="radio"
-            :value="option.value"
-            v-model="viewMode"
-          />
-          {{ option.label }}
-        </label>
-      </div>
-  
-      <!-- Date Navigation -->
-      <div class="date-nav">
-        <!-- <button @click="prevPeriod">◀ Back</button> -->
-        <button type="submit" class="btn shadow-sm" @click="prevPeriod"><mdicon name="chevron-left"></mdicon></button>
-
-        <span class="date-label">{{ formattedRange }}</span>
-        <button type="submit" class="btn shadow-sm" @click="nextPeriod"><mdicon name="chevron-right"></mdicon></button>
-        <!-- <button @click="nextPeriod">Forward ▶</button> -->
-      </div>
-
-        <div class="shadow mt-3" v-if="salesReport && salesReport.products.length > 0"></div>
-            <!-- Items sold  -->
-            <div class="shadow" v-if="salesReport && salesReport.products.length > 0">
-                <div class="" v-for="item in salesReport.products" :key="item.productId">
-                    <div class="solid-line"></div>
-                    <div class="items-container text-start">
-                        <div v-if="item.category === 'Takoyaki'">
-                            <img src="@/assets/takoyaki-circle.png" width="50">
+            <div class="sales-list">
+                <div class="sales-item" v-for="item in salesReport.products" :key="item.productId">
+                    <div class="item-rank">#{{ salesReport.products.indexOf(item) + 1 }}</div>
+                    <div class="item-image">
+                        <img :src="item.category === 'Takoyaki' ? require('@/assets/takoyaki-circle.png') : require('@/assets/Buko.png')" alt="">
+                    </div>
+                    <div class="item-details">
+                        <div class="item-name">{{ item.name }}</div>
+                        <div class="item-category">{{ item.category }}</div>
+                        <div class="item-meta">
+                            <span class="price">₱{{ item.price }}</span>
+                            <span class="separator">•</span>
+                            <span class="quantity">{{ item.totalSold }} sold</span>
+                            <span v-if="item.category === 'Takoyaki'" class="pieces">({{ item.totalSold * 4 }} pcs)</span>
                         </div>
-                        <div v-else>
-                            <img src="@/assets/Buko.png" width="50">
-                        </div>
-                        <div class="">
-                            {{item.name}} 
-                            <div class="text-muted" v-if="item.category === 'Takoyaki'">
-                                <span class="me-1">₱{{item.price}}</span>x{{item.totalSold}} ({{item.totalSold * 4}})
-                            </div>
-                            <div class="text-muted" v-else>
-                                <span class="me-1">₱{{item.price}}</span>x{{item.totalSold}}
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center fw-bold">₱ {{item.price * item.totalSold}} </div>
+                    </div>
+                    <div class="item-revenue">
+                        <div class="revenue-amount">₱{{ (item.price * item.totalSold).toLocaleString() }}</div>
+                        <div class="revenue-label">Revenue</div>
                     </div>
                 </div>
             </div>
+        </div>
 
         <br>
         <br>
@@ -71,6 +71,83 @@
         </div>
         <!-- Loading Modal -->
         <Loading v-if="loading"/>
+
+        <!-- Date Range Modal -->
+        <div v-if="showDateModal" class="modal-overlay" @click="showDateModal = false">
+            <div class="modal-content" @click.stop>
+                <div class="modal-header">
+                    <h5 class="modal-title">Select Date Range</h5>
+                    <button type="button" class="btn-close" @click="showDateModal = false"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="date-option-buttons">
+                        <button 
+                            class="btn btn-outline-success w-100 mb-3" 
+                            @click="selectToday">
+                            <mdicon name="calendar-check" size="20" class="me-2"/>
+                            Today
+                        </button>
+                        <button 
+                            class="btn btn-outline-primary w-100 mb-2" 
+                            :class="{ 'active': viewMode === 'daily' }"
+                            @click="selectViewMode('daily')">
+                            <mdicon name="calendar-today" size="20" class="me-2"/>
+                            Daily
+                        </button>
+                        <button 
+                            class="btn btn-outline-primary w-100 mb-2" 
+                            :class="{ 'active': viewMode === 'weekly' }"
+                            @click="selectViewMode('weekly')">
+                            <mdicon name="calendar-week" size="20" class="me-2"/>
+                            Weekly
+                        </button>
+                        <button 
+                            class="btn btn-outline-primary w-100 mb-2" 
+                            :class="{ 'active': viewMode === 'monthly' }"
+                            @click="selectViewMode('monthly')">
+                            <mdicon name="calendar-month" size="20" class="me-2"/>
+                            Monthly
+                        </button>
+                        <button 
+                            class="btn btn-outline-primary w-100 mb-3" 
+                            :class="{ 'active': viewMode === 'custom' }"
+                            @click="viewMode = 'custom'">
+                            <mdicon name="calendar-range" size="20" class="me-2"/>
+                            Custom Range
+                        </button>
+                    </div>
+
+                    <!-- Custom Date Range Inputs -->
+                    <div v-if="viewMode === 'custom'" class="custom-date-inputs">
+                        <div class="mb-3">
+                            <label class="form-label">Start Date</label>
+                            <input 
+                                type="date" 
+                                class="form-control" 
+                                v-model="customStartDate"
+                                :max="customEndDate || today"
+                            />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">End Date</label>
+                            <input 
+                                type="date" 
+                                class="form-control" 
+                                v-model="customEndDate"
+                                :min="customStartDate"
+                                :max="today"
+                            />
+                        </div>
+                        <button 
+                            class="btn btn-primary w-100" 
+                            @click="applyCustomRange"
+                            :disabled="!customStartDate || !customEndDate">
+                            Apply Custom Range
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
   
@@ -88,18 +165,18 @@ export default {
     },
     setup() {
         
-        const viewOptions = [
-            { label: 'Daily', value: 'daily' },
-            { label: 'Weekly', value: 'weekly' },
-            { label: 'Monthly', value: 'monthly' },
-        ]
-        
         const router = useRouter()
         const currentDate = ref(new Date())
         const viewMode = ref('daily')
         const salesReport = ref(null)
         const loading = ref(false)
         const userToken = localStorage.getItem('token')
+        const showDateModal = ref(false)
+        const customStartDate = ref('')
+        const customEndDate = ref('')
+        const today = ref(new Date().toISOString().split('T')[0])
+        const startDate = ref()
+        const endDate = ref()
         
         const stats = ref({
             "Buko": 0,
@@ -206,19 +283,52 @@ export default {
             if (viewMode.value === 'monthly') {
                 return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long' })
             }
+
+            if (viewMode.value === 'custom') {
+                if (startDate.value && endDate.value) {
+                    const start = new Date(startDate.value)
+                    const end = new Date(endDate.value)
+                    return `${start.toLocaleDateString()} – ${end.toLocaleDateString()}`
+                }
+                return 'Select Custom Range'
+            }
         })
+
+        const selectViewMode = (mode) => {
+            viewMode.value = mode
+            showDateModal.value = false
+        }
+
+        const selectToday = () => {
+            currentDate.value = new Date()
+            viewMode.value = 'daily'
+            showDateModal.value = false
+        }
+
+        const applyCustomRange = () => {
+            if (customStartDate.value && customEndDate.value) {
+                startDate.value = new Date(customStartDate.value)
+                endDate.value = new Date(customEndDate.value)
+                showDateModal.value = false
+            }
+        }
         
 
         return {
             formattedRange,
             nextPeriod,
             prevPeriod,
-            viewOptions,
             viewMode,
             loading,
             salesReport,
-            router
-
+            router,
+            showDateModal,
+            customStartDate,
+            customEndDate,
+            today,
+            selectViewMode,
+            selectToday,
+            applyCustomRange
         }
     }
 }
@@ -226,98 +336,348 @@ export default {
   
 <style scoped>
 
-@media (max-width: 768px) {
-  .dashboard-container {
-    font-family: 'Helvetica', sans-serif;
-    font-size: 14px;
-  }
-
-  .view-selector label,
-  .date-label,
-  .card .value,
-  .card .label,
-  .items-container {
-    font-family: 'Helvetica Neue', sans-serif;
-    font-size: 13px;
-  }
-
-  .items-container {
-    grid-template-columns: 25% 50% 25%;
-  }
-
-  .dashboard {
-    flex-direction: column;
-    gap: 10px;
-  }
-}
-.sales-container {
-    display: grid;
-    grid-template-columns: 33% 33% 33%;
-}
-.items-container {
-    display: grid;
-    grid-template-columns: 20% 60% 20%;
-    justify-content:start;
-}
-
 .dashboard-container {
-    padding: 20px;
-    height: 80vh;
-    font-family: Arial, sans-serif;
+    padding: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
-.view-selector {
+/* Page Header */
+.page-header {
     display: flex;
-    gap: 25px;
-    margin-bottom: 6px;
-    justify-content: center;
-}
-
-.view-selector label {
-    font-size: 12px;
-    cursor: pointer;
-}
-
-.date-nav {
-    display: flex;
-    justify-content: center;
     align-items: center;
     gap: 16px;
-    margin-bottom: 20px;
+    margin-bottom: 24px;
 }
 
-.date-nav button {
-    padding: 8px 12px;
-    font-size: 14px;
-    cursor: pointer;
-}
-
-.date-label {
-    font-weight: bold;
-    font-size: 16px;
-}
-
-.dashboard {
+.back-btn {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    width: 40px;
+    height: 40px;
     display: flex;
-    gap: 5px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.back-btn:hover {
+    background: #f5f5f5;
+    border-color: #007bff;
+}
+
+.page-title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    color: #333;
+}
+
+/* Date Navigation */
+.date-nav-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.nav-btn {
+    background: #f8f9fa;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.nav-btn:hover {
+    background: #e9ecef;
+    border-color: #007bff;
+}
+
+.date-display {
+    background-color: white;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    padding: 6px 16px;
+    min-width: 200px;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    height: 38px;
+}
+
+.date-display:hover {
+    background-color: #f8f9fa;
+    border-color: #adb5bd;
+}
+
+/* Sales Section */
+.sales-section {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.section-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid #f0f0f0;
+    background: linear-gradient(to bottom, #fafafa, #ffffff);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.section-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #333;
+    display: flex;
+    align-items: center;
+}
+
+.total-revenue {
+    font-size: 20px;
+    font-weight: 700;
+    color: #28a745;
+}
+
+/* Sales Items List */
+.sales-list {
+    padding: 8px 0;
+}
+
+.sales-item {
+    display: flex;
+    align-items: center;
+    padding: 16px 24px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    border-bottom: 1px solid #f5f5f5;
+}
+
+.sales-item:last-child {
+    border-bottom: none;
+}
+
+.sales-item:hover {
+    background-color: #f8f9fa;
+}
+
+.item-rank {
+    font-size: 18px;
+    font-weight: 700;
+    color: #999;
+    min-width: 40px;
+    margin-right: 12px;
+}
+
+.item-image {
+    flex-shrink: 0;
+    width: 60px;
+    height: 60px;
+    margin-right: 20px;
+}
+
+.item-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.item-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.item-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 4px;
+}
+
+.item-category {
+    font-size: 12px;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+}
+
+.item-meta {
+    font-size: 14px;
+    color: #666;
+    display: flex;
+    align-items: center;
+    gap: 8px;
     flex-wrap: wrap;
+}
+
+.item-meta .price {
+    font-weight: 600;
+    color: #28a745;
+    font-size: 15px;
+}
+
+.item-meta .separator {
+    color: #ddd;
+}
+
+.item-meta .quantity {
+    color: #666;
+    font-weight: 500;
+}
+
+.item-meta .pieces {
+    color: #999;
+    font-size: 13px;
+}
+
+.item-revenue {
+    text-align: right;
+    flex-shrink: 0;
+    margin-left: 20px;
+}
+
+.revenue-amount {
+    font-size: 18px;
+    font-weight: 700;
+    color: #007bff;
+    margin-bottom: 4px;
+}
+
+.revenue-label {
+    font-size: 11px;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Modal Styles */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background-color: white;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 400px;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.modal-header {
+    padding: 1rem;
+    border-bottom: 1px solid #e0e0e0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.btn-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
     justify-content: center;
 }
 
-.card {
-    display: flex;
-    align-items: center;
-    background: #fff;
-    padding: 5px;
-    border-radius: 8px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
-    flex: 1;
+.btn-close:hover {
+    opacity: 0.7;
 }
 
-.solid-line {
-  border-top: 1px solid #e0e0e0; /* Adjust color as needed */
-  margin: 2px 0; /* Adjust spacing as needed */
-  width: 100%;
+.btn-close::before {
+    content: "×";
+}
+
+.modal-body {
+    padding: 1.5rem;
+}
+
+.date-option-buttons .btn.active {
+    background-color: #0d6efd;
+    color: white;
+    border-color: #0d6efd;
+}
+
+.custom-date-inputs {
+    border-top: 1px solid #e0e0e0;
+    padding-top: 1rem;
+    margin-top: 0.5rem;
+}
+
+.form-label {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+@media (max-width: 768px) {
+    .dashboard-container {
+        padding: 16px;
+    }
+    
+    .page-title {
+        font-size: 20px;
+    }
+    
+    .sales-item {
+        padding: 12px 16px;
+    }
+    
+    .item-rank {
+        font-size: 14px;
+        min-width: 30px;
+    }
+    
+    .item-image {
+        width: 50px;
+        height: 50px;
+        margin-right: 12px;
+    }
+    
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
 }
 
 </style>
