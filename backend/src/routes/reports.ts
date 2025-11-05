@@ -4,7 +4,8 @@ import {
     getSalesReport,
     getNumberOfReceipts,
     getSalesByPaymentMode,
-    getSalesByHour
+    getSalesByHour,
+    getTopSellingItemByDateRange
 } from '../controller/reportsController'
 
 const makeRouter = (
@@ -24,6 +25,9 @@ const makeRouter = (
 
     // Get Sales by Hour
     router.get('/hour', authenticateUser, getSalesByHour)
+
+    // Get Top Selling Item by Date Range
+    router.get('/top-selling-item', authenticateUser, getTopSellingItemByDateRange)
 
     return router
 }

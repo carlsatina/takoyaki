@@ -24,6 +24,21 @@
             </button>
         </div>
 
+        <!-- Top Selling Item Highlight -->
+        <div class="top-selling-highlight mt-3" v-if="topSellingItem">
+            <div class="trophy-badge">
+                <mdicon name="trophy" size="24"/>
+            </div>
+            <div class="top-item-content">
+                <div class="top-item-label">🏆 Best Seller</div>
+                <div class="top-item-name">{{ topSellingItem.productName }}</div>
+                <div class="top-item-stats">
+                    <span class="stat-badge">{{ topSellingItem.totalQuantity }} sold</span>
+                    <span class="stat-badge">₱{{ topSellingItem.totalRevenue?.toLocaleString() }}</span>
+                </div>
+            </div>
+        </div>
+
         <!-- Items List -->
         <div class="sales-section shadow-sm mt-3" v-if="salesReport && salesReport.products.length > 0">
             <div class="section-header">
@@ -156,6 +171,7 @@ import { ref, computed, onBeforeMount, watchEffect } from 'vue'
 import { useRouter } from 'vue-router'
 import Loading from '@/components/Loading.vue'
 import getSalesReport from '@/composables/reports/getSalesReport'
+import getTopSellingItemByDateRange from '@/composables/reports/getTopSellingItemByDateRange'
 import store from '@/store'
 
 export default {
@@ -177,6 +193,7 @@ export default {
         const today = ref(new Date().toISOString().split('T')[0])
         const startDate = ref()
         const endDate = ref()
+        const topSellingItem = ref(null)
         
         const stats = ref({
             "Buko": 0,
@@ -210,7 +227,11 @@ export default {
                 const target = d.toISOString().split('T')[0]
                 const { response, error } = await getSalesReport(target, target, userToken)
                 if (error.value === null) {
-                    salesReport.value = response.value
+                    // Sort products by totalSold (highest to lowest)
+                    salesReport.value = {
+                        ...response.value,
+                        products: response.value.products.sort((a, b) => b.totalSold - a.totalSold)
+                    }
                 }
             }
 
@@ -224,8 +245,11 @@ export default {
 
                 const { response, error } = await getSalesReport(start, end, userToken)
                 if (error.value === null) {
-                    salesReport.value = response.value
-
+                    // Sort products by totalSold (highest to lowest)
+                    salesReport.value = {
+                        ...response.value,
+                        products: response.value.products.sort((a, b) => b.totalSold - a.totalSold)
+                    }
                 }
 
             }
@@ -236,8 +260,11 @@ export default {
                 
                 const { response, error } = await getSalesReport(start, end, userToken)
                 if (error.value === null) {
-                    salesReport.value = response.value
-
+                    // Sort products by totalSold (highest to lowest)
+                    salesReport.value = {
+                        ...response.value,
+                        products: response.value.products.sort((a, b) => b.totalSold - a.totalSold)
+                    }
                 }
 
             }
@@ -312,6 +339,38 @@ export default {
                 showDateModal.value = false
             }
         }
+
+        // Fetch top selling item whenever date range changes
+        watchEffect(async() => {
+            const d = new Date(currentDate.value)
+            let start, end
+
+            if (viewMode.value === 'daily') {
+                start = end = d.toISOString().split('T')[0]
+            } else if (viewMode.value === 'weekly') {
+                const startWeek = new Date(d)
+                startWeek.setDate(d.getDate() - d.getDay())
+                const endWeek = new Date(startWeek)
+                endWeek.setDate(startWeek.getDate() + 6)
+                start = startWeek.toISOString().split('T')[0]
+                end = endWeek.toISOString().split('T')[0]
+            } else if (viewMode.value === 'monthly') {
+                const startMonth = new Date(d.getFullYear(), d.getMonth(), 1)
+                const endMonth = new Date(d.getFullYear(), d.getMonth() + 1, 0)
+                start = startMonth.toISOString().split('T')[0]
+                end = endMonth.toISOString().split('T')[0]
+            } else if (viewMode.value === 'custom' && startDate.value && endDate.value) {
+                start = startDate.value.toISOString().split('T')[0]
+                end = endDate.value.toISOString().split('T')[0]
+            }
+
+            if (start && end) {
+                const topSelling = await getTopSellingItemByDateRange(start, end, userToken)
+                if (topSelling.error.value === null) {
+                    topSellingItem.value = topSelling.response.value.topSellingItem
+                }
+            }
+        })
         
 
         return {
@@ -328,7 +387,8 @@ export default {
             today,
             selectViewMode,
             selectToday,
-            applyCustomRange
+            applyCustomRange,
+            topSellingItem
         }
     }
 }
@@ -642,6 +702,80 @@ export default {
     font-size: 14px;
     font-weight: 500;
     margin-bottom: 0.5rem;
+}
+
+/* Top Selling Item Highlight */
+.top-selling-highlight {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+.top-selling-highlight::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 200px;
+    height: 200px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+}
+
+.trophy-badge {
+    width: 48px;
+    height: 48px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFD700;
+    flex-shrink: 0;
+    z-index: 1;
+}
+
+.top-item-content {
+    flex: 1;
+    z-index: 1;
+}
+
+.top-item-label {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+}
+
+.top-item-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 8px;
+}
+
+.top-item-stats {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.stat-badge {
+    background: rgba(255, 255, 255, 0.25);
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    color: white;
+    backdrop-filter: blur(10px);
 }
 
 </style>

@@ -222,9 +222,102 @@ const getSalesByHour = async(req: any, res: any) => {
 
 }
 
+const getTopSellingItemByDateRange = async(req: any, res: any) => {
+    const { startDate: startDateParam, endDate: endDateParam } = req.query
+
+    // Validate date parameters
+    if (!startDateParam || !endDateParam) {
+        return res.status(400).json({ error: 'Start date and end date are required' })
+    }
+
+    // Parse and set up dates
+    const startDate = new Date(startDateParam)
+    startDate.setHours(0, 0, 0, 0)
+
+    const endDate = new Date(endDateParam)
+    endDate.setHours(23, 59, 59, 999)
+
+    // Validate dates
+    if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+        return res.status(400).json({ error: 'Invalid date format' })
+    }
+
+    if (startDate > endDate) {
+        return res.status(400).json({ error: 'Start date must be before end date' })
+    }
+
+    try {
+        // Get all sale items within the month with product details
+        const saleItems = await prisma.saleItem.findMany({
+            where: {
+                sale: {
+                    date: {
+                        gte: startDate,
+                        lte: endDate
+                    }
+                }
+            },
+            include: {
+                product: true
+            }
+        })
+
+        // Group by product and calculate totals
+        const productSales = new Map()
+
+        saleItems.forEach(item => {
+            const productId = item.product_id
+            const productName = item.product.product_name
+            const quantity = item.quantity
+            const revenue = item.quantity * item.unit_price
+
+            if (productSales.has(productId)) {
+                const existing = productSales.get(productId)
+                existing.totalQuantity += quantity
+                existing.totalRevenue += revenue
+                existing.orderCount += 1
+            } else {
+                productSales.set(productId, {
+                    productId,
+                    productName,
+                    totalQuantity: quantity,
+                    totalRevenue: revenue,
+                    orderCount: 1,
+                    category: item.product.category
+                })
+            }
+        })
+
+        // Convert to array and sort by total quantity sold
+        const sortedProducts = Array.from(productSales.values())
+            .sort((a, b) => b.totalQuantity - a.totalQuantity)
+
+        // Get top selling item
+        const topSellingItem = sortedProducts.length > 0 ? sortedProducts[0] : null
+
+        // Calculate date range info
+        const daysDifference = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)) + 1
+
+        const result = {
+            startDate: startDate.toISOString().split('T')[0],
+            endDate: endDate.toISOString().split('T')[0],
+            dateRange: `${format(startDate, 'MMM dd, yyyy')} - ${format(endDate, 'MMM dd, yyyy')}`,
+            totalDays: daysDifference,
+            topSellingItem,
+            allProducts: sortedProducts
+        }
+
+        res.status(200).json(result)
+    } catch (error) {
+        console.error('Error fetching top selling item:', error)
+        res.status(500).json({ error: 'Failed to fetch top selling item' })
+    }
+}
+
 export {
     getSalesReport,
     getNumberOfReceipts,
     getSalesByPaymentMode,
-    getSalesByHour
+    getSalesByHour,
+    getTopSellingItemByDateRange
 }

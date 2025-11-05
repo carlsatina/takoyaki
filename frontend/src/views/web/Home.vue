@@ -46,6 +46,22 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Top Selling Item Highlight -->
+            <div class="top-selling-highlight mt-3" v-if="topSellingItem">
+                <div class="trophy-badge">
+                    <mdicon name="trophy" size="32"/>
+                </div>
+                <div class="top-item-content">
+                    <div class="top-item-label">🏆 Best Seller</div>
+                    <div class="top-item-name">{{ topSellingItem.productName }}</div>
+                    <div class="top-item-stats">
+                        <span class="stat-badge">{{ topSellingItem.totalQuantity }} sold</span>
+                        <span class="stat-badge">₱{{ topSellingItem.totalRevenue?.toLocaleString() }}</span>
+                    </div>
+                </div>
+            </div>
+
             <!-- -- Revenue Chart -- -->
             <RevenueChart :salesData="chartSalesData" v-if="chartSalesData != null && salesReport && salesReport.length > 0"/>
         </div>
@@ -257,6 +273,7 @@ import getSalesReport from '@/composables/reports/getSalesReport'
 import getNumberOfReceipts from '@/composables/reports/getNumberOfReceipts'
 import getSalesByPaymentMode from '@/composables/reports/getSalesByPaymentMode'
 import getSalesByHour from '@/composables/reports/getSalesByhour'
+import getTopSellingItemByDateRange from '@/composables/reports/getTopSellingItemByDateRange'
 import store from '@/store'
 import RevenueChart from '@/components/Chart/RevenueChart.vue'
 import getProfile from '@/composables/getProfile'
@@ -297,6 +314,7 @@ export default {
         const customStartDate = ref('')
         const customEndDate = ref('')
         const today = ref(new Date().toISOString().split('T')[0])
+        const topSellingItem = ref(null)
         
         const stats = ref({
             "Buko": 0,
@@ -347,7 +365,10 @@ export default {
                     updateSales()
                 }
 
-                salesReport.value = response.value.products.slice(0, 3)
+                // Sort by totalSold (highest to lowest) and take top 3
+                salesReport.value = response.value.products
+                    .sort((a, b) => b.totalSold - a.totalSold)
+                    .slice(0, 3)
                 receipts.value = response.value.totalReceipts
             }
 
@@ -360,6 +381,21 @@ export default {
             const payment = await getSalesByPaymentMode(startDate.value, endDate.value, userToken)
             if (payment.error.value === null) {
                 paymentMode.value = payment.response.value
+            }
+
+            // Fetch top selling item
+            if (startDate.value && endDate.value) {
+                const start = startDate.value instanceof Date 
+                    ? startDate.value.toISOString().split('T')[0]
+                    : startDate.value
+                const end = endDate.value instanceof Date
+                    ? endDate.value.toISOString().split('T')[0]
+                    : endDate.value
+                    
+                const topSelling = await getTopSellingItemByDateRange(start, end, userToken)
+                if (topSelling.error.value === null) {
+                    topSellingItem.value = topSelling.response.value.topSellingItem
+                }
             }
 
             loading.value = false
@@ -541,7 +577,8 @@ export default {
             today,
             selectViewMode,
             selectToday,
-            applyCustomRange
+            applyCustomRange,
+            topSellingItem
         }
     }
 }
@@ -680,6 +717,80 @@ export default {
     font-weight: 700;
     color: #212529;
     line-height: 1;
+}
+
+/* Top Selling Item Highlight */
+.top-selling-highlight {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 4px 20px rgba(102, 126, 234, 0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+.top-selling-highlight::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -20%;
+    width: 250px;
+    height: 250px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+}
+
+.trophy-badge {
+    width: 60px;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFD700;
+    flex-shrink: 0;
+    z-index: 1;
+}
+
+.top-item-content {
+    flex: 1;
+    z-index: 1;
+}
+
+.top-item-label {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+}
+
+.top-item-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 10px;
+}
+
+.top-item-stats {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.stat-badge {
+    background: rgba(255, 255, 255, 0.25);
+    padding: 6px 14px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: white;
+    backdrop-filter: blur(10px);
 }
 
 @media (max-width: 768px) {
