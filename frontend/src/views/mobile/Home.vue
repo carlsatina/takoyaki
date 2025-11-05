@@ -487,6 +487,13 @@ export default {
         })
 
         const refresh = (loaded) => {
+            // Check internet connection
+            if (!navigator.onLine) {
+                router.push('/no-connection')
+                loaded('done')
+                return
+            }
+
             setTimeout(() => {
                 refreshAllData()
                 loaded('done')

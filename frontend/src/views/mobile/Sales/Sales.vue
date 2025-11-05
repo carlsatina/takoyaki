@@ -1,6 +1,16 @@
 <template>
-    <AccountTop />
-    <div class="card border-0 view-container">
+    <pull-to 
+        :top-load-method="refresh"
+        :top-config="{
+            pullText: 'Pull down to refresh',
+            triggerText: 'Release to update',
+            loadingText: 'Loading...',
+            doneText: 'Done',
+            failText: 'Failed to refresh',
+        }"
+    >
+        <AccountTop />
+        <div class="card border-0 view-container">
         <!-- New UI starts here -->
         <div>
             <div class="container">
@@ -121,7 +131,7 @@
             </div>
         </div>
     </div>
-
+    </pull-to>
 </template>
 
 <script>
@@ -279,13 +289,36 @@ export default {
         // Watch for modal opening to fetch data
         const openModal = async () => {
             showLastSalesModal.value = true
-            await fetchLastSales()
+            const { response, error } = await getSales(userToken)
+            if (error.value === null && response.value) {
+                lastSales.value = response.value.slice(0, 2)
+            }
+        }
+
+        const refresh = async (loaded) => {
+            try {
+                // Check internet connection
+                if (!navigator.onLine) {
+                    router.push('/no-connection')
+                    loaded('done')
+                    return
+                }
+
+                // Reload product list
+                const { response, error } = await getAllProduct(userToken)
+                if (error.value === null) {
+                    productLists.value = response.value
+                }
+                
+                loaded('done')
+            } catch (error) {
+                console.error('Refresh failed:', error)
+                loaded('fail')
+            }
         }
 
         return {
-            router,
             loading,
-            user,
             handleClick,
             productLists,
             cartItems,
@@ -303,7 +336,8 @@ export default {
             showLastSalesModal,
             lastSales,
             formatDate,
-            openModal
+            openModal,
+            refresh
         }
     }
 }

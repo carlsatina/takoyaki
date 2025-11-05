@@ -3,6 +3,9 @@ import Home from '@/views/LandingPage/Home.vue'
 
 import store from '@/store'
 
+// Connection
+import NoConnection from '@/views/NoConnection.vue'
+
 // Auth 
 import Login from '@/views/LandingPage/Login.vue'
 import Register from '@/views/LandingPage/Register.vue'
@@ -47,6 +50,11 @@ const routes: Array<RouteRecordRaw> = [
     path: '/',
     name: 'home',
     component: Sales
+  },
+  {
+    path: '/no-connection',
+    name: 'noConnection',
+    component: NoConnection
   },
   {
     path: '/admin',
@@ -174,8 +182,51 @@ const router = createRouter({
   routes
 })
 
-router.beforeEach((to: any, from: any, next: any) => {
+// Helper function to check actual internet connectivity
+const checkInternetConnection = async (): Promise<boolean> => {
+  try {
+    const controller = new AbortController()
+    const timeoutId = setTimeout(() => controller.abort(), 3000)
+    
+    await fetch('https://www.google.com/favicon.ico', {
+      mode: 'no-cors',
+      cache: 'no-cache',
+      signal: controller.signal
+    })
+    
+    clearTimeout(timeoutId)
+    return true
+  } catch (error) {
+    return false
+  }
+}
+
+router.beforeEach(async (to: any, from: any, next: any) => {
   const isLoggedIn = store.state.isUserLoggedIn
+
+  // Check internet connection before navigating (except to no-connection page itself)
+  // Use actual network request instead of navigator.onLine for mobile compatibility
+  if (to.path !== '/no-connection' && to.path !== '/login' && to.path !== '/register') {
+    const isConnected = await checkInternetConnection()
+    if (!isConnected) {
+      next('/no-connection')
+      return
+    }
+  }
+
+  // If trying to access no-connection page but online, redirect to home
+  if (to.path === '/no-connection') {
+    const isConnected = await checkInternetConnection()
+    if (isConnected) {
+      const userRole = localStorage.getItem('role')
+      if (userRole === 'admin') {
+        next('/admin')
+      } else {
+        next('/')
+      }
+      return
+    }
+  }
 
   if (to.meta.requiresAuth && !store.state.isUserLoggedIn) {
     next('/login')
