@@ -139,33 +139,51 @@ const getSalesReport = async(req: any, res: any) => {
         };
       });
 
-    // Sales per user
-    const userSales = await prisma.sale.groupBy({
-        by: ['user_id'],
-        where: {
-            date: {
-                gte: startDateObj,
-                lt: adjustedEndDate,
-            }
-        },
-        _sum: {
+    // Sales per user with payment breakdown
+    const userSalesRaw = await prisma.sale.findMany({
+      where: {
+        date: {
+          gte: startDateObj,
+          lt: adjustedEndDate
+        }
+      },
+      select: {
+        user_id: true,
         total: true,
-        },
+        payment_mode: true
+      }
+    })
+
+    const userSalesMap: Record<string, { total: number; cash_total: number; gcash_total: number }> = {}
+    userSalesRaw.forEach((sale) => {
+      if (!sale.user_id) return
+      if (!userSalesMap[sale.user_id]) {
+        userSalesMap[sale.user_id] = { total: 0, cash_total: 0, gcash_total: 0 }
+      }
+      userSalesMap[sale.user_id].total += sale.total || 0
+      if (sale.payment_mode === 'Cash') {
+        userSalesMap[sale.user_id].cash_total += sale.total || 0
+      }
+      if (sale.payment_mode === 'GCash') {
+        userSalesMap[sale.user_id].gcash_total += sale.total || 0
+      }
     })
 
     const userSalesReport = await Promise.all(
-        userSales.map(async (r) => {
-            const user = await prisma.userInfo.findUnique({
-                where: { id: r.user_id },
-                select: { full_name: true },
-            });
-            return {
-                user_id: r.user_id,
-                full_name: user?.full_name || null,
-                total_sales: r._sum.total,
-            };
+      Object.entries(userSalesMap).map(async ([userId, sums]) => {
+        const user = await prisma.userInfo.findUnique({
+          where: { id: Number(userId) },
+          select: { full_name: true }
         })
-    );
+        return {
+          user_id: Number(userId),
+          full_name: user?.full_name || null,
+          total_sales: sums.total,
+          cash_total: sums.cash_total,
+          gcash_total: sums.gcash_total
+        }
+      })
+    )
 
     // const jsonData = JSON.parse(`{"revenue":${revenue},"receipts":${numOfReceipts}}`)
     res.status(200).json({

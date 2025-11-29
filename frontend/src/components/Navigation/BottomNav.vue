@@ -23,6 +23,13 @@
     </div>
 
     <div class="bloc-icon w-100">
+      <router-link to="/dailySales" class="icon w-100 p-3 text-center">
+        <mdicon name="calendar-range" size="30" /><br>
+        <span>Daily Sales</span>
+      </router-link>
+    </div>
+
+    <div class="bloc-icon w-100">
       <router-link to="/account" class="icon w-100 p-3 text-center" 
         :class="route.name === 'addSupplier' || 
         route.name === 'addProduct'  ||

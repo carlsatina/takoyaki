@@ -20,6 +20,8 @@ import ListAccounts from '@/views/LandingPage/ListAccounts.vue'
 import Sales from '@/views/LandingPage/Sales.vue'
 import SalesByItem from '@/views/LandingPage/SalesByItem.vue'
 import ListSaleItems from '@/views/LandingPage/ListSaleItems.vue'
+import DailySales from '@/views/web/Sales/DailySales.vue'
+import SalesSettings from '@/views/web/Settings/SalesSettings.vue'
 
 // Product
 import AddProduct from '@/views/LandingPage/AddProduct.vue'
@@ -118,6 +120,16 @@ const routes: Array<RouteRecordRaw> = [
     path: '/salesByItem',
     name: 'salesByItem',
     component: SalesByItem
+  },
+  {
+    path: '/dailySales',
+    name: 'dailySales',
+    component: DailySales
+  },
+  {
+    path: '/settings/sales-goals',
+    name: 'salesGoals',
+    component: SalesSettings
   },
 
   // Ingredient & Recipe

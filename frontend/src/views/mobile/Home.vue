@@ -109,7 +109,7 @@
                 <h6 class="section-title">Sales by Category</h6>
             </div>
             <div class="category-grid">
-                <div class="category-card">
+               <div class="category-card">
                     <div class="category-icon">
                         <img src="@/assets/takoyaki-circle.png" alt="Takoyaki">
                     </div>
@@ -123,7 +123,7 @@
                         <div class="category-revenue">₱{{(stats.Takoyaki?.totalRevenue || 0).toLocaleString()}}</div>
                     </div>
                 </div>
-                <div class="category-card">
+                <div class="category-card" @click="navigateToCategory('Buko')">
                     <div class="category-icon">
                         <img src="@/assets/Buko.png" alt="Buko">
                     </div>
@@ -177,7 +177,11 @@
                         <div class="employee-label">Sales Representative</div>
                     </div>
                     <div class="employee-revenue">
-                        <div class="revenue-amount">₱{{ item.total_sales.toLocaleString() }}</div>
+                        <div class="revenue-amount">₱{{ (item.total_sales || 0).toLocaleString() }}</div>
+                        <div class="revenue-split text-muted" style="font-size: 11px;">
+                            <span class="me-2">Cash: ₱{{ (item.cash_total || 0).toLocaleString() }}</span>
+                            <span>GCash: ₱{{ (item.gcash_total || 0).toLocaleString() }}</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -558,6 +562,21 @@ export default {
             })
         }
 
+        const navigateToCategory = (category) => {
+            let start = startDate.value
+            let end = endDate.value
+            if (start instanceof Date) start = start.toISOString().split('T')[0]
+            if (end instanceof Date) end = end.toISOString().split('T')[0]
+            router.push({
+                path: '/listSaleItems',
+                query: {
+                    startDate: start,
+                    endDate: end,
+                    category
+                }
+            })
+        }
+
         const selectViewMode = (mode) => {
             viewMode.value = mode
             showDateModal.value = false
@@ -599,6 +618,7 @@ export default {
             userSales,
             refresh,
             navigateToSaleItems,
+            navigateToCategory,
             seniorDiscount,
             showDateModal,
             customStartDate,

@@ -20,6 +20,8 @@ import purchaseRouter from './src/routes/purchase'
 import supplierRouter from './src/routes/supplier'
 import inventoryRouter from './src/routes/inventory'
 import expenseRouter from './src/routes/expense'
+import dailySalesRouter from './src/routes/dailySales'
+import settingsRouter from './src/routes/settings'
 
 
 dotenv.config();
@@ -66,6 +68,8 @@ app.use('/api/v1/purchase', purchaseRouter(dbClient, authenticateUser, uploadLog
 app.use('/api/v1/supplier', supplierRouter(dbClient, authenticateUser, uploadLogo))
 app.use('/api/v1/inventory', inventoryRouter(dbClient, authenticateUser, uploadLogo))
 app.use('/api/v1/expense', expenseRouter(dbClient, authenticateUser, uploadLogo))
+app.use('/api/v1/daily-sales', dailySalesRouter(dbClient, authenticateUser))
+app.use('/api/v1/settings', settingsRouter(dbClient, authenticateUser))
 
 const options = {
     definition: {

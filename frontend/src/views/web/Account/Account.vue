@@ -36,6 +36,7 @@
                 </div>
                 <div class="row ripple" @click="gotoListAccount" v-if="store.state.isUserAdmin"><AccountMenu menu="List Accounts" iconName="account-cog-outline"/></div>
                 <div class="row ripple" @click="gotoAccountDetails"><AccountMenu menu="Account" iconName="account-cog-outline"/></div>
+                <div class="row ripple" v-if="store.state.isUserAdmin" @click="gotoSalesGoals"><AccountMenu menu="Sales Goals" iconName="target-account"/></div>
             </div>
     
     
@@ -130,6 +131,12 @@
                 }, 400)
             }
 
+            const gotoSalesGoals = () => {
+                setTimeout(() => {
+                    router.push('/settings/sales-goals')
+                }, 400)
+            }
+
             return {
                 store,
                 router,
@@ -142,7 +149,8 @@
                 gotoAddPurchase,
                 gotoAddSupplier,
                 gotoAddExpense,
-                gotoListAccount
+                gotoListAccount,
+                gotoSalesGoals
                 
             }
         }

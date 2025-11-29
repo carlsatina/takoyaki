@@ -163,7 +163,8 @@ const getSales = async(req: any, res: any) => {
                                 select: {
                                     product_id: true,
                                     product_name: true,
-                                    price: true
+                                    price: true,
+                                    category: true
                                 }
                             }
                         }

@@ -1,0 +1,883 @@
+<template>
+  <div class="page">
+    <div class="page-header">
+      <div class="d-flex align-items-center gap-2">
+        <mdicon name="calendar-range" size="28" />
+        <div>
+          <h5 class="mb-0">Daily Sales</h5>
+          <small class="text-muted">Review per-day totals and staff cash entries</small>
+        </div>
+      </div>
+      <button v-if="!isStaffOnly" class="btn btn-primary" @click="startAddRow" :disabled="addingRow">
+        <mdicon name="plus" size="18" class="me-1" /> Add Entry
+      </button>
+    </div>
+
+    <div class="table-card shadow-sm">
+      <div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <label class="form-label mb-0 small text-muted">View</label>
+          <select class="form-select form-select-sm" style="width: 120px" v-model="viewMode">
+            <option value="all">All</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select>
+          <label class="form-label mb-0 small text-muted">Show</label>
+          <select class="form-select form-select-sm" style="width: 80px" v-model.number="itemsPerPage">
+            <option :value="5">5</option>
+            <option :value="10">10</option>
+            <option :value="25">25</option>
+            <option :value="50">50</option>
+          </select>
+        </div>
+        <small class="text-muted">{{ filteredSales.length }} records</small>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle daily-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>COH ({{ staffLabels[0] }})</th>
+              <th>COH ({{ staffLabels[1] }})</th>
+              <th>GCash ({{ staffLabels[0] }})</th>
+              <th>GCash ({{ staffLabels[1] }})</th>
+              <th v-if="!isStaffOnly">Senior</th>
+              <th>Expense</th>
+              <th v-if="!isStaffOnly">Total GCash</th>
+              <th v-if="!isStaffOnly">Total COH</th>
+              <th v-if="!isStaffOnly" class="highlight">Total Sales</th>
+              <th v-if="!isStaffOnly" class="highlight">POS</th>
+              <th v-if="!isStaffOnly">Actual COH</th>
+              <th v-if="!isStaffOnly">Kulang Remit</th>
+              <th v-if="!isStaffOnly">Short if (-)</th>
+              <th v-if="!isStaffOnly"class="text-center">Sales Needed</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="addingRow" class="table-warning">
+              <td><input type="date" class="form-control form-control-sm" v-model="newRow.record_date" :disabled="isStaffOnly" /></td>
+              <td><input type="number" class="form-control form-control-sm" v-model.number="newRowStaff(0).cash_on_hand" @input="updateNewRowTotals" /></td>
+              <td><input type="number" class="form-control form-control-sm" v-model.number="newRowStaff(1).cash_on_hand" @input="updateNewRowTotals" /></td>
+              <td><input type="number" class="form-control form-control-sm" v-model.number="newRowStaff(0).gcash" @input="updateNewRowTotals" /></td>
+              <td><input type="number" class="form-control form-control-sm" v-model.number="newRowStaff(1).gcash" @input="updateNewRowTotals" /></td>
+              <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" v-model.number="newRow.senior_discount" disabled/></td>
+              <td><input type="number" class="form-control form-control-sm" v-model.number="newRow.expense" /></td>
+              <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" :value="totalGcash(newRow)" disabled /></td>
+              <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" :value="totalCoh(newRow)" disabled /></td>
+              <td v-if="!isStaffOnly" class="highlight"><input type="number" class="form-control form-control-sm" :value="calcTotalSales(newRow)" disabled /></td>
+              <td v-if="!isStaffOnly" class="highlight"><input type="number" class="form-control form-control-sm" v-model.number="newRow.pos_cash_on_hand" disabled/></td>
+              <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" v-model.number="newRow.actual_cash_on_hand" /></td>
+              <td v-if="!isStaffOnly">-</td>
+              <td v-if="!isStaffOnly">-</td>
+              <td v-if="!isStaffOnly" class="text-center">
+                <span class="sales-needed-value">{{ formatNumber(calcSalesNeeded(newRow)) }}</span>
+              </td>
+              <td class="text-center">
+                <div class="btn-group btn-group-sm">
+                  <button class="btn btn-success" @click="saveRow" :disabled="saving">Save</button>
+                  <button class="btn btn-outline-secondary" @click="cancelRow" :disabled="saving">Cancel</button>
+                </div>
+              </td>
+            </tr>
+            <tr v-for="entry in paginatedSales" :key="entry.id">
+              <template v-if="editingId === entry.id && editingEntry">
+                <td><input type="date" class="form-control form-control-sm" v-model="editingEntry.record_date" :disabled="isStaffOnly" /></td>
+                <td><input type="number" class="form-control form-control-sm" v-model.number="editingStaff(0).cash_on_hand" @input="updateEditTotals" /></td>
+                <td><input type="number" class="form-control form-control-sm" v-model.number="editingStaff(1).cash_on_hand" @input="updateEditTotals" /></td>
+                <td><input type="number" class="form-control form-control-sm" v-model.number="editingStaff(0).gcash" @input="updateEditTotals" /></td>
+                <td><input type="number" class="form-control form-control-sm" v-model.number="editingStaff(1).gcash" @input="updateEditTotals" /></td>
+                <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" v-model.number="editingEntry.senior_discount" disabled/></td>
+                <td><input type="number" class="form-control form-control-sm" v-model.number="editingEntry.expense" /></td>
+                <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" :value="totalGcash(editingEntry)" disabled /></td>
+                <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" :value="totalCoh(editingEntry)" disabled /></td>
+                <td v-if="!isStaffOnly" class="highlight"><input type="number" class="form-control form-control-sm" :value="calcTotalSales(editingEntry)" disabled /></td>
+                <td v-if="!isStaffOnly" class="highlight"><input type="number" class="form-control form-control-sm" v-model.number="editingEntry.pos_cash_on_hand" disabled/></td>
+                <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" v-model.number="editingEntry.actual_cash_on_hand" /></td>
+                <td v-if="!isStaffOnly">{{ formatNumber(editingEntry.total_cash_on_hand - editingEntry.actual_cash_on_hand) }}</td>
+                <td v-if="!isStaffOnly">{{ formatNumber(editingEntry.total_sales - editingEntry.pos_cash_on_hand) }}</td>
+                <td v-if="!isStaffOnly" class="text-center">
+                  <span class="sales-needed-value">{{ formatNumber(calcSalesNeeded(editingEntry)) }}</span>
+                </td>
+                <td class="text-center">
+                  <div class="btn-group btn-group-sm">
+                    <button class="btn btn-success" @click="saveEdit" :disabled="saving">Save</button>
+                    <button class="btn btn-outline-secondary" @click="cancelEdit" :disabled="saving">Cancel</button>
+                  </div>
+                </td>
+              </template>
+              <template v-else>
+                <td>{{ formatDate(entry.record_date) }} ({{ formatDay(entry.record_date) }})</td>
+                <td>{{ formatNumber(staffField(entry, 0, 'cash_on_hand')) }}</td>
+                <td>{{ formatNumber(staffField(entry, 1, 'cash_on_hand')) }}</td>
+                <td>{{ formatNumber(staffField(entry, 0, 'gcash')) }}</td>
+                <td>{{ formatNumber(staffField(entry, 1, 'gcash')) }}</td>
+                <td v-if="!isStaffOnly">{{ formatNumber(entry.senior_discount) }}</td>
+                <td>{{ formatNumber(entry.expense) }}</td>
+                <td v-if="!isStaffOnly">{{ formatNumber(totalGcash(entry)) }}</td>
+                <td v-if="!isStaffOnly">{{ formatNumber(totalCoh(entry)) }}</td>
+                <td v-if="!isStaffOnly" class="highlight">{{ formatNumber(calcTotalSales(entry)) }}</td>
+                <td v-if="!isStaffOnly" class="highlight">{{ formatNumber(entry.pos_cash_on_hand) }}</td>
+                <td v-if="!isStaffOnly">{{ formatNumber(entry.actual_cash_on_hand) }}</td>
+                <td v-if="!isStaffOnly">{{ entry.total_cash_on_hand - entry.actual_cash_on_hand }}</td> <!-- kulang remit -->
+                <td v-if="!isStaffOnly">{{ entry.total_sales - entry.pos_cash_on_hand }}</td> <!-- Short if (-) -->
+                <td v-if="!isStaffOnly" class="text-center">
+                  <span class="sales-needed-value">{{ formatNumber(calcSalesNeeded(entry)) }}</span>
+                </td>
+                <td class="text-center">
+                  <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-primary" @click="startEdit(entry)">✏️</button>
+                    <button v-if="!isStaffOnly" class="btn btn-outline-danger" @click="deleteEntry(entry.id)">✖️</button>
+                  </div>
+                </td>
+              </template>
+            </tr>
+            <tr v-if="filteredSales.length === 0">
+              <td colspan="18" class="text-center text-muted py-4">No daily sales entries yet.</td>
+            </tr>
+            <tr v-else class="table-secondary fw-bold" v-if="!isStaffOnly">
+              <td>Total</td>
+              <td>{{ formatNumber(totalColumn('staff_coh_0')) }}</td>
+              <td>{{ formatNumber(totalColumn('staff_coh_1')) }}</td>
+              <td>{{ formatNumber(totalColumn('staff_gcash_0')) }}</td>
+              <td>{{ formatNumber(totalColumn('staff_gcash_1')) }}</td>
+              <td v-if="!isStaffOnly">{{ formatNumber(totalColumn('senior_discount')) }}</td>
+              <td>{{ formatNumber(totalColumn('expense')) }}</td>
+              <td v-if="!isStaffOnly">{{ formatNumber(totalColumn('total_gcash')) }}</td>
+              <td v-if="!isStaffOnly">{{ formatNumber(totalColumn('total_coh')) }}</td>
+              <td v-if="!isStaffOnly">{{ formatNumber(totalColumn('total_sales')) }}</td>
+              <td v-if="!isStaffOnly">{{ formatNumber(totalColumn('pos_cash_on_hand')) }}</td>
+              <td v-if="!isStaffOnly">{{ formatNumber(totalColumn('actual_cash_on_hand')) }}</td>
+              <td v-if="!isStaffOnly"></td>
+              <td v-if="!isStaffOnly"></td>
+              <td></td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import { ref, onBeforeMount, computed, watch } from 'vue'
+import { useRouter } from 'vue-router'
+import addDailySales from '@/composables/dailySales/addDailySales'
+import getDailySales from '@/composables/dailySales/getDailySales'
+import updateDailySales from '@/composables/dailySales/updateDailySales'
+import deleteDailySales from '@/composables/dailySales/deleteDailySales'
+import getAllAccounts from '@/composables/auth/getAllAccounts'
+import getSalesReport from '@/composables/reports/getSalesReport'
+import getSettings from '@/composables/settings/getSettings'
+import store from '@/store'
+
+export default {
+  name: 'DailySalesWeb',
+  setup() {
+    const router = useRouter()
+    const salesGoal = ref(2000)
+    const dailySales = ref([])
+    const staffList = ref([])
+    const loading = ref(false)
+    const saving = ref(false)
+    const addingRow = ref(false)
+    const dailySalesLoaded = ref(false)
+    const viewMode = ref('all')
+    const baseDate = ref(new Date())
+    const searchQuery = ref('')
+    const itemsPerPage = ref(10)
+    const currentPage = ref(1)
+    const editingId = ref(null)
+    const editingEntry = ref(null)
+    const isStaffOnly = ref(false)
+
+    const newRow = ref({
+      record_date: new Date().toISOString().split('T')[0],
+      total_sales: 0,
+      total_cash_on_hand: 0,
+      total_gcash: 0,
+      senior_discount: 0,
+      expense: 0,
+      pos_cash_on_hand: 0,
+      actual_cash_on_hand: 0,
+      cash_goal: 0,
+      cash_needed_for_goal: 0,
+      staff_cash_entries: []
+    })
+
+    const fetchStaff = async () => {
+      const token = localStorage.getItem('token')
+      const { response, error } = await getAllAccounts(token)
+      if (error.value !== null) return
+
+      const accounts = Array.isArray(response.value?.userInfo)
+        ? response.value.userInfo
+        : Array.isArray(response.value)
+          ? response.value
+          : []
+
+      staffList.value = accounts.filter((u) => u.role === 'Staff')
+    }
+
+    const fetchDailySales = async () => {
+      loading.value = true
+      const token = localStorage.getItem('token')
+      const { response, error } = await getDailySales(token)
+      if (error.value === null && Array.isArray(response.value)) {
+        dailySales.value = response.value
+      }
+      dailySalesLoaded.value = true
+      loading.value = false
+    }
+
+    const fetchSettings = async () => {
+      const token = localStorage.getItem('token')
+      const { response, error } = await getSettings(token)
+      if (error.value === null && Array.isArray(response.value) && response.value.length > 0) {
+        salesGoal.value = response.value[0].daily_sales_goal || 0
+      }
+    }
+
+    const baseDateInput = computed({
+      get: () => dateKey(baseDate.value),
+      set: (val) => {
+        baseDate.value = val ? new Date(val) : new Date()
+      }
+    })
+
+    const fetchSalesMetrics = async (dateStr) => {
+      const key = dateKey(dateStr)
+      if (!key) return null
+      const token = localStorage.getItem('token')
+      const { response, error } = await getSalesReport(key, key, token)
+      if (error.value !== null || !response.value) return null
+
+      const products = response.value.products || []
+      const userSales = response.value.userSales || []
+
+      const totalRevenue = products.reduce((sum, p) => sum + (p.totalRevenue || 0), 0)
+      const userSalesSum = userSales.reduce((sum, u) => sum + (u.total_sales || 0), 0)
+      const seniorDiscount = Math.max(totalRevenue - userSalesSum, 0)
+
+      const staffEntries = userSales.map((u) => ({
+        staff_id: u.user_id,
+        cash_on_hand: u.cash_total || 0,
+        gcash: u.gcash_total || 0
+      }))
+      const totalGcashStaff = staffEntries.reduce((sum, s) => sum + (s.gcash || 0), 0)
+      const totalCashStaff = staffEntries.reduce((sum, s) => sum + (s.cash_on_hand || 0), 0)
+
+      return {
+        total_sales: totalRevenue,
+        senior_discount: seniorDiscount,
+        pos_cash_on_hand: totalRevenue,
+        total_gcash: totalGcashStaff || 0,
+        total_cash_on_hand: totalCashStaff || 0,
+        staffEntries
+      }
+    }
+
+    const resolveRole = () => {
+      const role = localStorage.getItem('role')
+      if (store.state.isUserAdmin) return false
+      if (store.state.isUserStaff) return true
+      return role === 'Staff'
+    }
+
+    const buildStaffDefaults = () => {
+      const staff = staffList.value.slice(0, 2)
+      if (staff.length === 0) return []
+      return staff.map((s) => ({
+        staff_id: s.id,
+        cash_on_hand: 0,
+        gcash: 0
+      }))
+    }
+
+    const ensureNewRowStaffLength = () => {
+      while (newRow.value.staff_cash_entries.length < 2) {
+        newRow.value.staff_cash_entries.push({
+          staff_id: staffList.value[newRow.value.staff_cash_entries.length]?.id || null,
+          cash_on_hand: 0,
+          gcash: 0
+        })
+      }
+    }
+
+    const newRowStaff = (idx) => {
+      if (!newRow.value.staff_cash_entries[idx]) {
+        newRow.value.staff_cash_entries[idx] = {
+          staff_id: staffList.value[idx]?.id || null,
+          cash_on_hand: 0,
+          gcash: 0
+        }
+      }
+      return newRow.value.staff_cash_entries[idx]
+    }
+
+    const startAddRow = async () => {
+      if (addingRow.value) return
+      editingId.value = null
+      editingEntry.value = null
+      addingRow.value = true
+      await fetchDailySales() // always refresh to use latest records before prefilling
+      newRow.value = {
+        record_date: new Date().toISOString().split('T')[0],
+        total_sales: 0,
+        total_cash_on_hand: 0,
+        total_gcash: 0,
+        senior_discount: 0,
+        expense: 0,
+        pos_cash_on_hand: 0,
+        actual_cash_on_hand: 0,
+        cash_goal: 0,
+        cash_needed_for_goal: 0,
+        staff_cash_entries: []
+      }
+      ensureNewRowStaffLength()
+      await prefillRowFromDate(newRow.value.record_date)
+      updateNewRowTotals()
+    }
+
+    const saveRow = async () => {
+      saving.value = true
+      const token = localStorage.getItem('token')
+      const payload = { ...newRow.value }
+      updateNewRowTotals()
+      payload.cash_needed_for_goal = calcSalesNeeded(newRow.value)
+      payload.staff_cash_entries = (payload.staff_cash_entries || []).map((s, idx) => ({
+        staff_id: s.staff_id ?? staffList.value[idx]?.id ?? null,
+        cash_on_hand: s.cash_on_hand || 0,
+        gcash: s.gcash || 0
+      }))
+      payload.staff_cash_entries = (payload.staff_cash_entries || []).filter((s) => s.staff_id)
+      const { error } = await addDailySales(payload, token)
+      saving.value = false
+      if (error.value === null) {
+        addingRow.value = false
+        await fetchDailySales()
+      }
+    }
+
+    const cancelRow = () => {
+      addingRow.value = false
+      editingId.value = null
+      editingEntry.value = null
+    }
+
+    const dateKey = (val) => {
+      if (!val) return ''
+      return new Date(val).toISOString().split('T')[0]
+    }
+
+    const prefillRowFromDate = async (dateStr, targetRow = newRow.value) => {
+      const key = dateKey(dateStr)
+      if (!key) return
+
+      const match = dailySales.value.find((e) => dateKey(e.record_date) === key)
+      const salesMetrics = await fetchSalesMetrics(key)
+      if (!match && !salesMetrics) return
+
+      const staffEntries =
+        (match?.staffCashEntries || match?.staff_cash_entries || []).slice(0, 2).map((entry) => ({
+          staff_id: entry.staff_id,
+          cash_on_hand: entry.cash_on_hand || 0,
+          gcash: entry.gcash || 0
+        })) || []
+
+      if (staffEntries.length === 0 && salesMetrics?.staffEntries) {
+        staffEntries.push(
+          ...salesMetrics.staffEntries.slice(0, 2).map((e) => ({
+            staff_id: e.staff_id,
+            cash_on_hand: e.cash_on_hand || 0,
+            gcash: e.gcash || 0
+          }))
+        )
+      }
+
+      Object.assign(targetRow, {
+        record_date: key,
+        total_sales: salesMetrics?.total_sales ?? match?.total_sales ?? 0,
+        total_cash_on_hand: salesMetrics?.total_cash_on_hand ?? match?.total_cash_on_hand ?? 0,
+        total_gcash: salesMetrics?.total_gcash ?? match?.total_gcash ?? 0,
+        senior_discount: salesMetrics?.senior_discount ?? match?.senior_discount ?? 0,
+        expense: match?.expense ?? 0,
+        pos_cash_on_hand: salesMetrics?.pos_cash_on_hand ?? match?.pos_cash_on_hand ?? 0,
+        actual_cash_on_hand: match?.actual_cash_on_hand ?? 0,
+        cash_goal: match?.cash_goal ?? 0,
+        cash_needed_for_goal: match?.cash_needed_for_goal ?? 0,
+        staff_cash_entries: staffEntries,
+        staffCashEntries: staffEntries
+      })
+
+      while (targetRow.staff_cash_entries.length < 2) {
+        targetRow.staff_cash_entries.push({
+          staff_id: staffList.value[targetRow.staff_cash_entries.length]?.id || null,
+          cash_on_hand: 0,
+          gcash: 0
+        })
+      }
+      while ((targetRow.staffCashEntries || []).length < 2) {
+        targetRow.staffCashEntries.push({
+          staff_id: staffList.value[(targetRow.staffCashEntries || []).length]?.id || null,
+          cash_on_hand: 0,
+          gcash: 0
+        })
+      }
+
+      if (targetRow === newRow.value) {
+        ensureNewRowStaffLength()
+        updateNewRowTotals()
+      } else if (targetRow === editingEntry.value) {
+        updateEditTotals()
+      }
+    }
+
+    const formatDate = (d) => {
+      if (!d) return ''
+      return new Date(d).toLocaleDateString()
+    }
+
+    const formatNumber = (n) => {
+      const num = Number(n) || 0
+      return num.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })
+    }
+
+    const staffField = (entry, idx, key) => {
+      const list = entry.staffCashEntries || []
+      const item = list[idx]
+      if (!item) return 0
+      return item[key] || 0
+    }
+
+    const totalCoh = (entry) => {
+      const list = entry.staffCashEntries || entry.staff_cash_entries || []
+      return list.reduce((sum, s) => sum + (Number(s.cash_on_hand) || 0), 0)
+    }
+
+    const totalGcash = (entry) => {
+      const list = entry.staffCashEntries || entry.staff_cash_entries || []
+      return list.reduce((sum, s) => sum + (Number(s.gcash) || 0), 0)
+    }
+
+    const calcTotalSales = (entry) => {
+      const totalG = totalGcash(entry)
+      const totalC = totalCoh(entry)
+      const sd = Number(entry.senior_discount) || 0
+      const exp = Number(entry.expense) || 0
+      return totalG + totalC + sd + exp
+    }
+
+    const getPreviousNeed = (dateStr) => {
+      const key = dateKey(dateStr)
+      if (!key) return 0
+      const target = new Date(key)
+      const prevEntry = dailySales.value
+        .filter((e) => {
+          const d = new Date(e.record_date)
+          return d < target
+        })
+        .sort((a, b) => new Date(b.record_date) - new Date(a.record_date))[0]
+      return Number(prevEntry?.cash_needed_for_goal) || 0
+    }
+
+    const calcSalesNeeded = (entry) => {
+      const pos = Number(entry.total_sales) || 0
+      const prevNeed = getPreviousNeed(entry.record_date)
+      return (salesGoal.value - pos) + prevNeed
+    }
+
+    const formatDay = (d) => {
+      if (!d) return ''
+      return new Date(d).toLocaleDateString(undefined, { weekday: 'short' })
+    }
+
+    const cashShort = (entry) => {
+      const goal = Number(entry.cash_goal) || 0
+      const actual = Number(entry.actual_cash_on_hand) || 0
+      return goal - actual
+    }
+
+    const isInRange = (entryDate) => {
+      if (viewMode.value === 'all') return true
+      const d = new Date(entryDate)
+      const base = new Date(baseDate.value)
+      base.setHours(0, 0, 0, 0)
+
+      if (viewMode.value === 'daily') {
+        return dateKey(d) === dateKey(base)
+      }
+      if (viewMode.value === 'weekly') {
+        const start = new Date(base)
+        start.setDate(base.getDate() - base.getDay())
+        start.setHours(0, 0, 0, 0)
+        const end = new Date(start)
+        end.setDate(start.getDate() + 6)
+        end.setHours(23, 59, 59, 999)
+        return d >= start && d <= end
+      }
+      if (viewMode.value === 'monthly') {
+        const start = new Date(base.getFullYear(), base.getMonth(), 1)
+        const end = new Date(base.getFullYear(), base.getMonth() + 1, 0)
+        end.setHours(23, 59, 59, 999)
+        return d >= start && d <= end
+      }
+      return true
+    }
+
+    const filteredSales = computed(() => {
+      let data = dailySales.value || []
+      data = data.filter((entry) => isInRange(entry.record_date))
+      return data
+    })
+
+    const paginatedSales = computed(() => {
+      const start = (currentPage.value - 1) * itemsPerPage.value
+      const end = start + itemsPerPage.value
+      return filteredSales.value.slice(start, end)
+    })
+
+    const totalColumn = (key) => {
+      const sum = filteredSales.value.reduce((acc, entry) => {
+        switch (key) {
+          case 'staff_coh_0':
+            return acc + (Number(staffField(entry, 0, 'cash_on_hand')) || 0)
+          case 'staff_coh_1':
+            return acc + (Number(staffField(entry, 1, 'cash_on_hand')) || 0)
+          case 'staff_gcash_0':
+            return acc + (Number(staffField(entry, 0, 'gcash')) || 0)
+          case 'staff_gcash_1':
+            return acc + (Number(staffField(entry, 1, 'gcash')) || 0)
+          case 'senior_discount':
+            return acc + (Number(entry.senior_discount) || 0)
+          case 'expense':
+            return acc + (Number(entry.expense) || 0)
+          case 'total_gcash':
+            return acc + (Number(totalGcash(entry)) || 0)
+          case 'total_coh':
+            return acc + (Number(totalCoh(entry)) || 0)
+          case 'total_sales':
+            return acc + (Number(calcTotalSales(entry)) || 0)
+          case 'pos_cash_on_hand':
+            return acc + (Number(entry.pos_cash_on_hand) || 0)
+          case 'actual_cash_on_hand':
+            return acc + (Number(entry.actual_cash_on_hand) || 0)
+          case 'kulang_remit':
+            return acc + (Number(entry.total_cash_on_hand - entry.actual_cash_on_hand) || 0)
+          case 'short':
+            return acc + (Number(entry.total_sales - entry.pos_cash_on_hand) || 0)
+          case 'sales_needed':
+            return acc + (Number(calcSalesNeeded(entry)) || 0)
+          default:
+            return acc
+        }
+      }, 0)
+      return sum
+    }
+
+    const shortfallClass = (entry) => {
+      const val = cashShort(entry)
+      return val > 0 ? 'text-danger fw-bold' : 'text-muted'
+    }
+
+    const staffName = (staffId) => {
+      const staff = staffList.value.find((s) => s.id === staffId)
+      return staff?.full_name
+    }
+
+    const staffLabels = computed(() => {
+      // Prefer the current staff list (first two staff) so newly added staff show up immediately
+      const base = staffList.value.slice(0, 2)
+      const namesFromList = base.map((s, idx) => s.full_name || `Staff ${idx + 1}`)
+
+      if (namesFromList.length === 2) return namesFromList
+
+      // Fallback to any entry that has staff cash entries
+      const fallbackEntry = dailySales.value.find(
+        (e) => Array.isArray(e.staffCashEntries) && e.staffCashEntries.length
+      )
+      const names = namesFromList.slice()
+      if (fallbackEntry) {
+        fallbackEntry.staffCashEntries.slice(0, 2).forEach((entry, idx) => {
+          names[idx] = names[idx] || staffName(entry.staff_id) || `Staff ${idx + 1}`
+        })
+      }
+
+      while (names.length < 2) {
+        names.push(`Staff ${names.length + 1}`)
+      }
+      return names
+    })
+
+    const updateNewRowTotals = () => {
+      ensureNewRowStaffLength()
+      newRow.value.total_gcash = totalGcash(newRow.value)
+      newRow.value.total_cash_on_hand = totalCoh(newRow.value)
+      newRow.value.total_sales = calcTotalSales(newRow.value)
+      newRow.value.cash_needed_for_goal = calcSalesNeeded(newRow.value)
+    }
+
+    const startEdit = async (entry) => {
+      // Refresh from DB to ensure we edit latest data
+      await fetchDailySales()
+      const fresh = dailySales.value.find((e) => e.id === entry.id) || entry
+      editingId.value = fresh.id
+      editingEntry.value = JSON.parse(JSON.stringify(fresh))
+      if (!editingEntry.value.staffCashEntries) {
+        editingEntry.value.staffCashEntries = editingEntry.value.staff_cash_entries || []
+      }
+      editingEntry.value.record_date = dateKey(editingEntry.value.record_date)
+      while (editingEntry.value.staffCashEntries.length < 2) {
+        editingEntry.value.staffCashEntries.push({
+          staff_id: staffList.value[editingEntry.value.staffCashEntries.length]?.id || null,
+          cash_on_hand: 0,
+          gcash: 0
+        })
+      }
+      updateEditTotals()
+    }
+
+    const editingStaff = (idx) => {
+      if (!editingEntry.value) return { cash_on_hand: 0, gcash: 0 }
+      if (!editingEntry.value.staffCashEntries) {
+        editingEntry.value.staffCashEntries = []
+      }
+      while (editingEntry.value.staffCashEntries.length <= idx) {
+        editingEntry.value.staffCashEntries.push({
+          staff_id: staffList.value[editingEntry.value.staffCashEntries.length]?.id || null,
+          cash_on_hand: 0,
+          gcash: 0
+        })
+      }
+      return editingEntry.value.staffCashEntries[idx]
+    }
+
+    const updateEditTotals = () => {
+      if (!editingEntry.value) return
+      const wrap = { staffCashEntries: editingEntry.value.staffCashEntries }
+      editingEntry.value.total_gcash = totalGcash(wrap)
+      editingEntry.value.total_cash_on_hand = totalCoh(wrap)
+      editingEntry.value.total_sales = calcTotalSales(editingEntry.value)
+      editingEntry.value.cash_needed_for_goal = calcSalesNeeded(editingEntry.value)
+    }
+
+    const saveEdit = async () => {
+      if (!editingEntry.value) return
+      // Recompute derived totals before saving
+      updateEditTotals()
+      saving.value = true
+      const token = localStorage.getItem('token')
+      const payload = {
+        record_date: editingEntry.value.record_date,
+        total_sales: editingEntry.value.total_sales,
+        total_cash_on_hand: editingEntry.value.total_cash_on_hand,
+        total_gcash: editingEntry.value.total_gcash,
+        senior_discount: editingEntry.value.senior_discount,
+        expense: editingEntry.value.expense,
+        pos_cash_on_hand: editingEntry.value.pos_cash_on_hand,
+        actual_cash_on_hand: editingEntry.value.actual_cash_on_hand,
+        cash_goal: editingEntry.value.cash_goal,
+        cash_needed_for_goal: calcSalesNeeded(editingEntry.value),
+        staff_cash_entries: editingEntry.value.staffCashEntries.map((s) => ({
+          staff_id: s.staff_id,
+          cash_on_hand: s.cash_on_hand || 0,
+          gcash: s.gcash || 0
+        }))
+      }
+      const { error } = await updateDailySales(editingId.value, payload, token)
+      saving.value = false
+      if (error.value === null) {
+        editingId.value = null
+        editingEntry.value = null
+        await fetchDailySales()
+      }
+    }
+
+    const cancelEdit = () => {
+      editingId.value = null
+      editingEntry.value = null
+    }
+
+    const deleteEntry = async (id) => {
+      const token = localStorage.getItem('token')
+      const { error } = await deleteDailySales(id, token)
+      if (error.value === null) {
+        await fetchDailySales()
+      }
+    }
+
+    onBeforeMount(async () => {
+      isStaffOnly.value = resolveRole()
+      await fetchStaff()
+      await fetchSettings()
+      await fetchDailySales()
+    })
+
+    watch(
+      () => newRow.value.record_date,
+      async (val) => {
+        if (addingRow.value) {
+          if (!dailySalesLoaded.value) {
+            await fetchDailySales()
+          }
+          await prefillRowFromDate(val)
+        }
+      }
+    )
+
+    watch(
+      () => editingEntry.value?.record_date,
+      async (val) => {
+        if (editingId.value && editingEntry.value) {
+          if (!dailySalesLoaded.value) {
+            await fetchDailySales()
+          }
+          await prefillRowFromDate(val, editingEntry.value)
+        }
+      }
+    )
+
+    return {
+      dailySales,
+      staffList,
+      loading,
+      saving,
+      addingRow,
+      newRow,
+      startAddRow,
+      saveRow,
+      cancelRow,
+      formatDate,
+      formatNumber,
+      staffField,
+      staffName,
+      formatDay,
+      cashShort,
+      shortfallClass,
+      staffLabels,
+      totalCoh,
+      totalGcash,
+      updateNewRowTotals,
+      isStaffOnly,
+      startEdit,
+      editingId,
+      editingEntry,
+      saveEdit,
+      cancelEdit,
+      deleteEntry,
+      newRowStaff,
+      editingStaff,
+      calcTotalSales,
+      salesGoal,
+      calcSalesNeeded,
+      totalColumn,
+      viewMode,
+      baseDateInput,
+      searchQuery,
+      itemsPerPage,
+      currentPage,
+      filteredSales,
+      paginatedSales,
+      totalColumn
+    }
+  }
+}
+</script>
+
+<style scoped>
+.page {
+  padding: 24px;
+  min-height: 100vh;
+  background: #f8fafc;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.form-card,
+.table-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.daily-table thead th {
+  background: #2f5a4c;
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.daily-table tbody tr:nth-child(odd) {
+  background: #f8fbf9;
+}
+
+.daily-table tbody tr:nth-child(even) {
+  background: #eef5f1;
+}
+
+.daily-table td,
+.daily-table th {
+  vertical-align: middle;
+  font-size: 13px;
+}
+
+.highlight {
+  background: #e0e0e0;
+  font-weight: 700;
+}
+
+.sales-needed-value {
+  background: #eef2f7;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-right: 6px;
+}
+
+.sales-needed-icon {
+  background: #f5f7fb;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-left: 4px;
+  font-size: 13px;
+}
+
+.sales-needed-icon.edit {
+  color: #0d6efd;
+}
+
+.sales-needed-icon.delete {
+  color: #dc3545;
+}
+
+.staff-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.staff-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 10px;
+  background: #fdfdfd;
+}
+
+.staff-pill {
+  background: #f1f5f9;
+  border-radius: 6px;
+  padding: 6px 8px;
+  margin-bottom: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+</style>

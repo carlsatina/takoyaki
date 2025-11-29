@@ -18,6 +18,7 @@ model UserInfo {
   is_admin    Boolean   @default(false)
   role        String    @default("Guest")
   Sales       Sale[]
+  DailySalesStaffCash DailySalesStaffCash[]
 
   @@map("user_info")
 }
@@ -177,4 +178,43 @@ model Packaging {
   productPackagings ProductPackaging[]
 
   @@map("packaging")
+}
+
+model DailySales {
+  id                     Int       @id @default(autoincrement())
+  record_date            DateTime  @default(now())
+  expense                Float     @default(0)
+  total_cash_on_hand     Float     @default(0)
+  total_gcash            Float     @default(0)
+  total_sales            Float     @default(0)
+  senior_discount        Float     @default(0)
+  pos_cash_on_hand       Float     @default(0)
+  actual_cash_on_hand    Float     @default(0)
+  cash_goal              Float     @default(0)
+  cash_needed_for_goal   Float     @default(0)
+  staffCashEntries       DailySalesStaffCash[]
+
+  @@map("daily_sales")
+}
+
+model DailySalesStaffCash {
+  id              Int       @id @default(autoincrement())
+  daily_sales     DailySales @relation(fields: [daily_sales_id], references: [id], onDelete: Cascade)
+  daily_sales_id  Int
+  staff           UserInfo   @relation(fields: [staff_id], references: [id])
+  staff_id        Int
+  cash_on_hand    Float      @default(0)
+  gcash           Float      @default(0)
+
+  @@map("daily_sales_staff_cash")
+}
+
+model Settings {
+  id                Int      @id @default(autoincrement())
+  daily_sales_goal  Float    @default(0)
+  monthly_sales_goal Float   @default(0)
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+
+  @@map("settings")
 }
