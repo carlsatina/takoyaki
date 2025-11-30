@@ -172,6 +172,7 @@ import getAllAccounts from '@/composables/auth/getAllAccounts'
 import getSalesReport from '@/composables/reports/getSalesReport'
 import getSettings from '@/composables/settings/getSettings'
 import store from '@/store'
+import getProfile from '@/composables/getProfile'
 
 export default {
   name: 'DailySalesWeb',
@@ -192,6 +193,7 @@ export default {
     const editingId = ref(null)
     const editingEntry = ref(null)
     const isStaffOnly = ref(false)
+    const userToken = localStorage.getItem('token')
 
     const newRow = ref({
       record_date: new Date().toISOString().split('T')[0],
@@ -709,10 +711,15 @@ export default {
     }
 
     onBeforeMount(async () => {
-      isStaffOnly.value = resolveRole()
-      await fetchStaff()
-      await fetchSettings()
-      await fetchDailySales()
+        if (!store.state.isUserLoggedIn) {
+            router.push('/login')
+        }
+        loading.value = true
+        isStaffOnly.value = resolveRole()
+        await fetchStaff()
+        await fetchSettings()
+        await fetchDailySales()
+        loading.value = false
     })
 
     watch(

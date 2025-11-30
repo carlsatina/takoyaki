@@ -5,157 +5,255 @@
         <mdicon name="calendar-range" size="28" />
         <div>
           <h5 class="mb-0">Daily Sales</h5>
-          <small class="text-muted">Review per-day totals and staff cash entries</small>
+          <small class="text-muted">touch-friendly</small>
         </div>
       </div>
-      <button v-if="!isStaffOnly" class="btn btn-primary" @click="startAddRow" :disabled="addingRow">
+      <button
+        v-if="!isStaffOnly"
+        class="btn btn-primary"
+        @click="startAddRow"
+        :disabled="addingRow"
+      >
         Add Entry
       </button>
     </div>
 
-    <div class="table-card shadow-sm">
-      <div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
-        <div class="d-flex align-items-center gap-2 flex-wrap">
-          <label class="form-label mb-0 small text-muted">View</label>
-          <select class="form-select form-select-sm" style="width: 120px" v-model="viewMode">
-            <option value="all">All</option>
-            <option value="daily">Daily</option>
-            <option value="weekly">Weekly</option>
-            <option value="monthly">Monthly</option>
-          </select>
-          <label class="form-label mb-0 small text-muted">Show</label>
-          <select class="form-select form-select-sm" style="width: 80px" v-model.number="itemsPerPage">
-            <option :value="5">5</option>
-            <option :value="10">10</option>
-            <option :value="25">25</option>
-            <option :value="50">50</option>
-          </select>
+    <div class="filter-card shadow-sm">
+      <div class="date-nav">
+        <button class="nav-btn" @click="shiftDate(-1)">
+          <mdicon name="chevron-left" size="20" />
+        </button>
+        <div class="date-display">
+          <mdicon name="calendar-month" size="18" class="text-primary" />
+          <input type="date" class="date-input" v-model="baseDateInput" />
         </div>
-        <small class="text-muted">{{ filteredSales.length }} records</small>
+        <button class="nav-btn" @click="shiftDate(1)">
+          <mdicon name="chevron-right" size="20" />
+        </button>
       </div>
-      <div class="table-responsive">
-        <table class="table table-sm align-middle daily-table">
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th>COH ({{ staffLabels[0] }})</th>
-              <th>COH ({{ staffLabels[1] }})</th>
-              <th>GCash ({{ staffLabels[0] }})</th>
-              <th>GCash ({{ staffLabels[1] }})</th>
-              <th v-if="!isStaffOnly">Senior</th>
-              <th>Expense</th>
-              <th v-if="!isStaffOnly">Total GCash</th>
-              <th v-if="!isStaffOnly">Total COH</th>
-              <th v-if="!isStaffOnly" class="highlight">Total Sales</th>
-              <th v-if="!isStaffOnly" class="highlight">POS</th>
-              <th v-if="!isStaffOnly">Actual COH</th>
-              <th v-if="!isStaffOnly">Kulang Remit</th>
-              <th v-if="!isStaffOnly">Short if (-)</th>
-              <th v-if="!isStaffOnly"class="text-center">Sales Needed</th>
-              <th class="text-center">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-if="addingRow" class="table-warning">
-              <td><input type="date" class="form-control form-control-sm" v-model="newRow.record_date" :disabled="isStaffOnly" /></td>
-              <td><input type="number" class="form-control form-control-sm" v-model.number="newRowStaff(0).cash_on_hand" @input="updateNewRowTotals" /></td>
-              <td><input type="number" class="form-control form-control-sm" v-model.number="newRowStaff(1).cash_on_hand" @input="updateNewRowTotals" /></td>
-              <td><input type="number" class="form-control form-control-sm" v-model.number="newRowStaff(0).gcash" @input="updateNewRowTotals" /></td>
-              <td><input type="number" class="form-control form-control-sm" v-model.number="newRowStaff(1).gcash" @input="updateNewRowTotals" /></td>
-              <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" v-model.number="newRow.senior_discount" disabled/></td>
-              <td><input type="number" class="form-control form-control-sm" v-model.number="newRow.expense" /></td>
-              <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" :value="totalGcash(newRow)" disabled /></td>
-              <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" :value="totalCoh(newRow)" disabled /></td>
-              <td v-if="!isStaffOnly" class="highlight"><input type="number" class="form-control form-control-sm" :value="calcTotalSales(newRow)" disabled /></td>
-              <td v-if="!isStaffOnly" class="highlight"><input type="number" class="form-control form-control-sm" v-model.number="newRow.pos_cash_on_hand" disabled/></td>
-              <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" v-model.number="newRow.actual_cash_on_hand" /></td>
-              <td v-if="!isStaffOnly">-</td>
-              <td v-if="!isStaffOnly">-</td>
-              <td v-if="!isStaffOnly" class="text-center">
-                <span class="sales-needed-value">{{ formatNumber(calcSalesNeeded(newRow)) }}</span>
-              </td>
-              <td class="text-center">
-                <div class="btn-group btn-group-sm">
-                  <button class="btn btn-success" @click="saveRow" :disabled="saving">Save</button>
-                  <button class="btn btn-outline-secondary" @click="cancelRow" :disabled="saving">Cancel</button>
+    </div>
+
+    <div v-if="addingRow" class="form-card shadow-sm">
+      <div class="form-header">
+        <div class="d-flex align-items-center gap-2">
+          <mdicon name="plus" size="20" />
+          <strong>New Daily Entry</strong>
+        </div>
+        <button class="btn btn-link text-secondary p-0" @click="cancelRow" :disabled="saving">Cancel</button>
+      </div>
+      <div class="row g-2">
+        <div class="col-6">
+          <label class="form-label small">Date</label>
+          <input type="date" class="form-control form-control-sm" v-model="newRow.record_date" :disabled="isStaffOnly" />
+        </div>
+        <div class="col-6">
+          <label class="form-label small">Expense</label>
+          <input type="number" class="form-control form-control-sm" v-model.number="newRow.expense" />
+        </div>
+        <div class="col-6" v-if="!isStaffOnly">
+          <label class="form-label small">Senior Discount</label>
+          <input type="number" class="form-control form-control-sm" v-model.number="newRow.senior_discount" disabled />
+        </div>
+        <div class="col-6" v-if="!isStaffOnly">
+          <label class="form-label small">Actual COH</label>
+          <input type="number" class="form-control form-control-sm" v-model.number="newRow.actual_cash_on_hand" />
+        </div>
+      </div>
+      <div class="staff-inputs">
+        <div class="staff-input" v-for="idx in 2" :key="'new-'+idx">
+          <div class="d-flex justify-content-between align-items-center">
+            <div class="fw-semibold">{{ staffLabels[idx-1] }}</div>
+          </div>
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="form-label small mb-1">Cash on Hand</label>
+              <input type="number" class="form-control form-control-sm" v-model.number="newRowStaff(idx-1).cash_on_hand" @input="updateNewRowTotals" />
+            </div>
+            <div class="col-6">
+              <label class="form-label small mb-1">GCash</label>
+              <input type="number" class="form-control form-control-sm" v-model.number="newRowStaff(idx-1).gcash" @input="updateNewRowTotals" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="readouts">
+        <div>
+          <span class="label">Total GCash</span>
+          <span class="value">{{ formatNumber(totalGcash(newRow)) }}</span>
+        </div>
+        <div>
+          <span class="label">Total COH</span>
+          <span class="value">{{ formatNumber(totalCoh(newRow)) }}</span>
+        </div>
+        <div>
+          <span class="label">Sales Needed</span>
+          <span class="value text-primary">{{ formatNumber(calcSalesNeeded(newRow)) }}</span>
+        </div>
+      </div>
+      <div class="d-flex justify-content-end gap-2 mt-2">
+        <button class="btn btn-outline-secondary btn-sm" @click="cancelRow" :disabled="saving">Discard</button>
+        <button class="btn btn-success btn-sm" @click="saveRow" :disabled="saving">Save Entry</button>
+      </div>
+    </div>
+
+    <div v-if="loading" class="text-center text-muted py-4">Loading daily sales…</div>
+    <div v-else>
+      <div v-if="filteredSales.length === 0" class="empty-state">
+        <mdicon name="clipboard-text" size="36" class="text-muted" />
+        <p class="text-muted mb-0">No daily sales entries yet.</p>
+      </div>
+
+      <div v-for="entry in paginatedSales" :key="entry.id" class="entry-wrapper">
+        <div v-if="editingId === entry.id && editingEntry" class="form-card shadow-sm">
+          <div class="form-header">
+            <div class="d-flex align-items-center gap-2">
+              <mdicon name="pencil" size="20" />
+              <strong>Edit {{ formatDate(editingEntry.record_date) }}</strong>
+            </div>
+            <button class="btn btn-link text-secondary p-0" @click="cancelEdit" :disabled="saving">Cancel</button>
+          </div>
+          <div class="row g-2">
+            <div class="col-6">
+              <label class="form-label small">Date</label>
+              <input type="date" class="form-control form-control-sm" v-model="editingEntry.record_date" :disabled="isStaffOnly" />
+            </div>
+            <div class="col-6">
+              <label class="form-label small">Expense</label>
+              <input type="number" class="form-control form-control-sm" v-model.number="editingEntry.expense" />
+            </div>
+            <div class="col-6" v-if="!isStaffOnly">
+              <label class="form-label small">Senior Discount</label>
+              <input type="number" class="form-control form-control-sm" v-model.number="editingEntry.senior_discount" disabled />
+            </div>
+            <div class="col-6" v-if="!isStaffOnly">
+              <label class="form-label small">Actual COH</label>
+              <input type="number" class="form-control form-control-sm" v-model.number="editingEntry.actual_cash_on_hand" />
+            </div>
+          </div>
+          <div class="staff-inputs">
+            <div class="staff-input" v-for="idx in 2" :key="'edit-'+idx">
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="fw-semibold">{{ staffLabels[idx-1] }}</div>
+              </div>
+              <div class="row g-2">
+                <div class="col-6">
+                  <label class="form-label small mb-1">Cash on Hand</label>
+                  <input type="number" class="form-control form-control-sm" v-model.number="editingStaff(idx-1).cash_on_hand" @input="updateEditTotals" />
                 </div>
-              </td>
-            </tr>
-            <tr v-for="entry in paginatedSales" :key="entry.id">
-              <template v-if="editingId === entry.id && editingEntry">
-                <td><input type="date" class="form-control form-control-sm" v-model="editingEntry.record_date" :disabled="isStaffOnly" /></td>
-                <td><input type="number" class="form-control form-control-sm" v-model.number="editingStaff(0).cash_on_hand" @input="updateEditTotals" /></td>
-                <td><input type="number" class="form-control form-control-sm" v-model.number="editingStaff(1).cash_on_hand" @input="updateEditTotals" /></td>
-                <td><input type="number" class="form-control form-control-sm" v-model.number="editingStaff(0).gcash" @input="updateEditTotals" /></td>
-                <td><input type="number" class="form-control form-control-sm" v-model.number="editingStaff(1).gcash" @input="updateEditTotals" /></td>
-                <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" v-model.number="editingEntry.senior_discount" disabled/></td>
-                <td><input type="number" class="form-control form-control-sm" v-model.number="editingEntry.expense" /></td>
-                <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" :value="totalGcash(editingEntry)" disabled /></td>
-                <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" :value="totalCoh(editingEntry)" disabled /></td>
-                <td v-if="!isStaffOnly" class="highlight"><input type="number" class="form-control form-control-sm" :value="calcTotalSales(editingEntry)" disabled /></td>
-                <td v-if="!isStaffOnly" class="highlight"><input type="number" class="form-control form-control-sm" v-model.number="editingEntry.pos_cash_on_hand" disabled/></td>
-                <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" v-model.number="editingEntry.actual_cash_on_hand" /></td>
-                <td v-if="!isStaffOnly">{{ formatNumber(editingEntry.total_cash_on_hand - editingEntry.actual_cash_on_hand) }}</td>
-                <td v-if="!isStaffOnly">{{ formatNumber(editingEntry.total_sales - editingEntry.pos_cash_on_hand) }}</td>
-                <td v-if="!isStaffOnly" class="text-center">
-                  <span class="sales-needed-value">{{ formatNumber(calcSalesNeeded(editingEntry)) }}</span>
-                </td>
-                <td class="text-center">
-                  <div class="btn-group btn-group-sm">
-                    <button class="btn btn-success" @click="saveEdit" :disabled="saving">Save</button>
-                    <button class="btn btn-outline-secondary" @click="cancelEdit" :disabled="saving">Cancel</button>
-                  </div>
-                </td>
-              </template>
-              <template v-else>
-                <td>{{ formatDate(entry.record_date) }} ({{ formatDay(entry.record_date) }})</td>
-                <td>{{ formatNumber(staffField(entry, 0, 'cash_on_hand')) }}</td>
-                <td>{{ formatNumber(staffField(entry, 1, 'cash_on_hand')) }}</td>
-                <td>{{ formatNumber(staffField(entry, 0, 'gcash')) }}</td>
-                <td>{{ formatNumber(staffField(entry, 1, 'gcash')) }}</td>
-                <td v-if="!isStaffOnly">{{ formatNumber(entry.senior_discount) }}</td>
-                <td>{{ formatNumber(entry.expense) }}</td>
-                <td v-if="!isStaffOnly">{{ formatNumber(totalGcash(entry)) }}</td>
-                <td v-if="!isStaffOnly">{{ formatNumber(totalCoh(entry)) }}</td>
-                <td v-if="!isStaffOnly" class="highlight">{{ formatNumber(calcTotalSales(entry)) }}</td>
-                <td v-if="!isStaffOnly" class="highlight">{{ formatNumber(entry.pos_cash_on_hand) }}</td>
-                <td v-if="!isStaffOnly">{{ formatNumber(entry.actual_cash_on_hand) }}</td>
-                <td v-if="!isStaffOnly">{{ entry.total_cash_on_hand - entry.actual_cash_on_hand }}</td> <!-- kulang remit -->
-                <td v-if="!isStaffOnly">{{ entry.total_sales - entry.pos_cash_on_hand }}</td> <!-- Short if (-) -->
-                <td v-if="!isStaffOnly" class="text-center">
-                  <span class="sales-needed-value">{{ formatNumber(calcSalesNeeded(entry)) }}</span>
-                </td>
-                <td class="text-center">
-                  <div class="btn-group btn-group-sm">
-                    <button class="btn btn-outline-primary" @click="startEdit(entry)">✏️</button>
-                    <button v-if="!isStaffOnly" class="btn btn-outline-danger" @click="deleteEntry(entry.id)">✖️</button>
-                  </div>
-                </td>
-              </template>
-            </tr>
-            <tr v-if="filteredSales.length === 0">
-              <td colspan="18" class="text-center text-muted py-4">No daily sales entries yet.</td>
-            </tr>
-            <tr v-else class="table-secondary fw-bold" v-if="!isStaffOnly">
-              <td>Total</td>
-              <td>{{ formatNumber(totalColumn('staff_coh_0')) }}</td>
-              <td>{{ formatNumber(totalColumn('staff_coh_1')) }}</td>
-              <td>{{ formatNumber(totalColumn('staff_gcash_0')) }}</td>
-              <td>{{ formatNumber(totalColumn('staff_gcash_1')) }}</td>
-              <td v-if="!isStaffOnly">{{ formatNumber(totalColumn('senior_discount')) }}</td>
-              <td>{{ formatNumber(totalColumn('expense')) }}</td>
-              <td v-if="!isStaffOnly">{{ formatNumber(totalColumn('total_gcash')) }}</td>
-              <td v-if="!isStaffOnly">{{ formatNumber(totalColumn('total_coh')) }}</td>
-              <td v-if="!isStaffOnly">{{ formatNumber(totalColumn('total_sales')) }}</td>
-              <td v-if="!isStaffOnly">{{ formatNumber(totalColumn('pos_cash_on_hand')) }}</td>
-              <td v-if="!isStaffOnly">{{ formatNumber(totalColumn('actual_cash_on_hand')) }}</td>
-              <td v-if="!isStaffOnly"></td>
-              <td v-if="!isStaffOnly"></td>
-              <td></td>
-              <td></td>
-            </tr>
-          </tbody>
-        </table>
+                <div class="col-6">
+                  <label class="form-label small mb-1">GCash</label>
+                  <input type="number" class="form-control form-control-sm" v-model.number="editingStaff(idx-1).gcash" @input="updateEditTotals" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="readouts">
+            <div>
+              <span class="label">Total GCash</span>
+              <span class="value">{{ formatNumber(totalGcash(editingEntry)) }}</span>
+            </div>
+            <div>
+              <span class="label">Total COH</span>
+              <span class="value">{{ formatNumber(totalCoh(editingEntry)) }}</span>
+            </div>
+            <div>
+              <span class="label">Sales Needed</span>
+              <span class="value text-primary">{{ formatNumber(calcSalesNeeded(editingEntry)) }}</span>
+            </div>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-2">
+            <button class="btn btn-outline-secondary btn-sm" @click="cancelEdit" :disabled="saving">Discard</button>
+            <button class="btn btn-success btn-sm" @click="saveEdit" :disabled="saving">Save Changes</button>
+          </div>
+        </div>
+
+        <div v-else class="entry-card shadow-sm">
+          <div class="entry-head">
+            <div>
+              <div class="fw-bold">{{ formatDate(entry.record_date) }}</div>
+              <small class="text-muted">{{ formatDay(entry.record_date) }}</small>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span v-if="!isStaffOnly" class="pill pill-soft">
+                Need: {{ formatNumber(calcSalesNeeded(entry)) }}
+              </span>
+              <div class="btn-group btn-group-sm">
+                <button class="btn btn-outline-primary" @click="startEdit(entry)">Edit</button>
+                <button
+                  v-if="!isStaffOnly"
+                  class="btn btn-outline-danger"
+                  @click="deleteEntry(entry.id)"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="metric-grid">
+            <div class="metric">
+              <div class="label">Expense</div>
+              <div class="value">{{ formatNumber(entry.expense) }}</div>
+            </div>
+            <div class="metric" v-if="!isStaffOnly">
+              <div class="label">Senior</div>
+              <div class="value">{{ formatNumber(entry.senior_discount) }}</div>
+            </div>
+            <div class="metric">
+              <div class="label">GCash</div>
+              <div class="value">{{ formatNumber(totalGcash(entry)) }}</div>
+            </div>
+            <div class="metric">
+              <div class="label">COH</div>
+              <div class="value">{{ formatNumber(totalCoh(entry)) }}</div>
+            </div>
+            <div class="metric" v-if="!isStaffOnly">
+              <div class="label">Total Sales</div>
+              <div class="value fw-semibold text-primary">{{ formatNumber(calcTotalSales(entry)) }}</div>
+            </div>
+            <div class="metric" v-if="!isStaffOnly">
+              <div class="label">POS COH</div>
+              <div class="value">{{ formatNumber(entry.pos_cash_on_hand) }}</div>
+            </div>
+            <div class="metric" v-if="!isStaffOnly">
+              <div class="label">Actual COH</div>
+              <div class="value">{{ formatNumber(entry.actual_cash_on_hand) }}</div>
+            </div>
+            <div class="metric" v-if="!isStaffOnly">
+              <div class="label">Kulang</div>
+              <div class="value">{{ formatNumber(entry.total_cash_on_hand - entry.actual_cash_on_hand) }}</div>
+            </div>
+            <div class="metric" v-if="!isStaffOnly">
+              <div class="label">Short</div>
+              <div class="value">{{ formatNumber(entry.total_sales - entry.pos_cash_on_hand) }}</div>
+            </div>
+          </div>
+
+          <div class="staff-pills">
+            <div class="staff-pill" v-for="idx in 2" :key="'staff-'+entry.id+'-'+idx">
+              <div class="d-flex justify-content-between align-items-center">
+                <div class="fw-semibold">{{ staffLabels[idx-1] }}</div>
+                <small class="text-muted">{{ formatDay(entry.record_date) }}</small>
+              </div>
+              <div class="d-flex justify-content-between">
+                <div class="mini-metric">
+                  <div class="label">COH</div>
+                  <div class="value">{{ formatNumber(staffField(entry, idx-1, 'cash_on_hand')) }}</div>
+                </div>
+                <div class="mini-metric">
+                  <div class="label">GCash</div>
+                  <div class="value">{{ formatNumber(staffField(entry, idx-1, 'gcash')) }}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div v-if="totalPages > 1" class="pagination-controls">
+        <button class="btn btn-outline-secondary btn-sm" :disabled="currentPage === 1" @click="prevPage">Prev</button>
+        <span class="text-muted">Page {{ currentPage }} / {{ totalPages }}</span>
+        <button class="btn btn-outline-secondary btn-sm" :disabled="currentPage === totalPages" @click="nextPage">Next</button>
       </div>
     </div>
   </div>
@@ -172,9 +270,10 @@ import getAllAccounts from '@/composables/auth/getAllAccounts'
 import getSalesReport from '@/composables/reports/getSalesReport'
 import getSettings from '@/composables/settings/getSettings'
 import store from '@/store'
+import getProfile from '@/composables/getProfile'
 
 export default {
-  name: 'DailySalesWeb',
+  name: 'DailySalesMobile',
   setup() {
     const router = useRouter()
     const salesGoal = ref(2000)
@@ -184,17 +283,25 @@ export default {
     const saving = ref(false)
     const addingRow = ref(false)
     const dailySalesLoaded = ref(false)
-    const viewMode = ref('all')
+    const viewMode = ref('daily')
     const baseDate = ref(new Date())
-    const searchQuery = ref('')
     const itemsPerPage = ref(10)
     const currentPage = ref(1)
     const editingId = ref(null)
     const editingEntry = ref(null)
     const isStaffOnly = ref(false)
+    const userToken = localStorage.getItem('token')
+
+    const todayString = () => {
+      const d = new Date()
+      const y = d.getFullYear()
+      const m = String(d.getMonth() + 1).padStart(2, '0')
+      const day = String(d.getDate()).padStart(2, '0')
+      return `${y}-${m}-${day}`
+    }
 
     const newRow = ref({
-      record_date: new Date().toISOString().split('T')[0],
+      record_date: todayString(),
       total_sales: 0,
       total_cash_on_hand: 0,
       total_gcash: 0,
@@ -243,7 +350,7 @@ export default {
     const baseDateInput = computed({
       get: () => dateKey(baseDate.value),
       set: (val) => {
-        baseDate.value = val ? new Date(val) : new Date()
+        baseDate.value = val ? new Date(`${val}T00:00:00`) : new Date()
       }
     })
 
@@ -324,7 +431,7 @@ export default {
       addingRow.value = true
       await fetchDailySales() // always refresh to use latest records before prefilling
       newRow.value = {
-        record_date: new Date().toISOString().split('T')[0],
+        record_date: todayString(),
         total_sales: 0,
         total_cash_on_hand: 0,
         total_gcash: 0,
@@ -369,7 +476,11 @@ export default {
 
     const dateKey = (val) => {
       if (!val) return ''
-      return new Date(val).toISOString().split('T')[0]
+      const d = new Date(val)
+      const year = d.getFullYear()
+      const month = String(d.getMonth() + 1).padStart(2, '0')
+      const day = String(d.getDate()).padStart(2, '0')
+      return `${year}-${month}-${day}`
     }
 
     const prefillRowFromDate = async (dateStr, targetRow = newRow.value) => {
@@ -533,6 +644,11 @@ export default {
       return data
     })
 
+    const totalPages = computed(() => {
+      const total = Math.ceil(filteredSales.value.length / itemsPerPage.value) || 1
+      return Math.max(total, 1)
+    })
+
     const paginatedSales = computed(() => {
       const start = (currentPage.value - 1) * itemsPerPage.value
       const end = start + itemsPerPage.value
@@ -577,6 +693,12 @@ export default {
       return sum
     }
 
+    const shiftDate = (days) => {
+      const next = new Date(baseDate.value)
+      next.setDate(next.getDate() + days)
+      baseDate.value = next
+    }
+
     const shortfallClass = (entry) => {
       const val = cashShort(entry)
       return val > 0 ? 'text-danger fw-bold' : 'text-muted'
@@ -610,6 +732,14 @@ export default {
       }
       return names
     })
+
+    const prevPage = () => {
+      currentPage.value = Math.max(1, currentPage.value - 1)
+    }
+
+    const nextPage = () => {
+      currentPage.value = Math.min(totalPages.value, currentPage.value + 1)
+    }
 
     const updateNewRowTotals = () => {
       ensureNewRowStaffLength()
@@ -708,11 +838,19 @@ export default {
       }
     }
 
+    if (!userToken) {
+        router.push('/login')
+    }
     onBeforeMount(async () => {
-      isStaffOnly.value = resolveRole()
-      await fetchStaff()
-      await fetchSettings()
-      await fetchDailySales()
+        if (!store.state.isUserLoggedIn) {
+            router.push('/login')
+        }
+        loading.value = true
+        isStaffOnly.value = resolveRole()
+        await fetchStaff()
+        await fetchSettings()
+        await fetchDailySales()
+        loading.value = false
     })
 
     watch(
@@ -738,6 +876,16 @@ export default {
         }
       }
     )
+
+    watch([filteredSales, itemsPerPage], () => {
+      currentPage.value = 1
+    })
+
+    watch(totalPages, (val) => {
+      if (currentPage.value > val) {
+        currentPage.value = val
+      }
+    })
 
     return {
       dailySales,
@@ -772,15 +920,16 @@ export default {
       calcTotalSales,
       salesGoal,
       calcSalesNeeded,
-      totalColumn,
       viewMode,
       baseDateInput,
-      searchQuery,
       itemsPerPage,
       currentPage,
       filteredSales,
       paginatedSales,
-      totalColumn
+      totalPages,
+      prevPage,
+      nextPage,
+      shiftDate
     }
   }
 }
@@ -800,84 +949,159 @@ export default {
   margin-bottom: 16px;
 }
 
+.filter-card,
 .form-card,
-.table-card {
+.entry-card {
   background: #fff;
   border-radius: 12px;
   padding: 16px;
   margin-bottom: 16px;
 }
 
-.daily-table thead th {
-  background: #2f5a4c;
-  color: #fff;
-  position: sticky;
-  top: 0;
-  z-index: 1;
+.date-nav {
+  display: grid;
+  grid-template-columns: 60px 1fr 60px;
+  align-items: center;
+  gap: 10px;
 }
 
-.daily-table tbody tr:nth-child(odd) {
-  background: #f8fbf9;
+.nav-btn {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
-.daily-table tbody tr:nth-child(even) {
-  background: #eef5f1;
+.nav-btn:active {
+  transform: translateY(1px);
 }
 
-.daily-table td,
-.daily-table th {
-  vertical-align: middle;
-  font-size: 13px;
+.date-display {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
-.highlight {
-  background: #e0e0e0;
-  font-weight: 700;
+.date-input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-weight: 600;
+  color: #1f2937;
 }
 
-.sales-needed-value {
-  background: #eef2f7;
-  padding: 2px 6px;
-  border-radius: 4px;
+.form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.staff-inputs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.staff-input {
+  border: 1px dashed #d9e2ec;
+  border-radius: 10px;
+  padding: 10px;
+  background: #f9fafb;
+}
+
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.readouts .label {
+  font-size: 12px;
+  color: #6b7280;
   margin-right: 6px;
 }
 
-.sales-needed-icon {
-  background: #f5f7fb;
-  padding: 2px 6px;
-  border-radius: 4px;
-  margin-left: 4px;
-  font-size: 13px;
+.readouts .value {
+  font-weight: 600;
 }
 
-.sales-needed-icon.edit {
-  color: #0d6efd;
+.entry-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
 }
 
-.sales-needed-icon.delete {
-  color: #dc3545;
+.pill {
+  background: #f3f4f6;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
 }
 
-.staff-grid {
+.pill-soft {
+  background: #eef2ff;
+  color: #4338ca;
+}
+
+.metric-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
 }
 
-.staff-card {
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  padding: 10px;
-  background: #fdfdfd;
+.metric .label,
+.mini-metric .label {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.metric .value,
+.mini-metric .value {
+  font-weight: 600;
+}
+
+.staff-pills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
 }
 
 .staff-pill {
-  background: #f1f5f9;
-  border-radius: 6px;
-  padding: 6px 8px;
-  margin-bottom: 4px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.mini-metric .value {
+  font-size: 14px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 0;
+  border: 1px dashed #d1d5db;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.pagination-controls {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 12px;
+  margin-bottom: 24px;
 }
 </style>

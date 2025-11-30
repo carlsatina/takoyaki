@@ -1,5 +1,5 @@
 <template>
-  <div class="mobile-nav shadow" v-if="store.state.isUserAdmin || store.state.isUserStaff">
+  <div class="mobile-nav shadow" v-if="store.state.isUserLoggedIn">
     <div class="bloc-icon w-100" v-if="store.state.isUserAdmin">
       <router-link to="/admin"  class="icon w-100 p-3 text-center"
       :class="route.name === 'salesByItem' ? 'router-link-active':''"
