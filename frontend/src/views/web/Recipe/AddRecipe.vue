@@ -39,7 +39,14 @@
                             <select class="form-select" aria-label="Default select example" v-model="item.id">
                                 <option :value="ing.id" v-for="ing in listIngredients">{{ ing.name }}</option>
                             </select>
-                            <input type="number" class="form-control" placeholder="Quantity per order" v-model="item.quantity" step=".001" required />
+                            <input
+                                type="number"
+                                class="form-control"
+                                :placeholder="quantityPlaceholder(item.id)"
+                                v-model="item.quantity"
+                                step=".001"
+                                required
+                            />
                             <button class="btn btn-danger btn-sm" type="button" @click="removeIngredient(index)">
                                 <mdicon name="minus" size="15"/>
                             </button>
@@ -206,7 +213,7 @@ export default {
 
         // Add/remove Ingredients row will populate the ingredients field when pressing + / - button.
         const addIngredientRow = () => {
-            ingredientsUsed.value.push({id: 0, quantity: 0})
+            ingredientsUsed.value.push({id: 0, quantity: null})
         }
         const removeIngredient = (index) => {
             if (ingredientsUsed.value.length > 1) {
@@ -245,6 +252,12 @@ export default {
             })
         })
 
+        const quantityPlaceholder = (id) => {
+            const ing = (listIngredients.value || []).find((i) => i.id === id)
+            const unit = ing?.unit || ''
+            return unit ? `Quantity per order (${unit})` : 'Quantity per order'
+        }
+
         return {
             router,
             toggleModal,
@@ -264,7 +277,8 @@ export default {
             totalPages,
             filteredRecipe,
             searchQuery,
-            nameInput
+            nameInput,
+            quantityPlaceholder
         }
     }
 }
