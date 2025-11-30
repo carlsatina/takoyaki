@@ -20,7 +20,7 @@ import ListAccounts from '@/views/LandingPage/ListAccounts.vue'
 import Sales from '@/views/LandingPage/Sales.vue'
 import SalesByItem from '@/views/LandingPage/SalesByItem.vue'
 import ListSaleItems from '@/views/LandingPage/ListSaleItems.vue'
-import DailySales from '@/views/web/Sales/DailySales.vue'
+import DailySales from '@/views/LandingPage/DailySales.vue'
 import SalesSettings from '@/views/web/Settings/SalesSettings.vue'
 
 // Product

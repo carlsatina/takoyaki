@@ -109,7 +109,7 @@
                 <h6 class="section-title">Sales by Category</h6>
             </div>
             <div class="category-grid">
-               <div class="category-card">
+                <div class="category-card" @click="navigateToCategory('Takoyaki')">
                     <div class="category-icon">
                         <img src="@/assets/takoyaki-circle.png" alt="Takoyaki">
                     </div>
@@ -178,9 +178,9 @@
                     </div>
                     <div class="employee-revenue">
                         <div class="revenue-amount">₱{{ (item.total_sales || 0).toLocaleString() }}</div>
-                        <div class="revenue-split text-muted" style="font-size: 11px;">
-                            <span class="me-2">Cash: ₱{{ (item.cash_total || 0).toLocaleString() }}</span>
-                            <span>GCash: ₱{{ (item.gcash_total || 0).toLocaleString() }}</span>
+                        <div class="revenue-split" v-if="item.cash_total != null || item.gcash_total != null">
+                            <span class="badge bg-light text-dark me-1">Cash: ₱{{ (item.cash_total || 0).toLocaleString() }}</span>
+                            <span class="badge bg-primary">GCash: ₱{{ (item.gcash_total || 0).toLocaleString() }}</span>
                         </div>
                     </div>
                 </div>

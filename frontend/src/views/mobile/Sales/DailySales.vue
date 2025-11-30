@@ -2,160 +2,168 @@
   <div class="page">
     <div class="page-header">
       <div class="d-flex align-items-center gap-2">
-        <mdicon name="calendar-range" size="24" />
+        <mdicon name="calendar-range" size="28" />
         <div>
-          <h6 class="mb-0">Daily Sales</h6>
-          <small class="text-muted">Per-day totals and staff cash</small>
+          <h5 class="mb-0">Daily Sales</h5>
+          <small class="text-muted">Review per-day totals and staff cash entries</small>
         </div>
       </div>
-      <button v-if="!isStaffOnly" class="btn btn-primary btn-sm" @click="startAddRow" :disabled="addingRow">Add</button>
+      <button v-if="!isStaffOnly" class="btn btn-primary" @click="startAddRow" :disabled="addingRow">
+        Add Entry
+      </button>
     </div>
 
-    <div class="filters mb-2">
-      <select class="form-select form-select-sm" v-model="viewMode">
-        <option value="all">All</option>
-        <option value="daily">Daily</option>
-        <option value="weekly">Weekly</option>
-        <option value="monthly">Monthly</option>
-      </select>
-      <select class="form-select form-select-sm" v-model.number="itemsPerPage">
-        <option :value="5">5</option>
-        <option :value="10">10</option>
-        <option :value="25">25</option>
-      </select>
-      <small class="text-muted">{{ filteredSales.length }} records</small>
-    </div>
-
-    <div class="table-responsive">
-      <table class="table table-sm align-middle">
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>COH ({{ staffLabels[0] }})</th>
-            <th>COH ({{ staffLabels[1] }})</th>
-            <th>GCash ({{ staffLabels[0] }})</th>
-            <th>GCash ({{ staffLabels[1] }})</th>
-            <th v-if="!isStaffOnly">Senior</th>
-            <th>Expense</th>
-            <th v-if="!isStaffOnly">Total GCash</th>
-            <th v-if="!isStaffOnly">Total COH</th>
-            <th v-if="!isStaffOnly">Total Sales</th>
-            <th v-if="!isStaffOnly">POS COH</th>
-            <th v-if="!isStaffOnly">Actual COH</th>
-            <th v-if="!isStaffOnly">Kulang</th>
-            <th v-if="!isStaffOnly">Short</th>
-            <th v-if="!isStaffOnly">Sales Needed</th>
-            <th class="text-center">Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-if="addingRow" class="table-warning">
-            <td><input type="date" class="form-control form-control-sm" v-model="newRow.record_date" :disabled="isStaffOnly" /></td>
-            <td><input type="number" class="form-control form-control-sm" v-model.number="newRowStaff(0).cash_on_hand" @input="updateNewRowTotals" /></td>
-            <td><input type="number" class="form-control form-control-sm" v-model.number="newRowStaff(1).cash_on_hand" @input="updateNewRowTotals" /></td>
-            <td><input type="number" class="form-control form-control-sm" v-model.number="newRowStaff(0).gcash" @input="updateNewRowTotals" /></td>
-            <td><input type="number" class="form-control form-control-sm" v-model.number="newRowStaff(1).gcash" @input="updateNewRowTotals" /></td>
-            <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" v-model.number="newRow.senior_discount" disabled /></td>
-            <td><input type="number" class="form-control form-control-sm" v-model.number="newRow.expense" /></td>
-            <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" :value="totalGcash(newRow)" disabled /></td>
-            <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" :value="totalCoh(newRow)" disabled /></td>
-            <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" :value="calcTotalSales(newRow)" disabled /></td>
-            <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" v-model.number="newRow.pos_cash_on_hand" disabled /></td>
-            <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" v-model.number="newRow.actual_cash_on_hand" /></td>
-            <td v-if="!isStaffOnly">{{ formatNumber(totalCoh(newRow) - newRow.actual_cash_on_hand) }}</td>
-            <td v-if="!isStaffOnly">{{ formatNumber(calcTotalSales(newRow) - newRow.pos_cash_on_hand) }}</td>
-            <td v-if="!isStaffOnly" class="text-center">
-              <span class="badge bg-light text-dark">{{ formatNumber(calcSalesNeeded(newRow)) }}</span>
-            </td>
-            <td class="text-center">
-              <div class="btn-group btn-group-sm">
-                <button class="btn btn-success" @click="saveRow" :disabled="saving">Save</button>
-                <button class="btn btn-outline-secondary" @click="cancelRow" :disabled="saving">Cancel</button>
-              </div>
-            </td>
-          </tr>
-
-          <tr v-for="entry in paginatedSales" :key="entry.id">
-            <template v-if="editingId === entry.id && editingEntry">
-              <td><input type="date" class="form-control form-control-sm" v-model="editingEntry.record_date" :disabled="isStaffOnly" /></td>
-              <td><input type="number" class="form-control form-control-sm" v-model.number="editingStaff(0).cash_on_hand" @input="updateEditTotals" /></td>
-              <td><input type="number" class="form-control form-control-sm" v-model.number="editingStaff(1).cash_on_hand" @input="updateEditTotals" /></td>
-              <td><input type="number" class="form-control form-control-sm" v-model.number="editingStaff(0).gcash" @input="updateEditTotals" /></td>
-              <td><input type="number" class="form-control form-control-sm" v-model.number="editingStaff(1).gcash" @input="updateEditTotals" /></td>
-              <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" v-model.number="editingEntry.senior_discount" disabled /></td>
-              <td><input type="number" class="form-control form-control-sm" v-model.number="editingEntry.expense" /></td>
-              <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" :value="totalGcash(editingEntry)" disabled /></td>
-              <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" :value="totalCoh(editingEntry)" disabled /></td>
-              <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" :value="calcTotalSales(editingEntry)" disabled /></td>
-              <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" v-model.number="editingEntry.pos_cash_on_hand" disabled /></td>
-              <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" v-model.number="editingEntry.actual_cash_on_hand" /></td>
-              <td v-if="!isStaffOnly">{{ formatNumber(editingEntry.total_cash_on_hand - editingEntry.actual_cash_on_hand) }}</td>
-              <td v-if="!isStaffOnly">{{ formatNumber(editingEntry.total_sales - editingEntry.pos_cash_on_hand) }}</td>
+    <div class="table-card shadow-sm">
+      <div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <label class="form-label mb-0 small text-muted">View</label>
+          <select class="form-select form-select-sm" style="width: 120px" v-model="viewMode">
+            <option value="all">All</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select>
+          <label class="form-label mb-0 small text-muted">Show</label>
+          <select class="form-select form-select-sm" style="width: 80px" v-model.number="itemsPerPage">
+            <option :value="5">5</option>
+            <option :value="10">10</option>
+            <option :value="25">25</option>
+            <option :value="50">50</option>
+          </select>
+        </div>
+        <small class="text-muted">{{ filteredSales.length }} records</small>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle daily-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>COH ({{ staffLabels[0] }})</th>
+              <th>COH ({{ staffLabels[1] }})</th>
+              <th>GCash ({{ staffLabels[0] }})</th>
+              <th>GCash ({{ staffLabels[1] }})</th>
+              <th v-if="!isStaffOnly">Senior</th>
+              <th>Expense</th>
+              <th v-if="!isStaffOnly">Total GCash</th>
+              <th v-if="!isStaffOnly">Total COH</th>
+              <th v-if="!isStaffOnly" class="highlight">Total Sales</th>
+              <th v-if="!isStaffOnly" class="highlight">POS</th>
+              <th v-if="!isStaffOnly">Actual COH</th>
+              <th v-if="!isStaffOnly">Kulang Remit</th>
+              <th v-if="!isStaffOnly">Short if (-)</th>
+              <th v-if="!isStaffOnly"class="text-center">Sales Needed</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="addingRow" class="table-warning">
+              <td><input type="date" class="form-control form-control-sm" v-model="newRow.record_date" :disabled="isStaffOnly" /></td>
+              <td><input type="number" class="form-control form-control-sm" v-model.number="newRowStaff(0).cash_on_hand" @input="updateNewRowTotals" /></td>
+              <td><input type="number" class="form-control form-control-sm" v-model.number="newRowStaff(1).cash_on_hand" @input="updateNewRowTotals" /></td>
+              <td><input type="number" class="form-control form-control-sm" v-model.number="newRowStaff(0).gcash" @input="updateNewRowTotals" /></td>
+              <td><input type="number" class="form-control form-control-sm" v-model.number="newRowStaff(1).gcash" @input="updateNewRowTotals" /></td>
+              <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" v-model.number="newRow.senior_discount" disabled/></td>
+              <td><input type="number" class="form-control form-control-sm" v-model.number="newRow.expense" /></td>
+              <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" :value="totalGcash(newRow)" disabled /></td>
+              <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" :value="totalCoh(newRow)" disabled /></td>
+              <td v-if="!isStaffOnly" class="highlight"><input type="number" class="form-control form-control-sm" :value="calcTotalSales(newRow)" disabled /></td>
+              <td v-if="!isStaffOnly" class="highlight"><input type="number" class="form-control form-control-sm" v-model.number="newRow.pos_cash_on_hand" disabled/></td>
+              <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" v-model.number="newRow.actual_cash_on_hand" /></td>
+              <td v-if="!isStaffOnly">-</td>
+              <td v-if="!isStaffOnly">-</td>
               <td v-if="!isStaffOnly" class="text-center">
-                <span class="badge bg-light text-dark">{{ formatNumber(calcSalesNeeded(editingEntry)) }}</span>
+                <span class="sales-needed-value">{{ formatNumber(calcSalesNeeded(newRow)) }}</span>
               </td>
               <td class="text-center">
                 <div class="btn-group btn-group-sm">
-                  <button class="btn btn-success" @click="saveEdit" :disabled="saving">Save</button>
-                  <button class="btn btn-outline-secondary" @click="cancelEdit" :disabled="saving">Cancel</button>
+                  <button class="btn btn-success" @click="saveRow" :disabled="saving">Save</button>
+                  <button class="btn btn-outline-secondary" @click="cancelRow" :disabled="saving">Cancel</button>
                 </div>
               </td>
-            </template>
-            <template v-else>
-              <td>{{ formatDate(entry.record_date) }}</td>
-              <td>{{ formatNumber(staffField(entry, 0, 'cash_on_hand')) }}</td>
-              <td>{{ formatNumber(staffField(entry, 1, 'cash_on_hand')) }}</td>
-              <td>{{ formatNumber(staffField(entry, 0, 'gcash')) }}</td>
-              <td>{{ formatNumber(staffField(entry, 1, 'gcash')) }}</td>
-              <td v-if="!isStaffOnly">{{ formatNumber(entry.senior_discount) }}</td>
-              <td>{{ formatNumber(entry.expense) }}</td>
-              <td v-if="!isStaffOnly">{{ formatNumber(totalGcash(entry)) }}</td>
-              <td v-if="!isStaffOnly">{{ formatNumber(totalCoh(entry)) }}</td>
-              <td v-if="!isStaffOnly">{{ formatNumber(calcTotalSales(entry)) }}</td>
-              <td v-if="!isStaffOnly">{{ formatNumber(entry.pos_cash_on_hand) }}</td>
-              <td v-if="!isStaffOnly">{{ formatNumber(entry.actual_cash_on_hand) }}</td>
-              <td v-if="!isStaffOnly">{{ formatNumber(entry.total_cash_on_hand - entry.actual_cash_on_hand) }}</td>
-              <td v-if="!isStaffOnly">{{ formatNumber(entry.total_sales - entry.pos_cash_on_hand) }}</td>
-              <td v-if="!isStaffOnly" class="text-center">
-                <span class="badge bg-light text-dark">{{ formatNumber(calcSalesNeeded(entry)) }}</span>
-              </td>
-              <td class="text-center">
-                <div class="btn-group btn-group-sm">
-                  <button class="btn btn-outline-primary" @click="startEdit(entry)">✏️</button>
-                  <button v-if="!isStaffOnly" class="btn btn-outline-danger" @click="deleteEntry(entry.id)">✖️</button>
-                </div>
-              </td>
-            </template>
-          </tr>
-          <tr v-if="filteredSales.length === 0">
-            <td colspan="18" class="text-center text-muted py-4">No daily sales entries yet.</td>
-          </tr>
-          <tr v-else class="table-secondary fw-bold" v-if="!isStaffOnly">
-            <td>Total</td>
-            <td>{{ formatNumber(totalColumn('staff_coh_0')) }}</td>
-            <td>{{ formatNumber(totalColumn('staff_coh_1')) }}</td>
-            <td>{{ formatNumber(totalColumn('staff_gcash_0')) }}</td>
-            <td>{{ formatNumber(totalColumn('staff_gcash_1')) }}</td>
-            <td v-if="!isStaffOnly">{{ formatNumber(totalColumn('senior_discount')) }}</td>
-            <td>{{ formatNumber(totalColumn('expense')) }}</td>
-            <td v-if="!isStaffOnly">{{ formatNumber(totalColumn('total_gcash')) }}</td>
-            <td v-if="!isStaffOnly">{{ formatNumber(totalColumn('total_coh')) }}</td>
-            <td v-if="!isStaffOnly">{{ formatNumber(totalColumn('total_sales')) }}</td>
-            <td v-if="!isStaffOnly">{{ formatNumber(totalColumn('pos_cash_on_hand')) }}</td>
-            <td v-if="!isStaffOnly">{{ formatNumber(totalColumn('actual_cash_on_hand')) }}</td>
-            <td v-if="!isStaffOnly">{{ formatNumber(totalColumn('kulang_remit')) }}</td>
-            <td v-if="!isStaffOnly">{{ formatNumber(totalColumn('short')) }}</td>
-            <td>{{ formatNumber(totalColumn('sales_needed')) }}</td>
-            <td></td>
-          </tr>
-        </tbody>
-      </table>
+            </tr>
+            <tr v-for="entry in paginatedSales" :key="entry.id">
+              <template v-if="editingId === entry.id && editingEntry">
+                <td><input type="date" class="form-control form-control-sm" v-model="editingEntry.record_date" :disabled="isStaffOnly" /></td>
+                <td><input type="number" class="form-control form-control-sm" v-model.number="editingStaff(0).cash_on_hand" @input="updateEditTotals" /></td>
+                <td><input type="number" class="form-control form-control-sm" v-model.number="editingStaff(1).cash_on_hand" @input="updateEditTotals" /></td>
+                <td><input type="number" class="form-control form-control-sm" v-model.number="editingStaff(0).gcash" @input="updateEditTotals" /></td>
+                <td><input type="number" class="form-control form-control-sm" v-model.number="editingStaff(1).gcash" @input="updateEditTotals" /></td>
+                <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" v-model.number="editingEntry.senior_discount" disabled/></td>
+                <td><input type="number" class="form-control form-control-sm" v-model.number="editingEntry.expense" /></td>
+                <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" :value="totalGcash(editingEntry)" disabled /></td>
+                <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" :value="totalCoh(editingEntry)" disabled /></td>
+                <td v-if="!isStaffOnly" class="highlight"><input type="number" class="form-control form-control-sm" :value="calcTotalSales(editingEntry)" disabled /></td>
+                <td v-if="!isStaffOnly" class="highlight"><input type="number" class="form-control form-control-sm" v-model.number="editingEntry.pos_cash_on_hand" disabled/></td>
+                <td v-if="!isStaffOnly"><input type="number" class="form-control form-control-sm" v-model.number="editingEntry.actual_cash_on_hand" /></td>
+                <td v-if="!isStaffOnly">{{ formatNumber(editingEntry.total_cash_on_hand - editingEntry.actual_cash_on_hand) }}</td>
+                <td v-if="!isStaffOnly">{{ formatNumber(editingEntry.total_sales - editingEntry.pos_cash_on_hand) }}</td>
+                <td v-if="!isStaffOnly" class="text-center">
+                  <span class="sales-needed-value">{{ formatNumber(calcSalesNeeded(editingEntry)) }}</span>
+                </td>
+                <td class="text-center">
+                  <div class="btn-group btn-group-sm">
+                    <button class="btn btn-success" @click="saveEdit" :disabled="saving">Save</button>
+                    <button class="btn btn-outline-secondary" @click="cancelEdit" :disabled="saving">Cancel</button>
+                  </div>
+                </td>
+              </template>
+              <template v-else>
+                <td>{{ formatDate(entry.record_date) }} ({{ formatDay(entry.record_date) }})</td>
+                <td>{{ formatNumber(staffField(entry, 0, 'cash_on_hand')) }}</td>
+                <td>{{ formatNumber(staffField(entry, 1, 'cash_on_hand')) }}</td>
+                <td>{{ formatNumber(staffField(entry, 0, 'gcash')) }}</td>
+                <td>{{ formatNumber(staffField(entry, 1, 'gcash')) }}</td>
+                <td v-if="!isStaffOnly">{{ formatNumber(entry.senior_discount) }}</td>
+                <td>{{ formatNumber(entry.expense) }}</td>
+                <td v-if="!isStaffOnly">{{ formatNumber(totalGcash(entry)) }}</td>
+                <td v-if="!isStaffOnly">{{ formatNumber(totalCoh(entry)) }}</td>
+                <td v-if="!isStaffOnly" class="highlight">{{ formatNumber(calcTotalSales(entry)) }}</td>
+                <td v-if="!isStaffOnly" class="highlight">{{ formatNumber(entry.pos_cash_on_hand) }}</td>
+                <td v-if="!isStaffOnly">{{ formatNumber(entry.actual_cash_on_hand) }}</td>
+                <td v-if="!isStaffOnly">{{ entry.total_cash_on_hand - entry.actual_cash_on_hand }}</td> <!-- kulang remit -->
+                <td v-if="!isStaffOnly">{{ entry.total_sales - entry.pos_cash_on_hand }}</td> <!-- Short if (-) -->
+                <td v-if="!isStaffOnly" class="text-center">
+                  <span class="sales-needed-value">{{ formatNumber(calcSalesNeeded(entry)) }}</span>
+                </td>
+                <td class="text-center">
+                  <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-primary" @click="startEdit(entry)">✏️</button>
+                    <button v-if="!isStaffOnly" class="btn btn-outline-danger" @click="deleteEntry(entry.id)">✖️</button>
+                  </div>
+                </td>
+              </template>
+            </tr>
+            <tr v-if="filteredSales.length === 0">
+              <td colspan="18" class="text-center text-muted py-4">No daily sales entries yet.</td>
+            </tr>
+            <tr v-else class="table-secondary fw-bold" v-if="!isStaffOnly">
+              <td>Total</td>
+              <td>{{ formatNumber(totalColumn('staff_coh_0')) }}</td>
+              <td>{{ formatNumber(totalColumn('staff_coh_1')) }}</td>
+              <td>{{ formatNumber(totalColumn('staff_gcash_0')) }}</td>
+              <td>{{ formatNumber(totalColumn('staff_gcash_1')) }}</td>
+              <td v-if="!isStaffOnly">{{ formatNumber(totalColumn('senior_discount')) }}</td>
+              <td>{{ formatNumber(totalColumn('expense')) }}</td>
+              <td v-if="!isStaffOnly">{{ formatNumber(totalColumn('total_gcash')) }}</td>
+              <td v-if="!isStaffOnly">{{ formatNumber(totalColumn('total_coh')) }}</td>
+              <td v-if="!isStaffOnly">{{ formatNumber(totalColumn('total_sales')) }}</td>
+              <td v-if="!isStaffOnly">{{ formatNumber(totalColumn('pos_cash_on_hand')) }}</td>
+              <td v-if="!isStaffOnly">{{ formatNumber(totalColumn('actual_cash_on_hand')) }}</td>
+              <td v-if="!isStaffOnly"></td>
+              <td v-if="!isStaffOnly"></td>
+              <td></td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 </template>
 
 <script>
 import { ref, onBeforeMount, computed, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import addDailySales from '@/composables/dailySales/addDailySales'
 import getDailySales from '@/composables/dailySales/getDailySales'
 import updateDailySales from '@/composables/dailySales/updateDailySales'
@@ -166,8 +174,9 @@ import getSettings from '@/composables/settings/getSettings'
 import store from '@/store'
 
 export default {
-  name: 'DailySalesMobile',
+  name: 'DailySalesWeb',
   setup() {
+    const router = useRouter()
     const salesGoal = ref(2000)
     const dailySales = ref([])
     const staffList = ref([])
@@ -177,6 +186,7 @@ export default {
     const dailySalesLoaded = ref(false)
     const viewMode = ref('all')
     const baseDate = ref(new Date())
+    const searchQuery = ref('')
     const itemsPerPage = ref(10)
     const currentPage = ref(1)
     const editingId = ref(null)
@@ -201,11 +211,13 @@ export default {
       const token = localStorage.getItem('token')
       const { response, error } = await getAllAccounts(token)
       if (error.value !== null) return
+
       const accounts = Array.isArray(response.value?.userInfo)
         ? response.value.userInfo
         : Array.isArray(response.value)
           ? response.value
           : []
+
       staffList.value = accounts.filter((u) => u.role === 'Staff')
     }
 
@@ -235,6 +247,55 @@ export default {
       }
     })
 
+    const fetchSalesMetrics = async (dateStr) => {
+      const key = dateKey(dateStr)
+      if (!key) return null
+      const token = localStorage.getItem('token')
+      const { response, error } = await getSalesReport(key, key, token)
+      if (error.value !== null || !response.value) return null
+
+      const products = response.value.products || []
+      const userSales = response.value.userSales || []
+
+      const totalRevenue = products.reduce((sum, p) => sum + (p.totalRevenue || 0), 0)
+      const userSalesSum = userSales.reduce((sum, u) => sum + (u.total_sales || 0), 0)
+      const seniorDiscount = Math.max(totalRevenue - userSalesSum, 0)
+
+      const staffEntries = userSales.map((u) => ({
+        staff_id: u.user_id,
+        cash_on_hand: u.cash_total || 0,
+        gcash: u.gcash_total || 0
+      }))
+      const totalGcashStaff = staffEntries.reduce((sum, s) => sum + (s.gcash || 0), 0)
+      const totalCashStaff = staffEntries.reduce((sum, s) => sum + (s.cash_on_hand || 0), 0)
+
+      return {
+        total_sales: totalRevenue,
+        senior_discount: seniorDiscount,
+        pos_cash_on_hand: totalRevenue,
+        total_gcash: totalGcashStaff || 0,
+        total_cash_on_hand: totalCashStaff || 0,
+        staffEntries
+      }
+    }
+
+    const resolveRole = () => {
+      const role = localStorage.getItem('role')
+      if (store.state.isUserAdmin) return false
+      if (store.state.isUserStaff) return true
+      return role === 'Staff'
+    }
+
+    const buildStaffDefaults = () => {
+      const staff = staffList.value.slice(0, 2)
+      if (staff.length === 0) return []
+      return staff.map((s) => ({
+        staff_id: s.id,
+        cash_on_hand: 0,
+        gcash: 0
+      }))
+    }
+
     const ensureNewRowStaffLength = () => {
       while (newRow.value.staff_cash_entries.length < 2) {
         newRow.value.staff_cash_entries.push({
@@ -261,7 +322,7 @@ export default {
       editingId.value = null
       editingEntry.value = null
       addingRow.value = true
-      await fetchDailySales()
+      await fetchDailySales() // always refresh to use latest records before prefilling
       newRow.value = {
         record_date: new Date().toISOString().split('T')[0],
         total_sales: 0,
@@ -516,7 +577,50 @@ export default {
       return sum
     }
 
+    const shortfallClass = (entry) => {
+      const val = cashShort(entry)
+      return val > 0 ? 'text-danger fw-bold' : 'text-muted'
+    }
+
+    const staffName = (staffId) => {
+      const staff = staffList.value.find((s) => s.id === staffId)
+      return staff?.full_name
+    }
+
+    const staffLabels = computed(() => {
+      // Prefer the current staff list (first two staff) so newly added staff show up immediately
+      const base = staffList.value.slice(0, 2)
+      const namesFromList = base.map((s, idx) => s.full_name || `Staff ${idx + 1}`)
+
+      if (namesFromList.length === 2) return namesFromList
+
+      // Fallback to any entry that has staff cash entries
+      const fallbackEntry = dailySales.value.find(
+        (e) => Array.isArray(e.staffCashEntries) && e.staffCashEntries.length
+      )
+      const names = namesFromList.slice()
+      if (fallbackEntry) {
+        fallbackEntry.staffCashEntries.slice(0, 2).forEach((entry, idx) => {
+          names[idx] = names[idx] || staffName(entry.staff_id) || `Staff ${idx + 1}`
+        })
+      }
+
+      while (names.length < 2) {
+        names.push(`Staff ${names.length + 1}`)
+      }
+      return names
+    })
+
+    const updateNewRowTotals = () => {
+      ensureNewRowStaffLength()
+      newRow.value.total_gcash = totalGcash(newRow.value)
+      newRow.value.total_cash_on_hand = totalCoh(newRow.value)
+      newRow.value.total_sales = calcTotalSales(newRow.value)
+      newRow.value.cash_needed_for_goal = calcSalesNeeded(newRow.value)
+    }
+
     const startEdit = async (entry) => {
+      // Refresh from DB to ensure we edit latest data
       await fetchDailySales()
       const fresh = dailySales.value.find((e) => e.id === entry.id) || entry
       editingId.value = fresh.id
@@ -532,7 +636,6 @@ export default {
           gcash: 0
         })
       }
-      await prefillRowFromDate(editingEntry.value.record_date, editingEntry.value)
       updateEditTotals()
     }
 
@@ -562,6 +665,7 @@ export default {
 
     const saveEdit = async () => {
       if (!editingEntry.value) return
+      // Recompute derived totals before saving
       updateEditTotals()
       saving.value = true
       const token = localStorage.getItem('token')
@@ -605,7 +709,7 @@ export default {
     }
 
     onBeforeMount(async () => {
-      isStaffOnly.value = store.state.isUserStaff && !store.state.isUserAdmin || (localStorage.getItem('role') === 'Staff')
+      isStaffOnly.value = resolveRole()
       await fetchStaff()
       await fetchSettings()
       await fetchDailySales()
@@ -634,10 +738,6 @@ export default {
         }
       }
     )
-
-    watch([itemsPerPage, viewMode, baseDate], () => {
-      currentPage.value = 1
-    })
 
     return {
       dailySales,
@@ -672,8 +772,10 @@ export default {
       calcTotalSales,
       salesGoal,
       calcSalesNeeded,
+      totalColumn,
       viewMode,
       baseDateInput,
+      searchQuery,
       itemsPerPage,
       currentPage,
       filteredSales,
@@ -686,20 +788,96 @@ export default {
 
 <style scoped>
 .page {
-  padding: 16px;
-  background: #f5f7fa;
+  padding: 24px;
   min-height: 100vh;
+  background: #f8fafc;
 }
+
 .page-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
-.filters {
+
+.form-card,
+.table-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.daily-table thead th {
+  background: #2f5a4c;
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.daily-table tbody tr:nth-child(odd) {
+  background: #f8fbf9;
+}
+
+.daily-table tbody tr:nth-child(even) {
+  background: #eef5f1;
+}
+
+.daily-table td,
+.daily-table th {
+  vertical-align: middle;
+  font-size: 13px;
+}
+
+.highlight {
+  background: #e0e0e0;
+  font-weight: 700;
+}
+
+.sales-needed-value {
+  background: #eef2f7;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-right: 6px;
+}
+
+.sales-needed-icon {
+  background: #f5f7fb;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-left: 4px;
+  font-size: 13px;
+}
+
+.sales-needed-icon.edit {
+  color: #0d6efd;
+}
+
+.sales-needed-icon.delete {
+  color: #dc3545;
+}
+
+.staff-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.staff-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 10px;
+  background: #fdfdfd;
+}
+
+.staff-pill {
+  background: #f1f5f9;
+  border-radius: 6px;
+  padding: 6px 8px;
+  margin-bottom: 4px;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 2px;
 }
 </style>

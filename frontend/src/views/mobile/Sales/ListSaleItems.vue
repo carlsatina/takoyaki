@@ -13,6 +13,7 @@
                         <h4 class="mb-0 fw-bold">Sale Items</h4>
                     </div>
                     <span class="text-muted" style="font-size: 14px;">{{ currentDate }}</span>
+                    <span v-if="currentCategory" class="badge bg-info ms-2 text-dark">Category: {{ currentCategory }}</span>
                 </div>
                 <div class="row p-1">
                     <hr>
@@ -81,7 +82,7 @@ import getSales from '@/composables/sales/getSales'
 import store from '@/store'
 
 export default {
-    name: "ListSaleItemsMobile",
+    name: "ListSaleItemsWeb",
     components: {
         Loading,
         AccountTop,
@@ -97,6 +98,7 @@ export default {
         const searchQuery = ref('')
         const currentPage = ref(1)
         const itemsPerPage = ref(10)
+        const currentCategory = ref('')
 
         const userToken = localStorage.getItem('token')
 
@@ -113,8 +115,9 @@ export default {
 
             loading.value = true
             // Get query parameters for date filtering
-            const startDate = route.query.startDate || null
-            const endDate = route.query.endDate || null
+            const startDate = route.query?.startDate || null
+            const endDate = route.query?.endDate || null
+            currentCategory.value = route.query?.category || ''
             
             // Set current date for display
             if (startDate) {
@@ -168,21 +171,36 @@ export default {
         // Search Implementation
         const filteredSales = computed(() => {
             if (!salesData.value) return []
-            if (!searchQuery.value) return salesData.value
+
+            const categoryRaw = route.query?.category
+            let data = salesData.value
+            if (categoryRaw) {
+                const cat = decodeURIComponent(categoryRaw.toString()).toLowerCase()
+                data = salesData.value
+                    .map((sale) => {
+                        const items = (sale.saleItems || []).filter((item) => {
+                            const catField = (item.product?.category || item.product?.product_name || '').toLowerCase()
+                            return catField.includes(cat)
+                        })
+                        if (!items.length) return null
+                        const total = items.reduce((sum, item) => sum + (item.quantity * item.unit_price), 0)
+                        return { ...sale, saleItems: items, total }
+                    })
+                    .filter(Boolean)
+            }
+
+            if (!searchQuery.value) return data
 
             const query = searchQuery.value.toLowerCase()
-            return salesData.value.filter(sale => {
-                // Search in sale ID
+            return data.filter(sale => {
                 if (sale.id.toString().includes(query)) return true
                 
-                // Search in product names
                 const hasMatchingProduct = sale.saleItems?.some(item => 
                     (item.product?.product_name || '').toLowerCase().includes(query)
                 )
                 if (hasMatchingProduct) return true
                 
-                // Search in total
-                if (sale.total.toString().includes(query)) return true
+                if (sale.total?.toString().includes(query)) return true
                 
                 return false
             })
@@ -199,6 +217,7 @@ export default {
             return Math.ceil((filteredSales.value?.length || 0) / itemsPerPage.value)
         })
 
+        console.log("SalesData: ", salesData.value);
         return {
             router,
             loading,
@@ -206,12 +225,14 @@ export default {
             formatDate,
             formatTime,
             currentDate,
+            route,
             searchQuery,
             currentPage,
             itemsPerPage,
             filteredSales,
             paginatedData,
-            totalPages
+            totalPages,
+            currentCategory
         }
     }
 }

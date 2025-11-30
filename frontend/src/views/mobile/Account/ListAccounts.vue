@@ -21,10 +21,9 @@
                         <table class="table tight-table">
                             <thead class="thead-dark">
                                 <tr>
-                                    <th style="width: 40%;">Full name</th>
+                                    <th style="width: 20%;">Full name</th>
                                     <th class="text-center">email</th>
                                     <th class="text-center">Role</th>
-                                    <th class="text-center">Action</th>
                                 </tr>
                             </thead>
                             <tbody >
@@ -32,9 +31,16 @@
 
                                     <td>{{item.full_name}}</td>
                                     <td class="text-center">{{item.email}}</td>
-                                    <td class="text-center">{{item.role}}</td>
                                     <td class="text-center">
-                                        <button type="button" class="btn btn-sm btn-primary">Set</button>
+
+                                        <select class="form-select form-select service-form" 
+                                            v-model="item.role"
+                                            @change="updateUserRole(item.role, item.id)"
+                                        >
+                                            <option value="Select" selected>Select Role</option>
+                                            <option value="Guest">Guest</option>
+                                            <option value="Staff">Staff</option>
+                                        </select>
                                     </td>
                                 </tr>
                             </tbody>
@@ -51,6 +57,7 @@
                     </div>
                     <div class="col-md-1"></div>
                 </div>
+
             </div>
         </div>
         <!-- New UI ends here -->
@@ -70,6 +77,7 @@ import { useRouter } from 'vue-router'
 import Modal from '@/components/Modal.vue'
 import Loading from '@/components/Loading.vue'
 import getAllAccounts from '@/composables/auth/getAllAccounts'
+import editAccount from '@/composables/auth/editUser'
 import store from '@/store'
 import Pagination from '@/components/Table/Pagination.vue'
 import TableTopMenu from '@/components/Table/TableTopMenu.vue'
@@ -91,6 +99,10 @@ export default {
         const searchQuery = ref('')
         const currentPage = ref(1)
         const itemsPerPage = ref(10)
+        const userInfo = ref({
+            id: 0,
+            role: ''
+        })
 
         if (!userToken) {
             router.push('/login')
@@ -103,14 +115,10 @@ export default {
                 router.push('/login')
             }
 
-            if (!store.state.isUserAdmin) {
-                router.push('/')
-            }
-
             loading.value = true
             const { response, error } = await getAllAccounts(userToken)
             if (error.value === null) {
-                listAccounts.value = response.value
+                listAccounts.value = response.value.userInfo
             }
             loading.value = false
         })
@@ -141,6 +149,20 @@ export default {
             );
         })
 
+        const updateUserRole = async(role, id) => {
+            userInfo.value.id = id
+            userInfo.value.role = role
+            // Call Edit user
+            const {response, error} = await editAccount(userInfo.value, userToken)
+            if (error.value === null) {
+                alert(response.value.message)
+                if (response.value.userInfo.role === 'Guest') {
+                    store.methods.setUserGuest(true)
+                } else {
+                    store.methods.setUserStaff(true)
+                }
+            }
+        }
         return {
             router,
             loading,
@@ -151,7 +173,9 @@ export default {
             totalPages,
             searchQuery,
             paginatedData,
-            filteredAccounts
+            filteredAccounts,
+            updateUserRole,
+            userInfo
         }
     }
 }

@@ -1,6 +1,6 @@
 <template>
 <nav class="navbar sticky-top navbar-expand-lg" style="background-color: #17a589; height: 40px;">
-    <div class="container-fluid" v-if="isPlatformMobile">
+    <div class="container-fluid" v-if="platformIsMobile">
         <div class="d-flex flex-row justify-content-start align-items-center">
             <img src="@/assets/takoyaki-circle.png" width="30" style="border-radius: 50%;">
             <div class="d-flex flex-column justify-content-start align-items-start ms-3 text-light">
@@ -37,6 +37,7 @@ import { googleLogout } from 'vue3-google-login'
 import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth';
 import { Device } from '@capacitor/device'
 import pkg from '../../../package.json'
+import isPlatformMobile from '@/composables/platform'
 
 export default {
     name: "AccountTop",
@@ -46,6 +47,7 @@ export default {
         const userToken = localStorage.getItem('token')
         const user = ref({})
         const packageVersion = ref(pkg.version)
+        const platformIsMobile = ref(false);
 
         if (userToken) {
             store.methods.loginUser(userToken)
@@ -72,19 +74,17 @@ export default {
             router.push('/')
         }
 
-        const isPlatformMobile = async () => {
-            const device = await Device.getInfo()
-            if (device.platform === 'android' || device.platform === 'ios') {
-                return true;
-            }
-            return false;
-        }
+        isPlatformMobile()
+        .then((data) => {
+            platformIsMobile.value = data
+        })
+
         return {
             route,
             router,
             store,
             logout,
-            isPlatformMobile,
+            platformIsMobile,
             user,
             packageVersion
         }
