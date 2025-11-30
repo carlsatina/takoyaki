@@ -9,7 +9,7 @@
         </div>
       </div>
       <button v-if="!isStaffOnly" class="btn btn-primary" @click="startAddRow" :disabled="addingRow">
-        <mdicon name="plus" size="18" class="me-1" /> Add Entry
+        Add Entry
       </button>
     </div>
 

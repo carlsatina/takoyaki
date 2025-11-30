@@ -1,7 +1,8 @@
 import { RequestHandler, Router }from 'express'
 import { Prisma, PrismaClient } from '@prisma/client'
 import { 
-    getInventoryByType 
+    getInventoryByType,
+    getInventoryUsage
 } from '../controller/inventoryController'
 
 const makeRouter = (
@@ -13,6 +14,7 @@ const makeRouter = (
 
     // Get Inventory by Type
     router.get('/', authenticateUser, getInventoryByType)
+    router.get('/usage', authenticateUser, getInventoryUsage)
 
     return router
 }
