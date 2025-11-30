@@ -43,7 +43,7 @@
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="item in paginatedData" :key="item.id">
+                <tr v-for="item in paginatedData" :key="item.id" @click="openEdit(item)" style="cursor: pointer;">
                   <td>{{ item.name }}</td>
                   <td class="text-center">{{ item.unit || '-' }}</td>
                   <td class="text-center">{{ formatNumber(item.current_stock) }}</td>
@@ -75,68 +75,101 @@
         <h5 class="modal-title">Select Date Range</h5>
         <button type="button" class="btn-close" @click="showDateModal = false"></button>
       </div>
-        <div class="modal-body">
-          <div class="date-option-buttons">
-            <button
-              class="btn btn-outline-success w-100 mb-3"
-              :class="{ active: isTodaySelected }"
-              @click="selectToday"
-            >
-              <mdicon name="calendar-check" size="20" class="me-2" />
-              Today
-            </button>
-            <button
-              class="btn btn-outline-primary w-100 mb-2"
-              :class="{ active: viewMode === 'daily' }"
-              @click="selectViewMode('daily')"
-            >
-              <mdicon name="calendar-today" size="20" class="me-2" />
-              Daily
-            </button>
-            <button
-              class="btn btn-outline-primary w-100 mb-2"
-              :class="{ active: viewMode === 'weekly' }"
-              @click="selectViewMode('weekly')"
-            >
-              <mdicon name="calendar-week" size="20" class="me-2" />
-              Weekly
-            </button>
-            <button
-              class="btn btn-outline-primary w-100 mb-2"
-              :class="{ active: viewMode === 'monthly' }"
-              @click="selectViewMode('monthly')"
-            >
-              <mdicon name="calendar-month" size="20" class="me-2" />
-              Monthly
-            </button>
-            <div class="custom-range mt-3">
-              <div class="d-flex gap-2 mb-2">
-                <input type="date" class="form-control form-control-sm" v-model="customStart" />
-                <input type="date" class="form-control form-control-sm" v-model="customEnd" />
-              </div>
-              <button class="btn btn-outline-secondary w-100" :class="{ active: viewMode === 'custom' }" @click="applyCustomRange">
-                <mdicon name="calendar" size="20" class="me-2" />
-                Custom Range
-              </button>
+      <div class="modal-body">
+        <div class="date-option-buttons">
+          <button
+            class="btn btn-outline-success w-100 mb-3"
+            :class="{ active: isTodaySelected }"
+            @click="selectToday"
+          >
+            <mdicon name="calendar-check" size="20" class="me-2" />
+            Today
+          </button>
+          <button
+            class="btn btn-outline-primary w-100 mb-2"
+            :class="{ active: viewMode === 'daily' }"
+            @click="selectViewMode('daily')"
+          >
+            <mdicon name="calendar-today" size="20" class="me-2" />
+            Daily
+          </button>
+          <button
+            class="btn btn-outline-primary w-100 mb-2"
+            :class="{ active: viewMode === 'weekly' }"
+            @click="selectViewMode('weekly')"
+          >
+            <mdicon name="calendar-week" size="20" class="me-2" />
+            Weekly
+          </button>
+          <button
+            class="btn btn-outline-primary w-100 mb-2"
+            :class="{ active: viewMode === 'monthly' }"
+            @click="selectViewMode('monthly')"
+          >
+            <mdicon name="calendar-month" size="20" class="me-2" />
+            Monthly
+          </button>
+          <div class="custom-range mt-3">
+            <div class="d-flex gap-2 mb-2">
+              <input type="date" class="form-control form-control-sm" v-model="customStart" />
+              <input type="date" class="form-control form-control-sm" v-model="customEnd" />
             </div>
+            <button
+              class="btn btn-outline-secondary w-100"
+              :class="{ active: viewMode === 'custom' }"
+              @click="applyCustomRange"
+            >
+              <mdicon name="calendar" size="20" class="me-2" />
+              Custom Range
+            </button>
           </div>
+          <button
+            class="btn btn-outline-secondary w-100 mt-3"
+            :class="{ active: viewMode === 'all' }"
+            @click="selectViewMode('all')"
+          >
+            <mdicon name="calendar" size="20" class="me-2" />
+            All
+          </button>
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- Edit Stock Modal -->
+  <div v-if="editItem" class="modal-overlay" @click="closeEdit">
+    <div class="modal-content edit-modal" @click.stop>
+      <div class="modal-header">
+        <h5 class="modal-title">Update Stock</h5>
+        <button type="button" class="btn-close" @click="closeEdit"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-2"><strong>{{ editItem.name }}</strong></div>
+        <label class="form-label">Current Stock ({{ editItem.unit || '-' }})</label>
+        <input type="number" class="form-control" v-model.number="editStock" step="0.001" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" @click="closeEdit">Cancel</button>
+        <button class="btn btn-primary" @click="saveStock" :disabled="loading">Save</button>
+      </div>
+    </div>
+  </div>
 </template>
 
 <script setup>
 import { ref, provide, onBeforeMount, watch, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import Loading from '@/components/Loading.vue'
-import getAllInventory from '@/composables/inventory/getAllInventory'
+import getInventoryUsage from '@/composables/inventory/getInventoryUsage'
+import updateInventoryStock from '@/composables/inventory/updateInventoryStock'
 import store from '@/store'
 import Pagination from '@/components/Table/Pagination.vue'
 
 const router = useRouter()
 const loading = ref(false)
-const user = ref(null)
 const usageList = ref([])
+const editItem = ref(null)
+const editStock = ref(0)
 
 const userToken = localStorage.getItem('token')
 const currentPage = ref(1)
@@ -155,7 +188,7 @@ provide('store', store)
 
 const formatNumber = (value) => {
   const num = Number(value) || 0
-  return num.toFixed(3)
+  return num.toFixed(2)
 }
 
 const startOfWeek = (d) => {
@@ -165,16 +198,6 @@ const startOfWeek = (d) => {
   date.setHours(0, 0, 0, 0)
   return date
 }
-
-const paginatedData = computed(() => {
-  const start = (currentPage.value - 1) * itemsPerPage.value
-  const end = start + itemsPerPage.value
-  return usageList.value?.slice(start, end) || []
-})
-
-const totalPages = computed(() => {
-  return Math.ceil((usageList.value?.length || 0) / itemsPerPage.value)
-})
 
 const formattedRange = computed(() => {
   const base = new Date(baseDate.value)
@@ -242,6 +265,16 @@ const fetchUsage = async () => {
   }
 }
 
+const paginatedData = computed(() => {
+  const start = (currentPage.value - 1) * itemsPerPage.value
+  const end = start + itemsPerPage.value
+  return usageList.value?.slice(start, end) || []
+})
+
+const totalPages = computed(() => {
+  return Math.ceil((usageList.value?.length || 0) / itemsPerPage.value)
+})
+
 const shiftPeriod = (dir) => {
   const mult = dir === 'next' ? 1 : -1
   const base = new Date(baseDate.value)
@@ -253,6 +286,7 @@ const shiftPeriod = (dir) => {
     base.setMonth(base.getMonth() + mult)
   }
   baseDate.value = base
+  fetchUsage()
 }
 
 const prevPeriod = () => shiftPeriod('prev')
@@ -285,7 +319,34 @@ const applyCustomRange = () => {
   }
 }
 
-const isTodaySelected = computed(() => viewMode.value === 'daily' && new Date(baseDate.value).toDateString() === new Date().toDateString())
+const isTodaySelected = computed(
+  () => viewMode.value === 'daily' && new Date(baseDate.value).toDateString() === new Date().toDateString()
+)
+
+const openEdit = (item) => {
+  editItem.value = item
+  editStock.value = Number(item.current_stock) || 0
+}
+
+const closeEdit = () => {
+  editItem.value = null
+  editStock.value = 0
+}
+
+const saveStock = async () => {
+  if (!editItem.value) return
+  loading.value = true
+  const token = localStorage.getItem('token')
+  await updateInventoryStock(editItem.value.id, editStock.value, token)
+  loading.value = false
+  closeEdit()
+  await fetchUsage()
+}
+
+watch([itemsPerPage, viewMode, baseDate], () => {
+  currentPage.value = 1
+  fetchUsage()
+})
 
 onBeforeMount(async () => {
   if (!store.state.isUserLoggedIn) {
@@ -296,177 +357,4 @@ onBeforeMount(async () => {
   await fetchUsage()
   loading.value = false
 })
-
-watch([itemsPerPage, viewMode, baseDate], () => {
-  currentPage.value = 1
-  fetchUsage()
-})
 </script>
-
-<style scoped>
-select,
-select option {
-  font-size: 13px;
-}
-
-@media (max-width: 768px) {
-  select,
-  select option {
-    font-size: 13px;
-  }
-  .home-container {
-    font-family: 'Helvetica', sans-serif;
-    font-size: 14px;
-  }
-
-  .view-selector label,
-  .date-label,
-  .card .value,
-  .card .label,
-  .items-container {
-    font-family: 'Helvetica Neue', sans-serif;
-    font-size: 13px;
-  }
-
-  .items-container {
-    grid-template-columns: 25% 50% 25%;
-  }
-
-  .dashboard {
-    flex-direction: column;
-    gap: 10px;
-  }
-}
-.tight-table {
-  font-size: 13px;
-}
-
-.tight-table th,
-.tight-table td {
-  padding: 0.3rem 0.5rem;
-  vertical-align: middle;
-}
-
-.tight-table ul {
-  padding-left: 1rem;
-  margin: 0;
-}
-
-.tight-table li {
-  margin: 0;
-  padding: 0;
-}
-:deep(.dataTable.table tbody tr) {
-  height: 24px !important;
-  line-height: 1 !important;
-}
-
-:deep(.dataTable.table td),
-:deep(.dataTable.table th) {
-  font-size: 13px !important;
-}
-
-.suggestions {
-  padding: 3px;
-  border-radius: 5px;
-  cursor: pointer;
-  transition: 0.2s all;
-}
-
-.suggestions:hover {
-  transform: scale(1.2);
-}
-
-.service-info {
-  font-size: 14px;
-}
-.contact-info {
-  font-size: 14px;
-}
-.service-label {
-  font-size: 12px;
-}
-
-.service-value {
-  font-size: 14px;
-}
-.addr {
-  white-space: nowrap;
-  width: calc(100% - 20px);
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.serv {
-  white-space: nowrap;
-  width: 300px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.persons {
-  display: grid;
-  grid-template-columns: 100px 1fr 50px;
-  justify-content: space-between;
-  gap: 1rem;
-  align-items: center;
-}
-
-.service-table:hover {
-  background-color: #f1f0e8;
-}
-
-.home-container {
-  height: 90vh;
-  overflow: scroll;
-}
-
-.home-inner {
-  height: 90vh;
-  font-family: Arial, Helvetica, sans-serif;
-}
-
-.popular-services-container::-webkit-scrollbar {
-  display: none;
-}
-
-.fade-enter-active,
-.fade-leave-active {
-  transition: all 0.6s ease;
-}
-
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
-
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.45);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1050;
-}
-.modal-content {
-  background: #fff;
-  border-radius: 8px;
-  width: 320px;
-  max-width: 90vw;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-}
-.modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
-  border-bottom: 1px solid #e5e7eb;
-}
-.modal-body {
-  padding: 16px;
-}
-.date-option-buttons .btn.active {
-  background: #0d6efd;
-  color: #fff;
-}
-</style>

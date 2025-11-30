@@ -106,7 +106,26 @@ const getInventoryUsage = async (req: any, res: any) => {
   }
 }
 
+const updateInventoryStock = async (req: any, res: any) => {
+  try {
+    const id = parseInt(req.params.id)
+    const { current_stock } = req.body
+    if (Number.isNaN(id)) return res.status(400).json({ error: 'Invalid inventory id' })
+
+    const updated = await prisma.inventory.update({
+      where: { id },
+      data: { current_stock: Number(current_stock) || 0 }
+    })
+
+    res.status(200).json(updated)
+  } catch (err) {
+    console.error(err)
+    res.status(500).json({ error: 'Failed to update inventory stock' })
+  }
+}
+
 export {
     getInventoryByType,
-    getInventoryUsage
+    getInventoryUsage,
+    updateInventoryStock
 }

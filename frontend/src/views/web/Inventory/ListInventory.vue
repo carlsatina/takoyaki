@@ -38,7 +38,7 @@
                                 </tr>
                             </thead>
                             <tbody >
-                                <tr v-for="item in paginatedData" :key="item.id">
+                                <tr v-for="item in paginatedData" :key="item.id" @click="openEdit(item)" style="cursor:pointer;">
 
                                     <td>{{item.name}}</td>
                                     <td class="text-center">{{item.unit || '-'}}</td>
@@ -65,6 +65,24 @@
 
         <!-- Loading Modal -->
         <Loading v-if="loading"/>
+    </div>
+
+    <div v-if="editItem" class="modal-overlay" @click="closeEdit">
+        <div class="modal-content" @click.stop>
+            <div class="modal-header">
+                <h5 class="modal-title">Update Stock</h5>
+                <button type="button" class="btn-close" @click="closeEdit"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2"><strong>{{ editItem.name }}</strong></div>
+                <label class="form-label">Current Stock ({{ editItem.unit || '-' }})</label>
+                <input type="number" class="form-control" v-model.number="editStock" step="0.001" />
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" @click="closeEdit">Cancel</button>&nbsp;
+                <button class="btn btn-primary" @click="saveStock" :disabled="loading">Save</button>
+            </div>
+        </div>
     </div>
 
     <!-- <div v-else>
@@ -139,6 +157,7 @@ import { ref, provide, onBeforeMount, watch, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import Loading from '@/components/Loading.vue'
 import getInventoryUsage from '@/composables/inventory/getInventoryUsage'
+import updateInventoryStock from '@/composables/inventory/updateInventoryStock'
 import store from '@/store'
 import Pagination from '@/components/Table/Pagination.vue'
 import AccountTop from '@/components/Accounts/AccountTop.vue'
@@ -164,6 +183,8 @@ export default {
         const showDateModal = ref(false)
         const customStart = ref('')
         const customEnd = ref('')
+        const editItem = ref(null)
+        const editStock = ref(0)
 
         if (!userToken) {
             router.push('/login')
@@ -315,6 +336,26 @@ export default {
 
         const isTodaySelected = computed(() => viewMode.value === 'daily' && new Date(baseDate.value).toDateString() === new Date().toDateString())
         
+        const openEdit = (item) => {
+            editItem.value = item
+            editStock.value = Number(item.current_stock) || 0
+        }
+
+        const closeEdit = () => {
+            editItem.value = null
+            editStock.value = 0
+        }
+
+        const saveStock = async () => {
+            if (!editItem.value) return
+            loading.value = true
+            const token = localStorage.getItem('token')
+            await updateInventoryStock(editItem.value.id, editStock.value, token)
+            loading.value = false
+            closeEdit()
+            await fetchUsage()
+        }
+        
         // Reset to first page when filters change
         watch([itemsPerPage, viewMode, baseDate], () => {
             currentPage.value = 1
@@ -343,7 +384,12 @@ export default {
             customEnd,
             applyCustomRange,
             selectToday,
-            isTodaySelected
+            isTodaySelected,
+            openEdit,
+            closeEdit,
+            saveStock,
+            editItem,
+            editStock
         }
     }
 }
@@ -523,6 +569,9 @@ select option {
   max-width: 90vw;
   box-shadow: 0 10px 30px rgba(0,0,0,0.2);
 }
+.edit-modal {
+  padding: 12px;
+}
 .modal-header {
   display: flex;
   align-items: center;
@@ -567,5 +616,9 @@ select option {
 .date-option-buttons .btn.active {
   background: #0d6efd;
   color: #fff;
+}
+
+.modal-footer {
+    padding: 12px;
 }
 </style>
