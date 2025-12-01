@@ -28,6 +28,20 @@
                                 <mdicon name="chevron-right" size="18"/>
                             </button>
                         </div>
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <label class="form-label mb-0 small text-muted">Show</label>
+                                <select class="form-select form-select-sm" style="width: 90px" v-model.number="itemsPerPage">
+                                    <option :value="5">5</option>
+                                    <option :value="10">10</option>
+                                    <option :value="25">25</option>
+                                    <option :value="50">50</option>
+                                </select>
+                            </div>
+                            <div class="ms-auto" style="min-width: 200px;">
+                                <input type="search" class="form-control form-control-sm" placeholder="Search inventory..." v-model="searchTerm">
+                            </div>
+                        </div>
                         <table class="table tight-table">
                             <thead class="thead-dark">
                                 <tr>
@@ -52,7 +66,7 @@
                         <Pagination
                             :currentPage="currentPage"
                             :itemsPerPage="itemsPerPage"
-                            :numberOfEntries="usageList?.length || 0"
+                            :numberOfEntries="filteredList.length"
                             :totalPages="totalPages"
                             @update-page="currentPage = $event"
                         />
@@ -174,6 +188,7 @@ export default {
         const loading = ref(false)
         const user = ref(null)
         const usageList = ref([])
+        const searchTerm = ref('')
 
         const userToken = localStorage.getItem('token')
         const currentPage = ref(1)
@@ -215,15 +230,24 @@ export default {
             return date
         }
 
+        const filteredList = computed(() => {
+            const q = (searchTerm.value || '').toLowerCase()
+            if (!q) return usageList.value || []
+            return (usageList.value || []).filter((item) =>
+                (item.name || '').toLowerCase().includes(q) ||
+                (item.unit || '').toLowerCase().includes(q)
+            )
+        })
+
         const paginatedData = computed(() => {
             const start = (currentPage.value - 1) * itemsPerPage.value
             const end = start + itemsPerPage.value
 
-            return usageList.value?.slice(start, end) || []
+            return filteredList.value?.slice(start, end) || []
         })
 
         const totalPages = computed(() => {
-            return Math.ceil((usageList.value?.length || 0) / itemsPerPage.value)
+            return Math.max(1, Math.ceil((filteredList.value?.length || 0) / itemsPerPage.value) || 1)
         })
 
         const formattedRange = computed(() => {
@@ -357,7 +381,7 @@ export default {
         }
         
         // Reset to first page when filters change
-        watch([itemsPerPage, viewMode, baseDate], () => {
+        watch([itemsPerPage, viewMode, baseDate, searchTerm], () => {
             currentPage.value = 1
             fetchUsage()
         })
@@ -372,6 +396,7 @@ export default {
             currentPage,
             totalPages,
             paginatedData,
+            filteredList,
             viewMode,
             baseDate,
             formattedRange,
@@ -389,7 +414,8 @@ export default {
             closeEdit,
             saveStock,
             editItem,
-            editStock
+            editStock,
+            searchTerm
         }
     }
 }

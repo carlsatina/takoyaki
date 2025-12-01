@@ -127,11 +127,15 @@
                 </td>
                 <td class="text-center">
                   <div class="btn-group btn-group-sm">
-                    <button class="btn btn-outline-primary" @click="startEdit(entry)">✏️</button>
-                    <button v-if="!isStaffOnly" class="btn btn-outline-danger" @click="deleteEntry(entry.id)">✖️</button>
-                  </div>
-                </td>
-              </template>
+                  <button class="btn btn-outline-primary" @click="startEdit(entry)">✏️</button>
+                  <button
+                    v-if="!isStaffOnly"
+                    class="btn btn-outline-danger"
+                    @click="confirmDelete(entry)"
+                  >✖️</button>
+                </div>
+              </td>
+            </template>
             </tr>
             <tr v-if="filteredSales.length === 0">
               <td colspan="18" class="text-center text-muted py-4">No daily sales entries yet.</td>
@@ -156,6 +160,22 @@
             </tr>
           </tbody>
         </table>
+      </div>
+    </div>
+
+    <div v-if="showDeleteModal" class="modal-overlay" @click="closeDeleteModal">
+      <div class="modal-content" @click.stop>
+        <div class="modal-header">
+          <h5 class="modal-title">Delete Entry</h5>
+          <button type="button" class="btn-close" @click="closeDeleteModal"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-0">Are you sure you want to delete the daily sales entry for <strong>{{ deleteTarget?.record_date ? formatDate(deleteTarget.record_date) : '' }}</strong>?</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" @click="closeDeleteModal">Cancel</button>&nbsp;&nbsp;
+          <button class="btn btn-danger" :disabled="saving" @click="deleteEntry">Delete</button>
+        </div>
       </div>
     </div>
   </div>
@@ -702,12 +722,29 @@ export default {
       editingEntry.value = null
     }
 
-    const deleteEntry = async (id) => {
+    const deleteTarget = ref(null)
+    const showDeleteModal = ref(false)
+
+    const confirmDelete = (entry) => {
+      deleteTarget.value = entry
+      showDeleteModal.value = true
+    }
+
+    const closeDeleteModal = () => {
+      deleteTarget.value = null
+      showDeleteModal.value = false
+    }
+
+    const deleteEntry = async () => {
+      if (!deleteTarget.value) return
+      saving.value = true
       const token = localStorage.getItem('token')
-      const { error } = await deleteDailySales(id, token)
+      const { error } = await deleteDailySales(deleteTarget.value.id, token)
+      saving.value = false
       if (error.value === null) {
         await fetchDailySales()
       }
+      closeDeleteModal()
     }
 
     onBeforeMount(async () => {
@@ -773,7 +810,6 @@ export default {
       editingEntry,
       saveEdit,
       cancelEdit,
-      deleteEntry,
       newRowStaff,
       editingStaff,
       calcTotalSales,
@@ -787,7 +823,12 @@ export default {
       currentPage,
       filteredSales,
       paginatedSales,
-      totalColumn
+      totalColumn,
+      showDeleteModal,
+      confirmDelete,
+      closeDeleteModal,
+      deleteEntry,
+      deleteTarget
     }
   }
 }
@@ -878,6 +919,28 @@ export default {
   background: #fdfdfd;
 }
 
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1050;
+  padding: 12px;
+}
+
+.modal-content {
+  background: #fff;
+  border-radius: 8px;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
 .staff-pill {
   background: #f1f5f9;
   border-radius: 6px;
@@ -886,5 +949,20 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+.modal-body {
+  padding: 16px;
+}
+
+.modal-footer {
+    padding: 12px;
 }
 </style>

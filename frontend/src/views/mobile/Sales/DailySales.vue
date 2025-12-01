@@ -182,7 +182,7 @@
                 <button
                   v-if="!isStaffOnly"
                   class="btn btn-outline-danger"
-                  @click="deleteEntry(entry.id)"
+                  @click="confirmDelete(entry)"
                 >
                   Delete
                 </button>
@@ -254,6 +254,22 @@
         <button class="btn btn-outline-secondary btn-sm" :disabled="currentPage === 1" @click="prevPage">Prev</button>
         <span class="text-muted">Page {{ currentPage }} / {{ totalPages }}</span>
         <button class="btn btn-outline-secondary btn-sm" :disabled="currentPage === totalPages" @click="nextPage">Next</button>
+      </div>
+    </div>
+
+    <div v-if="showDeleteModal" class="modal-overlay" @click="closeDeleteModal">
+      <div class="modal-content" @click.stop>
+        <div class="modal-header">
+          <h5 class="modal-title">Delete Entry</h5>
+          <button type="button" class="btn-close" @click="closeDeleteModal"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-0">Are you sure you want to delete the daily sales entry for <strong>{{ deleteTarget?.record_date ? formatDate(deleteTarget.record_date) : '' }}</strong>?</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" @click="closeDeleteModal">Cancel</button>&nbsp;&nbsp;
+          <button class="btn btn-danger" :disabled="saving" @click="deleteEntry">Delete</button>
+        </div>
       </div>
     </div>
   </div>
@@ -830,12 +846,29 @@ export default {
       editingEntry.value = null
     }
 
-    const deleteEntry = async (id) => {
+    const deleteTarget = ref(null)
+    const showDeleteModal = ref(false)
+
+    const confirmDelete = (entry) => {
+      deleteTarget.value = entry
+      showDeleteModal.value = true
+    }
+
+    const closeDeleteModal = () => {
+      deleteTarget.value = null
+      showDeleteModal.value = false
+    }
+
+    const deleteEntry = async () => {
+      if (!deleteTarget.value) return
+      saving.value = true
       const token = localStorage.getItem('token')
-      const { error } = await deleteDailySales(id, token)
+      const { error } = await deleteDailySales(deleteTarget.value.id, token)
+      saving.value = false
       if (error.value === null) {
         await fetchDailySales()
       }
+      closeDeleteModal()
     }
 
     if (!userToken) {
@@ -914,7 +947,6 @@ export default {
       editingEntry,
       saveEdit,
       cancelEdit,
-      deleteEntry,
       newRowStaff,
       editingStaff,
       calcTotalSales,
@@ -929,7 +961,12 @@ export default {
       totalPages,
       prevPage,
       nextPage,
-      shiftDate
+      shiftDate,
+      showDeleteModal,
+      confirmDelete,
+      closeDeleteModal,
+      deleteEntry,
+      deleteTarget
     }
   }
 }
@@ -1103,5 +1140,41 @@ export default {
   gap: 12px;
   margin-top: 12px;
   margin-bottom: 24px;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1050;
+  padding: 12px;
+}
+
+.modal-content {
+  background: #fff;
+  border-radius: 8px;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+.modal-body {
+  padding: 16px;
+}
+.modal-footer {
+    padding: 12px;
 }
 </style>

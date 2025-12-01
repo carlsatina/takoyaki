@@ -22,7 +22,6 @@
                 </div>
             </div>
         </div>
-        <div class="text-center">Invekdkf</div>
         <div class="app-version text-light me-3" style="font-size: 12px;">version {{ packageVersion }}</div>
     </div>
 </nav>
