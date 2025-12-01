@@ -669,7 +669,7 @@ export default {
 }
 
 .dashboard-container {
-    padding: 20px;
+    padding: 20px 16px;
     height: 80vh;
     font-family: Arial, sans-serif;
 }

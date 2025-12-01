@@ -34,12 +34,12 @@
     </div>
 
     <div v-if="addingRow" class="form-card shadow-sm">
-      <div class="form-header">
+      <div class="form-header entry-header">
         <div class="d-flex align-items-center gap-2">
-          <mdicon name="plus" size="20" />
-          <strong>New Daily Entry</strong>
+          <span class="entry-plus">+</span>
+          <strong class="entry-title">New Daily Entry</strong>
         </div>
-        <button class="btn btn-link text-secondary p-0" @click="cancelRow" :disabled="saving">Cancel</button>
+        <button class="btn btn-link entry-cancel" @click="cancelRow" :disabled="saving">Cancel</button>
       </div>
       <div class="row g-2">
         <div class="col-6">
@@ -98,7 +98,7 @@
 
     <div v-if="loading" class="text-center text-muted py-4">Loading daily sales…</div>
     <div v-else>
-      <div v-if="filteredSales.length === 0" class="empty-state">
+      <div v-if="showEmptyState" class="empty-state">
         <mdicon name="clipboard-text" size="36" class="text-muted" />
         <p class="text-muted mb-0">No daily sales entries yet.</p>
       </div>
@@ -665,6 +665,8 @@ export default {
       return Math.max(total, 1)
     })
 
+    const showEmptyState = computed(() => !loading.value && filteredSales.value.length === 0 && !addingRow.value)
+
     const paginatedSales = computed(() => {
       const start = (currentPage.value - 1) * itemsPerPage.value
       const end = start + itemsPerPage.value
@@ -962,6 +964,7 @@ export default {
       prevPage,
       nextPage,
       shiftDate,
+      showEmptyState,
       showDeleteModal,
       confirmDelete,
       closeDeleteModal,
@@ -1140,6 +1143,26 @@ export default {
   gap: 12px;
   margin-top: 12px;
   margin-bottom: 24px;
+}
+
+.entry-header {
+  padding: 4px 2px;
+}
+
+.entry-plus {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.entry-title {
+  color: #1f2937;
+}
+
+.entry-cancel {
+  color: #6b7280;
+  text-decoration: underline;
+  font-weight: 500;
 }
 
 .modal-overlay {
