@@ -2,6 +2,12 @@ import { ref } from 'vue'
 import { Device } from '@capacitor/device'
 
 const isPlatformMobile = async () => {
+  if (typeof window !== 'undefined') {
+    if (window.innerWidth < 768) {
+        return true;
+    }
+  }
+
   try {
     const info = await Device.getInfo()
     const platform = (info.platform || '').toLowerCase()
@@ -12,11 +18,6 @@ const isPlatformMobile = async () => {
     // ignore and fall back to window check
   }
 
-  if (typeof window !== 'undefined') {
-    if (window.innerWidth < 768) {
-        return true;
-    }
-  }
   return false;
 }
 

@@ -28,7 +28,8 @@ const getInventoryUsage = async (req: any, res: any) => {
         name: true,
         type: true,
         current_stock: true,
-        ingredient: { select: { unit: true } }
+        ingredient: { select: { unit: true } },
+        packaging_id: true
       }
     })
 
@@ -67,6 +68,16 @@ const getInventoryUsage = async (req: any, res: any) => {
       }
     })
 
+    // Quick lookup helpers for packaging inventory fallback
+    const inventoryByPackagingId = new Map<number, any>()
+    const inventoryByName = new Map<string, any>()
+    for (const inv of inventories) {
+      if (inv.packaging_id) {
+        inventoryByPackagingId.set(inv.packaging_id, inv)
+      }
+      inventoryByName.set(inv.name.toLowerCase(), inv)
+    }
+
     const usageMap = new Map<number, number>()
 
     for (const item of saleItems) {
@@ -83,9 +94,18 @@ const getInventoryUsage = async (req: any, res: any) => {
       // Packaging via productPackagings
       const packagings = saleItem.product?.productPackagings || []
       for (const p of packagings as any[]) {
-        const inv = p.packaging?.inventory
+        let inv = p.packaging?.inventory
+        // Fallback: if packaging.inventory is missing, try by packaging_id then by name
+        if (!inv && p.packaging_id) {
+          inv = inventoryByPackagingId.get(p.packaging_id)
+        }
+        if (!inv && p.packaging?.name) {
+          inv = inventoryByName.get((p.packaging.name || '').toLowerCase())
+        }
         if (!inv) continue
-        const used = qty * (p.quantity || 0)
+        // Use explicit per-sale quantity and fall back to 1 to ensure packaging shows in usage
+        const perSaleQty = Number(p.packaging?.quantity ?? p.quantity ?? 1) || 1
+        const used = qty * perSaleQty
         usageMap.set(inv.id, (usageMap.get(inv.id) || 0) + used)
       }
     }
