@@ -23,9 +23,9 @@
         <button class="nav-btn" @click="shiftDate(-1)">
           <mdicon name="chevron-left" size="20" />
         </button>
-        <div class="date-display">
+        <div class="date-display clickable" @click="showDateModal = true">
           <mdicon name="calendar-month" size="18" class="text-primary" />
-          <input type="date" class="date-input" v-model="baseDateInput" />
+          <span class="date-text">{{ baseDateInput }}</span>
         </div>
         <button class="nav-btn" @click="shiftDate(1)">
           <mdicon name="chevron-right" size="20" />
@@ -269,6 +269,55 @@
         <div class="modal-footer">
           <button class="btn btn-secondary" @click="closeDeleteModal">Cancel</button>&nbsp;&nbsp;
           <button class="btn btn-danger" :disabled="saving" @click="deleteEntry">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <div v-if="showDateModal" class="modal-overlay" @click="showDateModal = false">
+      <div class="modal-content" @click.stop>
+        <div class="modal-header">
+          <h5 class="modal-title">Select Date Range</h5>
+          <button type="button" class="btn-close" @click="showDateModal = false"></button>
+        </div>
+        <div class="modal-body">
+          <div class="date-option-buttons">
+            <button
+              class="btn btn-outline-primary w-100 mb-2"
+              :class="{ 'active': viewMode === 'daily' }"
+              @click="viewMode = 'daily'; showDateModal = false; currentPage = 1"
+            >
+              <mdicon name="calendar-today" size="20" class="me-2"/>
+              Daily
+            </button>
+            <button
+              class="btn btn-outline-primary w-100 mb-2"
+              :class="{ 'active': viewMode === 'weekly' }"
+              @click="viewMode = 'weekly'; showDateModal = false; currentPage = 1"
+            >
+              <mdicon name="calendar-week" size="20" class="me-2"/>
+              Weekly
+            </button>
+            <button
+              class="btn btn-outline-primary w-100 mb-2"
+              :class="{ 'active': viewMode === 'monthly' }"
+              @click="viewMode = 'monthly'; showDateModal = false; currentPage = 1"
+            >
+              <mdicon name="calendar-month" size="20" class="me-2"/>
+              Monthly
+            </button>
+            <button
+              class="btn btn-outline-secondary w-100"
+              :class="{ 'active': viewMode === 'all' }"
+              @click="viewMode = 'all'; showDateModal = false; currentPage = 1"
+            >
+              <mdicon name="calendar" size="20" class="me-2"/>
+              All
+            </button>
+          </div>
+          <div class="mt-3">
+            <label class="form-label small">Reference Date</label>
+            <input type="date" class="form-control" v-model="baseDateInput" />
+          </div>
         </div>
       </div>
     </div>
@@ -660,6 +709,8 @@ export default {
       return data
     })
 
+    const showDateModal = ref(false)
+
     const totalPages = computed(() => {
       const total = Math.ceil(filteredSales.value.length / itemsPerPage.value) || 1
       return Math.max(total, 1)
@@ -965,6 +1016,7 @@ export default {
       nextPage,
       shiftDate,
       showEmptyState,
+      showDateModal,
       showDeleteModal,
       confirmDelete,
       closeDeleteModal,
@@ -1020,19 +1072,40 @@ export default {
 .date-display {
   border: 1px solid #e5e7eb;
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: 12px 14px;
   display: flex;
   align-items: center;
   gap: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  background: linear-gradient(135deg, #f9fafb, #f1f5f9);
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+  transition: box-shadow 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 
 .date-input {
   border: none;
   outline: none;
   width: 100%;
-  font-weight: 600;
-  color: #1f2937;
+  font-weight: 700;
+  color: #0f172a;
+  font-size: 15px;
+  background: transparent;
+}
+
+.date-text {
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: 0.2px;
+}
+
+.date-display:focus-within {
+  border-color: #2563eb;
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.2);
+  transform: translateY(-1px);
+}
+
+.date-input::-webkit-calendar-picker-indicator {
+  filter: invert(20%) sepia(60%) saturate(250%) hue-rotate(190deg);
+  cursor: pointer;
 }
 
 .form-header {
@@ -1143,6 +1216,10 @@ export default {
   gap: 12px;
   margin-top: 12px;
   margin-bottom: 24px;
+}
+
+.clickable {
+  cursor: pointer;
 }
 
 .entry-header {
