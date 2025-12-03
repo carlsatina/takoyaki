@@ -496,17 +496,19 @@ export default {
       const key = dateKey(dateStr)
       if (!key) return 0
       const target = new Date(key)
+      if (target.getDate() === 1) return 0
+      target.setDate(target.getDate() - 1)
       const prevEntry = dailySales.value
         .filter((e) => {
           const d = new Date(e.record_date)
-          return d < target
+          return d <= target
         })
         .sort((a, b) => new Date(b.record_date) - new Date(a.record_date))[0]
       return Number(prevEntry?.cash_needed_for_goal) || 0
     }
 
     const calcSalesNeeded = (entry) => {
-      const pos = Number(entry.total_sales) || 0
+      const pos = calcTotalSales(entry) || 0
       const prevNeed = getPreviousNeed(entry.record_date)
       return (salesGoal.value - pos) + prevNeed
     }
