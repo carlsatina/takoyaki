@@ -390,7 +390,8 @@ export default {
           ? response.value
           : []
 
-      staffList.value = accounts.filter((u) => u.role === 'Staff')
+      const staff = accounts.filter((u) => u.role === 'Staff')
+      staffList.value = staff.sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0))
     }
 
     const fetchDailySales = async () => {
@@ -468,33 +469,100 @@ export default {
       }))
     }
 
-    const ensureNewRowStaffLength = () => {
-      while (newRow.value.staff_cash_entries.length < 2) {
-        newRow.value.staff_cash_entries.push({
-          staff_id: staffList.value[newRow.value.staff_cash_entries.length]?.id || null,
+    const staffIdOrder = computed(() => {
+      const ids = []
+      const latestEntry = [...dailySales.value]
+        .sort((a, b) => new Date(b.record_date) - new Date(a.record_date))
+        .find(
+          (e) =>
+            (Array.isArray(e.staffCashEntries) && e.staffCashEntries.length) ||
+            (Array.isArray(e.staff_cash_entries) && e.staff_cash_entries.length)
+        )
+
+      const staffEntries =
+        latestEntry?.staffCashEntries || latestEntry?.staff_cash_entries || []
+
+      staffEntries.forEach((entry) => {
+        if (entry?.staff_id !== null && entry?.staff_id !== undefined) {
+          const staffId = entry.staff_id
+          const inStaffList = staffList.value.some((s) => String(s.id) === String(staffId))
+          if (inStaffList && !ids.some((id) => String(id) === String(staffId))) {
+            ids.push(staffId)
+          }
+        }
+      })
+
+      const sortedStaff = [...staffList.value].sort(
+        (a, b) => (Number(a.id) || 0) - (Number(b.id) || 0)
+      )
+      sortedStaff.forEach((s) => {
+        if (!ids.some((id) => String(id) === String(s.id))) {
+          ids.push(s.id)
+        }
+      })
+
+      while (ids.length < 2) {
+        ids.push(null)
+      }
+
+      return ids.slice(0, 2)
+    })
+
+    const staffIdByIndex = (idx) => {
+      const id = staffIdOrder.value[idx]
+      if (id !== undefined && id !== null) return id
+      return staffList.value[idx]?.id ?? null
+    }
+
+    const alignEntriesToStaffOrder = (entries = []) => {
+      const base = Array.isArray(entries) ? entries : []
+      const ordered = staffIdOrder.value
+        .map((id, idx) => {
+          if (id === null || id === undefined) return null
+          const match = base.find((item) => String(item.staff_id) === String(id))
+          if (match) return match
+          return {
+            staff_id: id,
+            cash_on_hand: 0,
+            gcash: 0
+          }
+        })
+        .filter(Boolean)
+
+      const remaining = base.filter(
+        (item) => !ordered.some((o) => String(o.staff_id) === String(item.staff_id))
+      )
+      const result = [...ordered, ...remaining]
+      while (result.length < 2) {
+        result.push({
+          staff_id: staffIdByIndex(result.length),
           cash_on_hand: 0,
           gcash: 0
         })
       }
+      return result.slice(0, 2)
     }
 
-    const newRowStaff = (idx) => {
-      if (!newRow.value.staff_cash_entries[idx]) {
-        newRow.value.staff_cash_entries[idx] = {
-          staff_id: staffList.value[idx]?.id || null,
-          cash_on_hand: 0,
-          gcash: 0
-        }
+    const findStaffEntryByIndex = (entries = [], idx) => {
+      const targetId = staffIdByIndex(idx)
+      const list = Array.isArray(entries) ? entries : []
+      if (targetId !== null && targetId !== undefined) {
+        const match = list.find((item) => String(item.staff_id) === String(targetId))
+        if (match) return match
       }
-      return newRow.value.staff_cash_entries[idx]
+      return list[idx]
     }
+
+    const ensureNewRowStaffLength = () => {
+      newRow.value.staff_cash_entries = alignEntriesToStaffOrder(newRow.value.staff_cash_entries)
+    }
+
+    const newRowStaff = (idx) => newRow.value.staff_cash_entries?.[idx]
 
     const startAddRow = async () => {
       if (addingRow.value) return
       editingId.value = null
       editingEntry.value = null
-      addingRow.value = true
-      await fetchDailySales() // always refresh to use latest records before prefilling
       newRow.value = {
         record_date: todayString(),
         total_sales: 0,
@@ -509,6 +577,9 @@ export default {
         staff_cash_entries: []
       }
       ensureNewRowStaffLength()
+      updateNewRowTotals()
+      addingRow.value = true
+      await fetchDailySales() // always refresh to use latest records before prefilling
       await prefillRowFromDate(newRow.value.record_date)
       updateNewRowTotals()
     }
@@ -520,7 +591,7 @@ export default {
       updateNewRowTotals()
       payload.cash_needed_for_goal = calcSalesNeeded(newRow.value)
       payload.staff_cash_entries = (payload.staff_cash_entries || []).map((s, idx) => ({
-        staff_id: s.staff_id ?? staffList.value[idx]?.id ?? null,
+        staff_id: s.staff_id ?? staffIdByIndex(idx) ?? null,
         cash_on_hand: s.cash_on_hand || 0,
         gcash: s.gcash || 0
       }))
@@ -573,6 +644,8 @@ export default {
         )
       }
 
+      const alignedEntries = alignEntriesToStaffOrder(staffEntries)
+
       Object.assign(targetRow, {
         record_date: key,
         total_sales: salesMetrics?.total_sales ?? match?.total_sales ?? 0,
@@ -584,24 +657,9 @@ export default {
         actual_cash_on_hand: match?.actual_cash_on_hand ?? 0,
         cash_goal: match?.cash_goal ?? 0,
         cash_needed_for_goal: match?.cash_needed_for_goal ?? 0,
-        staff_cash_entries: staffEntries,
-        staffCashEntries: staffEntries
+        staff_cash_entries: alignedEntries,
+        staffCashEntries: alignedEntries
       })
-
-      while (targetRow.staff_cash_entries.length < 2) {
-        targetRow.staff_cash_entries.push({
-          staff_id: staffList.value[targetRow.staff_cash_entries.length]?.id || null,
-          cash_on_hand: 0,
-          gcash: 0
-        })
-      }
-      while ((targetRow.staffCashEntries || []).length < 2) {
-        targetRow.staffCashEntries.push({
-          staff_id: staffList.value[(targetRow.staffCashEntries || []).length]?.id || null,
-          cash_on_hand: 0,
-          gcash: 0
-        })
-      }
 
       if (targetRow === newRow.value) {
         ensureNewRowStaffLength()
@@ -622,8 +680,8 @@ export default {
     }
 
     const staffField = (entry, idx, key) => {
-      const list = entry.staffCashEntries || []
-      const item = list[idx]
+      const list = entry.staffCashEntries || entry.staff_cash_entries || []
+      const item = findStaffEntryByIndex(list, idx)
       if (!item) return 0
       return item[key] || 0
     }
@@ -775,28 +833,13 @@ export default {
     }
 
     const staffName = (staffId) => {
-      const staff = staffList.value.find((s) => s.id === staffId)
+      if (staffId === null || staffId === undefined) return null
+      const staff = staffList.value.find((s) => String(s.id) === String(staffId))
       return staff?.full_name
     }
 
     const staffLabels = computed(() => {
-      // Prefer the current staff list (first two staff) so newly added staff show up immediately
-      const base = staffList.value.slice(0, 2)
-      const namesFromList = base.map((s, idx) => s.full_name || `Staff ${idx + 1}`)
-
-      if (namesFromList.length === 2) return namesFromList
-
-      // Fallback to any entry that has staff cash entries
-      const fallbackEntry = dailySales.value.find(
-        (e) => Array.isArray(e.staffCashEntries) && e.staffCashEntries.length
-      )
-      const names = namesFromList.slice()
-      if (fallbackEntry) {
-        fallbackEntry.staffCashEntries.slice(0, 2).forEach((entry, idx) => {
-          names[idx] = names[idx] || staffName(entry.staff_id) || `Staff ${idx + 1}`
-        })
-      }
-
+      const names = staffIdOrder.value.map((id, idx) => staffName(id) || `Staff ${idx + 1}`)
       while (names.length < 2) {
         names.push(`Staff ${names.length + 1}`)
       }
@@ -828,31 +871,13 @@ export default {
       if (!editingEntry.value.staffCashEntries) {
         editingEntry.value.staffCashEntries = editingEntry.value.staff_cash_entries || []
       }
+      editingEntry.value.staffCashEntries = alignEntriesToStaffOrder(editingEntry.value.staffCashEntries)
+      editingEntry.value.staff_cash_entries = editingEntry.value.staffCashEntries
       editingEntry.value.record_date = dateKey(editingEntry.value.record_date)
-      while (editingEntry.value.staffCashEntries.length < 2) {
-        editingEntry.value.staffCashEntries.push({
-          staff_id: staffList.value[editingEntry.value.staffCashEntries.length]?.id || null,
-          cash_on_hand: 0,
-          gcash: 0
-        })
-      }
       updateEditTotals()
     }
 
-    const editingStaff = (idx) => {
-      if (!editingEntry.value) return { cash_on_hand: 0, gcash: 0 }
-      if (!editingEntry.value.staffCashEntries) {
-        editingEntry.value.staffCashEntries = []
-      }
-      while (editingEntry.value.staffCashEntries.length <= idx) {
-        editingEntry.value.staffCashEntries.push({
-          staff_id: staffList.value[editingEntry.value.staffCashEntries.length]?.id || null,
-          cash_on_hand: 0,
-          gcash: 0
-        })
-      }
-      return editingEntry.value.staffCashEntries[idx]
-    }
+    const editingStaff = (idx) => editingEntry.value?.staffCashEntries?.[idx]
 
     const updateEditTotals = () => {
       if (!editingEntry.value) return
@@ -880,8 +905,8 @@ export default {
         actual_cash_on_hand: editingEntry.value.actual_cash_on_hand,
         cash_goal: editingEntry.value.cash_goal,
         cash_needed_for_goal: calcSalesNeeded(editingEntry.value),
-        staff_cash_entries: editingEntry.value.staffCashEntries.map((s) => ({
-          staff_id: s.staff_id,
+        staff_cash_entries: editingEntry.value.staffCashEntries.map((s, idx) => ({
+          staff_id: s.staff_id ?? staffIdByIndex(idx),
           cash_on_hand: s.cash_on_hand || 0,
           gcash: s.gcash || 0
         }))
