@@ -131,11 +131,15 @@ const getSales = async(req: any, res: any) => {
     try {
         const limit = req.query.limit ? parseInt(req.query.limit) : undefined
         const includeItems = req.query.includeItems === 'true'
+        const paymentMode = req.query.paymentMode || req.query.payment_mode
         const startDate = req.query.startDate
         const endDate = req.query.endDate
         
         // Build where clause for date filtering
         const whereClause: any = {}
+        if (paymentMode) {
+            whereClause.payment_mode = paymentMode
+        }
         if (startDate || endDate) {
             whereClause.date = {}
             if (startDate) {

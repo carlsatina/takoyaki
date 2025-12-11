@@ -135,7 +135,13 @@
                 <h6 class="section-title">Payment Methods</h6>
             </div>
             <div class="payment-list">
-                <div class="payment-item" v-for="item in paymentMode" :key="item.paymentMode">
+                <div
+                    class="payment-item"
+                    v-for="item in paymentMode"
+                    :key="item.paymentMode"
+                    @click="navigateToPaymentMode(item.paymentMode)"
+                    style="cursor: pointer;"
+                >
                     <div class="payment-icon">
                         <img v-if="item.paymentMode === 'Cash'" src="@/assets/cash-peso.png" alt="Cash">
                         <img v-else-if="item.paymentMode === 'GCash'" src="@/assets/g-cash.png" alt="GCash">
@@ -571,6 +577,21 @@ export default {
             }
         }
 
+        const navigateToPaymentMode = (mode) => {
+            let start = startDate.value
+            let end = endDate.value
+            if (start instanceof Date) start = start.toISOString().split('T')[0]
+            if (end instanceof Date) end = end.toISOString().split('T')[0]
+            router.push({
+                path: '/listSaleItems',
+                query: {
+                    startDate: start,
+                    endDate: end,
+                    paymentMode: mode
+                }
+            })
+        }
+
         return {
             formattedRange,
             nextPeriod,
@@ -591,6 +612,7 @@ export default {
             seniorDiscount,
             navigateToSaleItems,
             navigateToCategory,
+            navigateToPaymentMode,
             showDateModal,
             customStartDate,
             customEndDate,

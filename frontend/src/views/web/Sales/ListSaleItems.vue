@@ -14,6 +14,7 @@
                     </div>
                     <span class="text-muted" style="font-size: 14px;">{{ currentDate }}</span>
                     <span v-if="currentCategory" class="badge bg-info ms-2 text-dark">Category: {{ currentCategory }}</span>
+                    <span v-if="currentPaymentMode" class="badge bg-warning text-dark ms-2">Payment: {{ currentPaymentMode }}</span>
                 </div>
                 <div class="row p-1">
                     <hr>
@@ -99,6 +100,7 @@ export default {
         const currentPage = ref(1)
         const itemsPerPage = ref(10)
         const currentCategory = ref('')
+        const currentPaymentMode = ref('')
 
         const userToken = localStorage.getItem('token')
 
@@ -118,9 +120,14 @@ export default {
             const startDate = route.query?.startDate || null
             const endDate = route.query?.endDate || null
             currentCategory.value = route.query?.category || ''
+            currentPaymentMode.value = route.query?.paymentMode?.toString() || ''
             
             // Set current date for display
-            if (startDate) {
+            if (startDate && endDate) {
+                const startLabel = new Date(startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                const endLabel = new Date(endDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                currentDate.value = `${startLabel} - ${endLabel}`
+            } else if (startDate) {
                 const date = new Date(startDate)
                 currentDate.value = date.toLocaleDateString('en-US', { 
                     year: 'numeric', 
@@ -136,7 +143,7 @@ export default {
             }
             
             // Get all sales with sale items included, filtered by date range
-            const { response, error } = await getSales(userToken, null, true, startDate, endDate)
+            const { response, error } = await getSales(userToken, null, true, startDate, endDate, currentPaymentMode.value || null)
             if (error.value === null) {
                 salesData.value = response.value
             }
@@ -173,7 +180,11 @@ export default {
             if (!salesData.value) return []
 
             const categoryRaw = route.query?.category
+            const paymentFilter = (route.query?.paymentMode || '').toString().toLowerCase()
             let data = salesData.value
+            if (paymentFilter) {
+                data = data.filter((sale) => (sale.payment_mode || '').toLowerCase() === paymentFilter)
+            }
             if (categoryRaw) {
                 const cat = decodeURIComponent(categoryRaw.toString()).toLowerCase()
                 data = salesData.value
@@ -232,7 +243,8 @@ export default {
             filteredSales,
             paginatedData,
             totalPages,
-            currentCategory
+            currentCategory,
+            currentPaymentMode
         }
     }
 }

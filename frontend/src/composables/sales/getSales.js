@@ -1,6 +1,6 @@
 import { ref } from 'vue'
 
-const getSales = async(token, limit = null, includeItems = false, startDate = null, endDate = null) => {
+const getSales = async(token, limit = null, includeItems = false, startDate = null, endDate = null, paymentMode = null) => {
     const response = ref(null)
     const error = ref(null)
 
@@ -12,6 +12,7 @@ const getSales = async(token, limit = null, includeItems = false, startDate = nu
         if (includeItems) params.append('includeItems', 'true')
         if (startDate) params.append('startDate', startDate)
         if (endDate) params.append('endDate', endDate)
+        if (paymentMode) params.append('paymentMode', paymentMode)
         
         const queryString = params.toString() ? `?${params.toString()}` : ''
         
