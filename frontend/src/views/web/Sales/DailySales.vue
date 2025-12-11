@@ -4,7 +4,7 @@
       <div class="d-flex align-items-center gap-2">
         <mdicon name="calendar-range" size="28" />
         <div>
-          <h5 class="mb-0">Daily Sales</h5>
+          <h5 class="mb-0">Daily Salesss</h5>
           <small class="text-muted">Review per-day totals and staff cash entries</small>
         </div>
       </div>
@@ -31,7 +31,12 @@
             <option :value="50">50</option>
           </select>
         </div>
-        <small class="text-muted">{{ filteredSales.length }} records</small>
+
+          <div class="d-flex align-items-center gap-1">
+            <button class="btn btn-outline-secondary btn-sm" @click="shiftMonth(-1)">◀</button>
+            <div class="fw-semibold small">{{ monthLabel }}</div>
+            <button class="btn btn-outline-secondary btn-sm" @click="shiftMonth(1)">▶</button>
+          </div>
       </div>
       <div class="table-responsive">
         <table class="table table-sm align-middle daily-table">
@@ -160,6 +165,8 @@
             </tr>
           </tbody>
         </table>
+
+        <small class="d-flex justify-content-center text-muted">{{ filteredSales.length }} records</small>
       </div>
     </div>
 
@@ -205,7 +212,7 @@ export default {
     const saving = ref(false)
     const addingRow = ref(false)
     const dailySalesLoaded = ref(false)
-    const viewMode = ref('all')
+    const viewMode = ref('monthly')
     const baseDate = ref(new Date())
     const searchQuery = ref('')
     const itemsPerPage = ref(10)
@@ -268,6 +275,11 @@ export default {
       set: (val) => {
         baseDate.value = val ? new Date(val) : new Date()
       }
+    })
+
+    const monthLabel = computed(() => {
+      if (!baseDate.value) return ''
+      return baseDate.value.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
     })
 
     const fetchSalesMetrics = async (dateStr) => {
@@ -621,6 +633,13 @@ export default {
       return filteredSales.value.slice(start, end)
     })
 
+    const shiftMonth = (delta) => {
+      const next = new Date(baseDate.value)
+      next.setMonth(next.getMonth() + delta)
+      baseDate.value = next
+      viewMode.value = 'monthly'
+    }
+
     const totalColumn = (key) => {
       const sum = filteredSales.value.reduce((acc, entry) => {
         switch (key) {
@@ -844,11 +863,13 @@ export default {
       calcSalesNeeded,
       totalColumn,
       viewMode,
+      monthLabel,
       baseDateInput,
       searchQuery,
       itemsPerPage,
       currentPage,
       filteredSales,
+      shiftMonth,
       paginatedSales,
       totalColumn,
       showDeleteModal,
