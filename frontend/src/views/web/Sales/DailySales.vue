@@ -185,6 +185,21 @@
         </div>
       </div>
     </div>
+
+    <div v-if="showDuplicateModal" class="modal-overlay" @click="closeDuplicateModal">
+      <div class="modal-content" @click.stop>
+        <div class="modal-header">
+          <h5 class="modal-title">Duplicate Date</h5>
+          <button type="button" class="btn-close" @click="closeDuplicateModal"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-0">An entry already exists for <strong>{{ formatDate(duplicateDate) }}</strong>. Please choose another date.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" @click="closeDuplicateModal">OK</button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -219,6 +234,8 @@ export default {
     const currentPage = ref(1)
     const editingId = ref(null)
     const editingEntry = ref(null)
+    const showDuplicateModal = ref(false)
+    const duplicateDate = ref(null)
     const isStaffOnly = ref(false)
     const userToken = localStorage.getItem('token')
 
@@ -456,9 +473,19 @@ export default {
       )
     }
 
+    const openDuplicateModal = (dateStr) => {
+      duplicateDate.value = dateStr
+      showDuplicateModal.value = true
+    }
+
+    const closeDuplicateModal = () => {
+      showDuplicateModal.value = false
+      duplicateDate.value = null
+    }
+
     const saveRow = async () => {
       if (isDuplicateDate(newRow.value.record_date)) {
-        alert('A daily sales entry already exists for this date.')
+        openDuplicateModal(newRow.value.record_date)
         return
       }
       saving.value = true
@@ -753,7 +780,7 @@ export default {
     const saveEdit = async () => {
       if (!editingEntry.value) return
       if (isDuplicateDate(editingEntry.value.record_date, editingId.value)) {
-        alert('A daily sales entry already exists for this date.')
+        openDuplicateModal(editingEntry.value.record_date)
         return
       }
       // Recompute derived totals before saving
@@ -899,7 +926,10 @@ export default {
       confirmDelete,
       closeDeleteModal,
       deleteEntry,
-      deleteTarget
+      deleteTarget,
+      showDuplicateModal,
+      duplicateDate,
+      closeDuplicateModal
     }
   }
 }
