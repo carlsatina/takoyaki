@@ -8,7 +8,7 @@
           <small class="text-muted">Review per-day totals and staff cash entries</small>
         </div>
       </div>
-      <button v-if="!isStaffOnly" class="btn btn-primary" @click="startAddRow" :disabled="addingRow">
+      <button class="btn btn-primary" @click="startAddRow" :disabled="addingRow">
         Add Entry
       </button>
     </div>
@@ -446,7 +446,21 @@ export default {
       updateNewRowTotals()
     }
 
+    const isDuplicateDate = (dateStr, excludeId = null) => {
+      const key = dateKey(dateStr)
+      if (!key) return false
+      return (dailySales.value || []).some(
+        (entry) =>
+          dateKey(entry.record_date) === key &&
+          (excludeId === null || String(entry.id) !== String(excludeId))
+      )
+    }
+
     const saveRow = async () => {
+      if (isDuplicateDate(newRow.value.record_date)) {
+        alert('A daily sales entry already exists for this date.')
+        return
+      }
       saving.value = true
       const token = localStorage.getItem('token')
       const payload = { ...newRow.value }
@@ -485,15 +499,16 @@ export default {
       const salesMetrics = await fetchSalesMetrics(key)
       if (!match && !salesMetrics) return
 
-      const staffEntries =
+      const shouldPrefillStaffCash = !isStaffOnly.value
+      const staffEntriesFromData =
         (match?.staffCashEntries || match?.staff_cash_entries || []).slice(0, 2).map((entry) => ({
           staff_id: entry.staff_id,
           cash_on_hand: entry.cash_on_hand || 0,
           gcash: entry.gcash || 0
         })) || []
 
-      if (staffEntries.length === 0 && salesMetrics?.staffEntries) {
-        staffEntries.push(
+      if (staffEntriesFromData.length === 0 && salesMetrics?.staffEntries) {
+        staffEntriesFromData.push(
           ...salesMetrics.staffEntries.slice(0, 2).map((e) => ({
             staff_id: e.staff_id,
             cash_on_hand: e.cash_on_hand || 0,
@@ -502,7 +517,11 @@ export default {
         )
       }
 
-      const alignedEntries = alignEntriesToStaffOrder(staffEntries)
+      const alignedEntries = shouldPrefillStaffCash
+        ? alignEntriesToStaffOrder(staffEntriesFromData)
+        : alignEntriesToStaffOrder(
+            targetRow.staff_cash_entries || targetRow.staffCashEntries || []
+          )
 
       Object.assign(targetRow, {
         record_date: key,
@@ -733,6 +752,10 @@ export default {
 
     const saveEdit = async () => {
       if (!editingEntry.value) return
+      if (isDuplicateDate(editingEntry.value.record_date, editingId.value)) {
+        alert('A daily sales entry already exists for this date.')
+        return
+      }
       // Recompute derived totals before saving
       updateEditTotals()
       saving.value = true
