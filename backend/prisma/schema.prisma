@@ -205,6 +205,12 @@ model DailySalesStaffCash {
   staff_id        Int
   cash_on_hand    Float      @default(0)
   gcash           Float      @default(0)
+  bill_500        Int        @default(0)
+  bill_200        Int        @default(0)
+  bill_100        Int        @default(0)
+  bill_50         Int        @default(0)
+  bill_20         Int        @default(0)
+  coins           Float      @default(0)
 
   @@map("daily_sales_staff_cash")
 }

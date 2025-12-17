@@ -67,7 +67,22 @@
           <div class="row g-2">
             <div class="col-6">
               <label class="form-label small mb-1">Cash on Hand</label>
-              <input type="number" class="form-control form-control-sm" v-model.number="newRowStaff(idx-1).cash_on_hand" @input="updateNewRowTotals" />
+              <div class="input-group input-group-sm">
+                <input
+                  type="number"
+                  class="form-control"
+                  v-model.number="newRowStaff(idx-1).cash_on_hand"
+                  @input="updateNewRowTotals"
+                  :disabled="isDenomBreakdownActive(newRowStaff(idx-1))"
+                />
+                <button
+                  class="btn"
+                  type="button"
+                  :class="isDenomBreakdownActive(newRowStaff(idx-1)) ? 'btn-outline-success' : 'btn-outline-secondary'"
+                  title="Enter cash denominations"
+                  @click="openDenomModal('new', idx-1)"
+                >Denoms</button>
+              </div>
             </div>
             <div class="col-6">
               <label class="form-label small mb-1">GCash</label>
@@ -138,7 +153,22 @@
               <div class="row g-2">
                 <div class="col-6">
                   <label class="form-label small mb-1">Cash on Hand</label>
-                  <input type="number" class="form-control form-control-sm" v-model.number="editingStaff(idx-1).cash_on_hand" @input="updateEditTotals" />
+                  <div class="input-group input-group-sm">
+                    <input
+                      type="number"
+                      class="form-control"
+                      v-model.number="editingStaff(idx-1).cash_on_hand"
+                      @input="updateEditTotals"
+                      :disabled="isDenomBreakdownActive(editingStaff(idx-1))"
+                    />
+                    <button
+                      class="btn"
+                      type="button"
+                      :class="isDenomBreakdownActive(editingStaff(idx-1)) ? 'btn-outline-success' : 'btn-outline-secondary'"
+                      title="Enter cash denominations"
+                      @click="openDenomModal('edit', idx-1)"
+                    >Denoms</button>
+                  </div>
                 </div>
                 <div class="col-6">
                   <label class="form-label small mb-1">GCash</label>
@@ -336,6 +366,53 @@
         </div>
       </div>
     </div>
+
+    <div v-if="showDenomModal" class="modal-overlay" @click="closeDenomModal">
+      <div class="modal-content" @click.stop>
+        <div class="modal-header">
+          <h5 class="modal-title">Cash Denominations ({{ denomStaffLabel }})</h5>
+          <button type="button" class="btn-close" @click="closeDenomModal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-2">
+            <div class="col-4">
+              <label class="form-label small mb-1">500</label>
+              <input type="number" min="0" step="1" class="form-control form-control-sm" v-model.number="denomDraft.bill_500" />
+            </div>
+            <div class="col-4">
+              <label class="form-label small mb-1">200</label>
+              <input type="number" min="0" step="1" class="form-control form-control-sm" v-model.number="denomDraft.bill_200" />
+            </div>
+            <div class="col-4">
+              <label class="form-label small mb-1">100</label>
+              <input type="number" min="0" step="1" class="form-control form-control-sm" v-model.number="denomDraft.bill_100" />
+            </div>
+            <div class="col-4">
+              <label class="form-label small mb-1">50</label>
+              <input type="number" min="0" step="1" class="form-control form-control-sm" v-model.number="denomDraft.bill_50" />
+            </div>
+            <div class="col-4">
+              <label class="form-label small mb-1">20</label>
+              <input type="number" min="0" step="1" class="form-control form-control-sm" v-model.number="denomDraft.bill_20" />
+            </div>
+            <div class="col-4">
+              <label class="form-label small mb-1">Coins (₱)</label>
+              <input type="number" min="0" step="0.01" class="form-control form-control-sm" v-model.number="denomDraft.coins" />
+            </div>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <div class="text-muted small">Computed COH</div>
+            <div class="fw-bold">{{ formatNumber(denomTotal) }}</div>
+          </div>
+          <small class="text-muted d-block mt-2">When any denomination is entered, COH is auto-calculated and the COH input is locked.</small>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-secondary" @click="clearDenomDraft">Clear</button>
+          <button class="btn btn-secondary" @click="closeDenomModal">Cancel</button>
+          <button class="btn btn-success" @click="applyDenomModal">Apply</button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -371,6 +448,16 @@ export default {
     const editingEntry = ref(null)
     const showDuplicateModal = ref(false)
     const duplicateDate = ref(null)
+    const showDenomModal = ref(false)
+    const denomContext = ref({ mode: 'new', staffIndex: 0 })
+    const denomDraft = ref({
+      bill_500: 0,
+      bill_200: 0,
+      bill_100: 0,
+      bill_50: 0,
+      bill_20: 0,
+      coins: 0
+    })
     const isStaffOnly = ref(false)
     const userToken = localStorage.getItem('token')
 
@@ -482,7 +569,13 @@ export default {
       return staff.map((s) => ({
         staff_id: s.id,
         cash_on_hand: 0,
-        gcash: 0
+        gcash: 0,
+        bill_500: 0,
+        bill_200: 0,
+        bill_100: 0,
+        bill_50: 0,
+        bill_20: 0,
+        coins: 0
       }))
     }
 
@@ -541,7 +634,13 @@ export default {
           return {
             staff_id: id,
             cash_on_hand: 0,
-            gcash: 0
+            gcash: 0,
+            bill_500: 0,
+            bill_200: 0,
+            bill_100: 0,
+            bill_50: 0,
+            bill_20: 0,
+            coins: 0
           }
         })
         .filter(Boolean)
@@ -554,7 +653,13 @@ export default {
         result.push({
           staff_id: staffIdByIndex(result.length),
           cash_on_hand: 0,
-          gcash: 0
+          gcash: 0,
+          bill_500: 0,
+          bill_200: 0,
+          bill_100: 0,
+          bill_50: 0,
+          bill_20: 0,
+          coins: 0
         })
       }
       return result.slice(0, 2)
@@ -621,6 +726,117 @@ export default {
       duplicateDate.value = null
     }
 
+    const toNonNegativeInt = (val) => {
+      const num = Number(val)
+      if (!Number.isFinite(num)) return 0
+      return Math.max(0, Math.trunc(num))
+    }
+
+    const toNonNegativeFloat = (val) => {
+      const num = Number(val)
+      if (!Number.isFinite(num)) return 0
+      return Math.max(0, num)
+    }
+
+    const getDenomBreakdown = (entry) => {
+      const bill_500 = toNonNegativeInt(entry?.bill_500)
+      const bill_200 = toNonNegativeInt(entry?.bill_200)
+      const bill_100 = toNonNegativeInt(entry?.bill_100)
+      const bill_50 = toNonNegativeInt(entry?.bill_50)
+      const bill_20 = toNonNegativeInt(entry?.bill_20)
+      const coins = toNonNegativeFloat(entry?.coins)
+
+      const hasBreakdown =
+        bill_500 > 0 ||
+        bill_200 > 0 ||
+        bill_100 > 0 ||
+        bill_50 > 0 ||
+        bill_20 > 0 ||
+        coins > 0
+
+      const total =
+        bill_500 * 500 +
+        bill_200 * 200 +
+        bill_100 * 100 +
+        bill_50 * 50 +
+        bill_20 * 20 +
+        coins
+
+      return {
+        bill_500,
+        bill_200,
+        bill_100,
+        bill_50,
+        bill_20,
+        coins,
+        hasBreakdown,
+        total
+      }
+    }
+
+    const denomTotal = computed(() => getDenomBreakdown(denomDraft.value).total)
+
+    const isDenomBreakdownActive = (staffEntry) => getDenomBreakdown(staffEntry).hasBreakdown
+
+    const openDenomModal = (mode, staffIndex) => {
+      denomContext.value = { mode, staffIndex }
+      const entry = mode === 'edit' ? editingStaff(staffIndex) : newRowStaff(staffIndex)
+      denomDraft.value = {
+        bill_500: entry?.bill_500 || 0,
+        bill_200: entry?.bill_200 || 0,
+        bill_100: entry?.bill_100 || 0,
+        bill_50: entry?.bill_50 || 0,
+        bill_20: entry?.bill_20 || 0,
+        coins: entry?.coins || 0
+      }
+      showDenomModal.value = true
+    }
+
+    const closeDenomModal = () => {
+      showDenomModal.value = false
+    }
+
+    const clearDenomDraft = () => {
+      denomDraft.value = {
+        bill_500: 0,
+        bill_200: 0,
+        bill_100: 0,
+        bill_50: 0,
+        bill_20: 0,
+        coins: 0
+      }
+    }
+
+    const applyDenomModal = () => {
+      const breakdown = getDenomBreakdown(denomDraft.value)
+      const { mode, staffIndex } = denomContext.value || { mode: 'new', staffIndex: 0 }
+      const entry = mode === 'edit' ? editingStaff(staffIndex) : newRowStaff(staffIndex)
+      if (!entry) {
+        closeDenomModal()
+        return
+      }
+
+      Object.assign(entry, {
+        bill_500: breakdown.bill_500,
+        bill_200: breakdown.bill_200,
+        bill_100: breakdown.bill_100,
+        bill_50: breakdown.bill_50,
+        bill_20: breakdown.bill_20,
+        coins: breakdown.coins
+      })
+
+      if (breakdown.hasBreakdown) {
+        entry.cash_on_hand = breakdown.total
+      }
+
+      closeDenomModal()
+      if (mode === 'edit') {
+        updateEditTotals()
+      } else {
+        updateNewRowTotals()
+      }
+    }
+
     const saveRow = async () => {
       if (isDuplicateDate(newRow.value.record_date)) {
         openDuplicateModal(newRow.value.record_date)
@@ -634,7 +850,13 @@ export default {
       payload.staff_cash_entries = (payload.staff_cash_entries || []).map((s, idx) => ({
         staff_id: s.staff_id ?? staffIdByIndex(idx) ?? null,
         cash_on_hand: s.cash_on_hand || 0,
-        gcash: s.gcash || 0
+        gcash: s.gcash || 0,
+        bill_500: s.bill_500 || 0,
+        bill_200: s.bill_200 || 0,
+        bill_100: s.bill_100 || 0,
+        bill_50: s.bill_50 || 0,
+        bill_20: s.bill_20 || 0,
+        coins: s.coins || 0
       }))
       payload.staff_cash_entries = (payload.staff_cash_entries || []).filter((s) => s.staff_id)
       const { error } = await addDailySales(payload, token)
@@ -673,7 +895,13 @@ export default {
         (match?.staffCashEntries || match?.staff_cash_entries || []).slice(0, 2).map((entry) => ({
           staff_id: entry.staff_id,
           cash_on_hand: entry.cash_on_hand || 0,
-          gcash: entry.gcash || 0
+          gcash: entry.gcash || 0,
+          bill_500: entry.bill_500 || 0,
+          bill_200: entry.bill_200 || 0,
+          bill_100: entry.bill_100 || 0,
+          bill_50: entry.bill_50 || 0,
+          bill_20: entry.bill_20 || 0,
+          coins: entry.coins || 0
         })) || []
 
       if (staffEntriesFromData.length === 0 && salesMetrics?.staffEntries) {
@@ -681,7 +909,13 @@ export default {
           ...salesMetrics.staffEntries.slice(0, 2).map((e) => ({
             staff_id: e.staff_id,
             cash_on_hand: e.cash_on_hand || 0,
-            gcash: e.gcash || 0
+            gcash: e.gcash || 0,
+            bill_500: 0,
+            bill_200: 0,
+            bill_100: 0,
+            bill_50: 0,
+            bill_20: 0,
+            coins: 0
           }))
         )
       }
@@ -892,6 +1126,11 @@ export default {
       return names
     })
 
+    const denomStaffLabel = computed(() => {
+      const idx = denomContext.value?.staffIndex ?? 0
+      return staffLabels.value[idx] || `Staff ${idx + 1}`
+    })
+
     const prevPage = () => {
       currentPage.value = Math.max(1, currentPage.value - 1)
     }
@@ -958,7 +1197,13 @@ export default {
         staff_cash_entries: editingEntry.value.staffCashEntries.map((s, idx) => ({
           staff_id: s.staff_id ?? staffIdByIndex(idx),
           cash_on_hand: s.cash_on_hand || 0,
-          gcash: s.gcash || 0
+          gcash: s.gcash || 0,
+          bill_500: s.bill_500 || 0,
+          bill_200: s.bill_200 || 0,
+          bill_100: s.bill_100 || 0,
+          bill_50: s.bill_50 || 0,
+          bill_20: s.bill_20 || 0,
+          coins: s.coins || 0
         }))
       }
       const { error } = await updateDailySales(editingId.value, payload, token)
@@ -1100,7 +1345,16 @@ export default {
       deleteTarget,
       showDuplicateModal,
       duplicateDate,
-      closeDuplicateModal
+      closeDuplicateModal,
+      showDenomModal,
+      denomDraft,
+      denomTotal,
+      denomStaffLabel,
+      isDenomBreakdownActive,
+      openDenomModal,
+      closeDenomModal,
+      clearDenomDraft,
+      applyDenomModal
     }
   }
 }

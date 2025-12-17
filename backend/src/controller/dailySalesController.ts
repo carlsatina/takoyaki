@@ -8,6 +8,56 @@ const toNumberOrUndefined = (val: any) => {
   return Number.isNaN(num) ? undefined : num
 }
 
+const toNonNegativeInt = (val: any) => {
+  if (val === undefined || val === null || val === '') return 0
+  const num = Number(val)
+  if (!Number.isFinite(num)) return 0
+  return Math.max(0, Math.trunc(num))
+}
+
+const toNonNegativeFloat = (val: any) => {
+  if (val === undefined || val === null || val === '') return 0
+  const num = Number(val)
+  if (!Number.isFinite(num)) return 0
+  return Math.max(0, num)
+}
+
+const computeCashOnHandFromDenoms = (entry: any) => {
+  const bill_500 = toNonNegativeInt(entry.bill_500)
+  const bill_200 = toNonNegativeInt(entry.bill_200)
+  const bill_100 = toNonNegativeInt(entry.bill_100)
+  const bill_50 = toNonNegativeInt(entry.bill_50)
+  const bill_20 = toNonNegativeInt(entry.bill_20)
+  const coins = toNonNegativeFloat(entry.coins)
+
+  const hasBreakdown =
+    bill_500 > 0 ||
+    bill_200 > 0 ||
+    bill_100 > 0 ||
+    bill_50 > 0 ||
+    bill_20 > 0 ||
+    coins > 0
+
+  const computed =
+    bill_500 * 500 +
+    bill_200 * 200 +
+    bill_100 * 100 +
+    bill_50 * 50 +
+    bill_20 * 20 +
+    coins
+
+  return {
+    bill_500,
+    bill_200,
+    bill_100,
+    bill_50,
+    bill_20,
+    coins,
+    hasBreakdown,
+    computed
+  }
+}
+
 const addDailySales = async (req: ExtendedRequest, res: any) => {
   const payload = req.body
   let staffCashEntries = Array.isArray(payload.staff_cash_entries)
@@ -24,7 +74,13 @@ const addDailySales = async (req: ExtendedRequest, res: any) => {
       staffCashEntries = staffUsers.map((u) => ({
         staff_id: u.id,
         cash_on_hand: 0,
-        gcash: 0
+        gcash: 0,
+        bill_500: 0,
+        bill_200: 0,
+        bill_100: 0,
+        bill_50: 0,
+        bill_20: 0,
+        coins: 0
       }))
     }
 
@@ -42,11 +98,22 @@ const addDailySales = async (req: ExtendedRequest, res: any) => {
         cash_needed_for_goal: toNumberOrUndefined(payload.cash_needed_for_goal),
         ...(staffCashEntries.length > 0 && {
           staffCashEntries: {
-            create: staffCashEntries.map((entry: any) => ({
-              staff_id: entry.staff_id,
-              cash_on_hand: toNumberOrUndefined(entry.cash_on_hand) ?? 0,
-              gcash: toNumberOrUndefined(entry.gcash) ?? 0
-            }))
+            create: staffCashEntries.map((entry: any) => {
+              const denom = computeCashOnHandFromDenoms(entry)
+              return {
+                staff_id: entry.staff_id,
+                cash_on_hand: denom.hasBreakdown
+                  ? denom.computed
+                  : (toNumberOrUndefined(entry.cash_on_hand) ?? 0),
+                gcash: toNumberOrUndefined(entry.gcash) ?? 0,
+                bill_500: denom.bill_500,
+                bill_200: denom.bill_200,
+                bill_100: denom.bill_100,
+                bill_50: denom.bill_50,
+                bill_20: denom.bill_20,
+                coins: denom.coins
+              }
+            })
           }
         })
       },
@@ -138,12 +205,23 @@ const updateDailySales = async (req: any, res: any) => {
         await tx.dailySalesStaffCash.deleteMany({ where: { daily_sales_id: id } })
         if (staffCashEntries.length) {
           await tx.dailySalesStaffCash.createMany({
-            data: staffCashEntries.map((entry: any) => ({
-              daily_sales_id: id,
-              staff_id: entry.staff_id,
-              cash_on_hand: toNumberOrUndefined(entry.cash_on_hand) ?? 0,
-              gcash: toNumberOrUndefined(entry.gcash) ?? 0
-            }))
+            data: staffCashEntries.map((entry: any) => {
+              const denom = computeCashOnHandFromDenoms(entry)
+              return {
+                daily_sales_id: id,
+                staff_id: entry.staff_id,
+                cash_on_hand: denom.hasBreakdown
+                  ? denom.computed
+                  : (toNumberOrUndefined(entry.cash_on_hand) ?? 0),
+                gcash: toNumberOrUndefined(entry.gcash) ?? 0,
+                bill_500: denom.bill_500,
+                bill_200: denom.bill_200,
+                bill_100: denom.bill_100,
+                bill_50: denom.bill_50,
+                bill_20: denom.bill_20,
+                coins: denom.coins
+              }
+            })
           })
 
           const staffIds = staffCashEntries
