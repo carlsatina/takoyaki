@@ -268,7 +268,15 @@
               <div class="d-flex justify-content-between">
                 <div class="mini-metric">
                   <div class="label">COH</div>
-                  <div class="value">{{ formatNumber(staffField(entry, idx-1, 'cash_on_hand')) }}</div>
+                  <div class="value d-flex align-items-center justify-content-between gap-2">
+                    <span>{{ formatNumber(staffField(entry, idx-1, 'cash_on_hand')) }}</span>
+                    <button
+                      v-if="!isStaffOnly && hasDenomBreakdown(entry, idx-1)"
+                      class="btn btn-link btn-sm p-0"
+                      type="button"
+                      @click="openViewDenomModal(entry, idx-1)"
+                    >Denoms</button>
+                  </div>
                 </div>
                 <div class="mini-metric">
                   <div class="label">GCash</div>
@@ -377,39 +385,44 @@
           <div class="row g-2">
             <div class="col-4">
               <label class="form-label small mb-1">500</label>
-              <input type="number" min="0" step="1" class="form-control form-control-sm" v-model.number="denomDraft.bill_500" />
+              <input type="number" min="0" step="1" class="form-control form-control-sm" v-model.number="denomDraft.bill_500" :disabled="denomReadOnly" />
             </div>
             <div class="col-4">
               <label class="form-label small mb-1">200</label>
-              <input type="number" min="0" step="1" class="form-control form-control-sm" v-model.number="denomDraft.bill_200" />
+              <input type="number" min="0" step="1" class="form-control form-control-sm" v-model.number="denomDraft.bill_200" :disabled="denomReadOnly" />
             </div>
             <div class="col-4">
               <label class="form-label small mb-1">100</label>
-              <input type="number" min="0" step="1" class="form-control form-control-sm" v-model.number="denomDraft.bill_100" />
+              <input type="number" min="0" step="1" class="form-control form-control-sm" v-model.number="denomDraft.bill_100" :disabled="denomReadOnly" />
             </div>
             <div class="col-4">
               <label class="form-label small mb-1">50</label>
-              <input type="number" min="0" step="1" class="form-control form-control-sm" v-model.number="denomDraft.bill_50" />
+              <input type="number" min="0" step="1" class="form-control form-control-sm" v-model.number="denomDraft.bill_50" :disabled="denomReadOnly" />
             </div>
             <div class="col-4">
               <label class="form-label small mb-1">20</label>
-              <input type="number" min="0" step="1" class="form-control form-control-sm" v-model.number="denomDraft.bill_20" />
+              <input type="number" min="0" step="1" class="form-control form-control-sm" v-model.number="denomDraft.bill_20" :disabled="denomReadOnly" />
             </div>
             <div class="col-4">
               <label class="form-label small mb-1">Coins (₱)</label>
-              <input type="number" min="0" step="0.01" class="form-control form-control-sm" v-model.number="denomDraft.coins" />
+              <input type="number" min="0" step="0.01" class="form-control form-control-sm" v-model.number="denomDraft.coins" :disabled="denomReadOnly" />
             </div>
           </div>
           <div class="d-flex justify-content-between align-items-center mt-3">
             <div class="text-muted small">Computed COH</div>
             <div class="fw-bold">{{ formatNumber(denomTotal) }}</div>
           </div>
-          <small class="text-muted d-block mt-2">When any denomination is entered, COH is auto-calculated and the COH input is locked.</small>
+          <small v-if="!denomReadOnly" class="text-muted d-block mt-2">When any denomination is entered, COH is auto-calculated and the COH input is locked.</small>
         </div>
         <div class="modal-footer">
-          <button class="btn btn-outline-secondary" @click="clearDenomDraft">Clear</button>
-          <button class="btn btn-secondary" @click="closeDenomModal">Cancel</button>
-          <button class="btn btn-success" @click="applyDenomModal">Apply</button>
+          <template v-if="denomReadOnly">
+            <button class="btn btn-primary" @click="closeDenomModal">Close</button>
+          </template>
+          <template v-else>
+            <button class="btn btn-outline-secondary" @click="clearDenomDraft">Clear</button>
+            <button class="btn btn-secondary" @click="closeDenomModal">Cancel</button>
+            <button class="btn btn-success" @click="applyDenomModal">Apply</button>
+          </template>
         </div>
       </div>
     </div>
@@ -777,6 +790,30 @@ export default {
     const denomTotal = computed(() => getDenomBreakdown(denomDraft.value).total)
 
     const isDenomBreakdownActive = (staffEntry) => getDenomBreakdown(staffEntry).hasBreakdown
+
+    const denomReadOnly = computed(() => denomContext.value?.mode === 'view')
+
+    const staffEntryFor = (dailySalesEntry, staffIndex) => {
+      const list = dailySalesEntry?.staffCashEntries || dailySalesEntry?.staff_cash_entries || []
+      return findStaffEntryByIndex(list, staffIndex)
+    }
+
+    const hasDenomBreakdown = (dailySalesEntry, staffIndex) =>
+      isDenomBreakdownActive(staffEntryFor(dailySalesEntry, staffIndex))
+
+    const openViewDenomModal = (dailySalesEntry, staffIndex) => {
+      denomContext.value = { mode: 'view', staffIndex }
+      const entry = staffEntryFor(dailySalesEntry, staffIndex)
+      denomDraft.value = {
+        bill_500: entry?.bill_500 || 0,
+        bill_200: entry?.bill_200 || 0,
+        bill_100: entry?.bill_100 || 0,
+        bill_50: entry?.bill_50 || 0,
+        bill_20: entry?.bill_20 || 0,
+        coins: entry?.coins || 0
+      }
+      showDenomModal.value = true
+    }
 
     const openDenomModal = (mode, staffIndex) => {
       denomContext.value = { mode, staffIndex }
@@ -1350,8 +1387,11 @@ export default {
       denomDraft,
       denomTotal,
       denomStaffLabel,
+      denomReadOnly,
+      hasDenomBreakdown,
       isDenomBreakdownActive,
       openDenomModal,
+      openViewDenomModal,
       closeDenomModal,
       clearDenomDraft,
       applyDenomModal
