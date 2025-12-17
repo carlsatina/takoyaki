@@ -268,14 +268,14 @@
               <div class="d-flex justify-content-between">
                 <div class="mini-metric">
                   <div class="label">COH</div>
-                  <div class="value d-flex align-items-center justify-content-between gap-2">
-                    <span>{{ formatNumber(staffField(entry, idx-1, 'cash_on_hand')) }}</span>
+                  <div class="value">
                     <button
-                      v-if="!isStaffOnly && hasDenomBreakdown(entry, idx-1)"
-                      class="btn btn-link btn-sm p-0"
+                      v-if="!isStaffOnly"
                       type="button"
+                      class="coh-clickable"
                       @click="openViewDenomModal(entry, idx-1)"
-                    >Denoms</button>
+                    >{{ formatNumber(staffField(entry, idx-1, 'cash_on_hand')) }}</button>
+                    <span v-else>{{ formatNumber(staffField(entry, idx-1, 'cash_on_hand')) }}</span>
                   </div>
                 </div>
                 <div class="mini-metric">
@@ -360,78 +360,31 @@
       </div>
     </div>
 
-    <div v-if="showDuplicateModal" class="modal-overlay" @click="closeDuplicateModal">
-      <div class="modal-content" @click.stop>
-        <div class="modal-header">
-          <h5 class="modal-title">Duplicate Date</h5>
-          <button type="button" class="btn-close" @click="closeDuplicateModal"></button>
-        </div>
-        <div class="modal-body">
-          <p class="mb-0">An entry already exists for <strong>{{ formatDate(duplicateDate) }}</strong>. Please choose another date.</p>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-primary" @click="closeDuplicateModal">OK</button>
-        </div>
-      </div>
-    </div>
+    <DuplicateDateModal
+      :visible="showDuplicateModal"
+      :date-text="formatDate(duplicateDate)"
+      @close="closeDuplicateModal"
+    />
 
-    <div v-if="showDenomModal" class="modal-overlay" @click="closeDenomModal">
-      <div class="modal-content" @click.stop>
-        <div class="modal-header">
-          <h5 class="modal-title">Cash Denominations ({{ denomStaffLabel }})</h5>
-          <button type="button" class="btn-close" @click="closeDenomModal"></button>
-        </div>
-        <div class="modal-body">
-          <div class="row g-2">
-            <div class="col-4">
-              <label class="form-label small mb-1">500</label>
-              <input type="number" min="0" step="1" class="form-control form-control-sm" v-model.number="denomDraft.bill_500" :disabled="denomReadOnly" />
-            </div>
-            <div class="col-4">
-              <label class="form-label small mb-1">200</label>
-              <input type="number" min="0" step="1" class="form-control form-control-sm" v-model.number="denomDraft.bill_200" :disabled="denomReadOnly" />
-            </div>
-            <div class="col-4">
-              <label class="form-label small mb-1">100</label>
-              <input type="number" min="0" step="1" class="form-control form-control-sm" v-model.number="denomDraft.bill_100" :disabled="denomReadOnly" />
-            </div>
-            <div class="col-4">
-              <label class="form-label small mb-1">50</label>
-              <input type="number" min="0" step="1" class="form-control form-control-sm" v-model.number="denomDraft.bill_50" :disabled="denomReadOnly" />
-            </div>
-            <div class="col-4">
-              <label class="form-label small mb-1">20</label>
-              <input type="number" min="0" step="1" class="form-control form-control-sm" v-model.number="denomDraft.bill_20" :disabled="denomReadOnly" />
-            </div>
-            <div class="col-4">
-              <label class="form-label small mb-1">Coins (₱)</label>
-              <input type="number" min="0" step="0.01" class="form-control form-control-sm" v-model.number="denomDraft.coins" :disabled="denomReadOnly" />
-            </div>
-          </div>
-          <div class="d-flex justify-content-between align-items-center mt-3">
-            <div class="text-muted small">Computed COH</div>
-            <div class="fw-bold">{{ formatNumber(denomTotal) }}</div>
-          </div>
-          <small v-if="!denomReadOnly" class="text-muted d-block mt-2">When any denomination is entered, COH is auto-calculated and the COH input is locked.</small>
-        </div>
-        <div class="modal-footer">
-          <template v-if="denomReadOnly">
-            <button class="btn btn-primary" @click="closeDenomModal">Close</button>
-          </template>
-          <template v-else>
-            <button class="btn btn-outline-secondary" @click="clearDenomDraft">Clear</button>
-            <button class="btn btn-secondary" @click="closeDenomModal">Cancel</button>
-            <button class="btn btn-success" @click="applyDenomModal">Apply</button>
-          </template>
-        </div>
-      </div>
-    </div>
+    <CashDenominationModal
+      :visible="showDenomModal"
+      :read-only="denomReadOnly"
+      :staff-label="denomStaffLabel"
+      v-model="denomDraft"
+      :saved-coh="denomSavedCoh"
+      :format-number="formatNumber"
+      @close="closeDenomModal"
+      @clear="clearDenomDraft"
+      @apply="applyDenomModal"
+    />
   </div>
 </template>
 
 <script>
 import { ref, onBeforeMount, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import CashDenominationModal from '@/components/Sales/CashDenominationModal.vue'
+import DuplicateDateModal from '@/components/Sales/DuplicateDateModal.vue'
 import addDailySales from '@/composables/dailySales/addDailySales'
 import getDailySales from '@/composables/dailySales/getDailySales'
 import updateDailySales from '@/composables/dailySales/updateDailySales'
@@ -441,9 +394,14 @@ import getSalesReport from '@/composables/reports/getSalesReport'
 import getSettings from '@/composables/settings/getSettings'
 import store from '@/store'
 import getProfile from '@/composables/getProfile'
+import { getDenomBreakdown } from '@/utils/cashDenominations'
 
 export default {
   name: 'DailySalesMobile',
+  components: {
+    CashDenominationModal,
+    DuplicateDateModal
+  },
   setup() {
     const router = useRouter()
     const salesGoal = ref(2000)
@@ -471,6 +429,7 @@ export default {
       bill_20: 0,
       coins: 0
     })
+    const denomSavedCoh = ref(0)
     const isStaffOnly = ref(false)
     const userToken = localStorage.getItem('token')
 
@@ -739,56 +698,6 @@ export default {
       duplicateDate.value = null
     }
 
-    const toNonNegativeInt = (val) => {
-      const num = Number(val)
-      if (!Number.isFinite(num)) return 0
-      return Math.max(0, Math.trunc(num))
-    }
-
-    const toNonNegativeFloat = (val) => {
-      const num = Number(val)
-      if (!Number.isFinite(num)) return 0
-      return Math.max(0, num)
-    }
-
-    const getDenomBreakdown = (entry) => {
-      const bill_500 = toNonNegativeInt(entry?.bill_500)
-      const bill_200 = toNonNegativeInt(entry?.bill_200)
-      const bill_100 = toNonNegativeInt(entry?.bill_100)
-      const bill_50 = toNonNegativeInt(entry?.bill_50)
-      const bill_20 = toNonNegativeInt(entry?.bill_20)
-      const coins = toNonNegativeFloat(entry?.coins)
-
-      const hasBreakdown =
-        bill_500 > 0 ||
-        bill_200 > 0 ||
-        bill_100 > 0 ||
-        bill_50 > 0 ||
-        bill_20 > 0 ||
-        coins > 0
-
-      const total =
-        bill_500 * 500 +
-        bill_200 * 200 +
-        bill_100 * 100 +
-        bill_50 * 50 +
-        bill_20 * 20 +
-        coins
-
-      return {
-        bill_500,
-        bill_200,
-        bill_100,
-        bill_50,
-        bill_20,
-        coins,
-        hasBreakdown,
-        total
-      }
-    }
-
-    const denomTotal = computed(() => getDenomBreakdown(denomDraft.value).total)
-
     const isDenomBreakdownActive = (staffEntry) => getDenomBreakdown(staffEntry).hasBreakdown
 
     const denomReadOnly = computed(() => denomContext.value?.mode === 'view')
@@ -804,6 +713,7 @@ export default {
     const openViewDenomModal = (dailySalesEntry, staffIndex) => {
       denomContext.value = { mode: 'view', staffIndex }
       const entry = staffEntryFor(dailySalesEntry, staffIndex)
+      denomSavedCoh.value = Number(entry?.cash_on_hand) || 0
       denomDraft.value = {
         bill_500: entry?.bill_500 || 0,
         bill_200: entry?.bill_200 || 0,
@@ -831,6 +741,7 @@ export default {
 
     const closeDenomModal = () => {
       showDenomModal.value = false
+      denomSavedCoh.value = 0
     }
 
     const clearDenomDraft = () => {
@@ -1385,9 +1296,9 @@ export default {
       closeDuplicateModal,
       showDenomModal,
       denomDraft,
-      denomTotal,
       denomStaffLabel,
       denomReadOnly,
+      denomSavedCoh,
       hasDenomBreakdown,
       isDenomBreakdownActive,
       openDenomModal,
@@ -1593,6 +1504,20 @@ export default {
 
 .clickable {
   cursor: pointer;
+}
+
+.coh-clickable {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline dotted;
+}
+
+.coh-clickable:hover {
+  text-decoration: underline;
 }
 
 .entry-header {
