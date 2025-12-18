@@ -1,6 +1,5 @@
 import express, { Express, Request, Response } from 'express';
 import dotenv from 'dotenv';
-import { PrismaClient} from '@prisma/client';
 import cors from 'cors'
 import jwt from 'jsonwebtoken'
 import { uploadLogo } from './src/middlewares/uploadLogo';
@@ -22,14 +21,13 @@ import inventoryRouter from './src/routes/inventory'
 import expenseRouter from './src/routes/expense'
 import dailySalesRouter from './src/routes/dailySales'
 import settingsRouter from './src/routes/settings'
+import dbClient from './lib/prisma'
 
 
 dotenv.config();
 
 const app: Express = express();
 const port = process.env.PORT;
-
-const dbClient = new PrismaClient()
 
 app.use(cors())
 app.use(express.static('public'))
