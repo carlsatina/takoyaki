@@ -208,7 +208,13 @@
                 Need: {{ formatNumber(calcSalesNeeded(entry)) }}
               </span>
               <div class="btn-group btn-group-sm">
-                <button class="btn btn-outline-primary" @click="startEdit(entry)">Edit</button>
+                <button
+                  class="btn btn-outline-primary"
+                  :disabled="isEditDisabled(entry)"
+                  @click="startEdit(entry)"
+                >
+                  Edit
+                </button>
                 <button
                   v-if="!isStaffOnly"
                   class="btn btn-outline-danger"
@@ -702,6 +708,17 @@ export default {
 
     const denomReadOnly = computed(() => denomContext.value?.mode === 'view')
 
+    const isPastDate = (dateStr) => {
+      if (!dateStr) return false
+      const target = new Date(dateStr)
+      const today = new Date()
+      target.setHours(0, 0, 0, 0)
+      today.setHours(0, 0, 0, 0)
+      return target < today
+    }
+
+    const isEditDisabled = (entry) => isStaffOnly.value && isPastDate(entry?.record_date)
+
     const staffEntryFor = (dailySalesEntry, staffIndex) => {
       const list = dailySalesEntry?.staffCashEntries || dailySalesEntry?.staff_cash_entries || []
       return findStaffEntryByIndex(list, staffIndex)
@@ -1096,6 +1113,7 @@ export default {
     }
 
     const startEdit = async (entry) => {
+      if (isEditDisabled(entry)) return
       // Refresh from DB to ensure we edit latest data
       await fetchDailySales()
       const fresh = dailySales.value.find((e) => e.id === entry.id) || entry
@@ -1291,6 +1309,7 @@ export default {
       closeDeleteModal,
       deleteEntry,
       deleteTarget,
+      isEditDisabled,
       showDuplicateModal,
       duplicateDate,
       closeDuplicateModal,
