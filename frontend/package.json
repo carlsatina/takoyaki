@@ -44,6 +44,7 @@
     "vue3-pull-to": "^0.1.2"
   },
   "devDependencies": {
+    "@capacitor/cli": "^5.5.0",
     "@vitejs/plugin-vue": "^5.1.2",
     "@vue/compiler-sfc": "^3.5.17",
     "typescript": "^5.8.3",
