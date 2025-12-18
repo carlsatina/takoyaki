@@ -390,7 +390,9 @@ export default {
             selectViewMode,
             selectToday,
             applyCustomRange,
-            topSellingItem
+            topSellingItem,
+            takoyakiImg,
+            bukoImg
         }
     }
 }

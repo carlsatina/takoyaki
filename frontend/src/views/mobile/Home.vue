@@ -652,6 +652,9 @@ export default {
             selectToday,
             applyCustomRange,
             topSellingItem
+            ,
+            takoyakiImg,
+            bukoImg
         }
     }
 }
