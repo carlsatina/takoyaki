@@ -19,6 +19,7 @@
 
 <script>
 import { ref } from 'vue'
+import wallpaperImg from '@/assets/wallpaper.png'
 
 export default {
     name: "FileUpload",
@@ -37,7 +38,7 @@ export default {
         }
     },
     setup(props, {emit}) {
-        const filePreview = ref(require('@/assets/wallpaper.png'))
+        const filePreview = ref(wallpaperImg)
         const fileInput = ref(null)
         const editFlag = ref(false)
         const buttonLabel = ref ('Select Photo')

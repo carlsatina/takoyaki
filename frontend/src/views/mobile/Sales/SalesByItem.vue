@@ -54,7 +54,7 @@
                 <div class="sales-item" v-for="item in salesReport.products" :key="item.productId">
                     <div class="item-rank">#{{ salesReport.products.indexOf(item) + 1 }}</div>
                     <div class="item-image">
-                        <img :src="item.category === 'Takoyaki' ? require('@/assets/takoyaki-circle.png') : require('@/assets/Buko.png')" alt="">
+                        <img :src="item.category === 'Takoyaki' ? takoyakiImg : bukoImg" alt="">
                     </div>
                     <div class="item-details">
                         <div class="item-name">{{ item.name }}</div>
@@ -173,6 +173,8 @@ import Loading from '@/components/Loading.vue'
 import getSalesReport from '@/composables/reports/getSalesReport'
 import getTopSellingItemByDateRange from '@/composables/reports/getTopSellingItemByDateRange'
 import store from '@/store'
+import takoyakiImg from '@/assets/takoyaki-circle.png'
+import bukoImg from '@/assets/Buko.png'
 
 export default {
     name: "SalesByItemMobile",
