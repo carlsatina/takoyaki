@@ -757,35 +757,24 @@ export default {
       const salesMetrics = await fetchSalesMetrics(key)
       if (!match && !salesMetrics) return
 
-      const shouldPrefillStaffCash = !isStaffOnly.value
+      // Only prefill staff cash/gcash from an existing entry; never from metrics
+      const shouldPrefillStaffCash = Boolean(match)
       const staffEntriesFromData =
-        (match?.staffCashEntries || match?.staff_cash_entries || []).slice(0, 2).map((entry) => ({
-          staff_id: entry.staff_id,
-          cash_on_hand: entry.cash_on_hand || 0,
-          gcash: entry.gcash || 0,
-          bill_500: entry.bill_500 || 0,
-          bill_200: entry.bill_200 || 0,
-          bill_100: entry.bill_100 || 0,
-          bill_50: entry.bill_50 || 0,
-          bill_20: entry.bill_20 || 0,
-          coins: entry.coins || 0
-        })) || []
-
-      if (staffEntriesFromData.length === 0 && salesMetrics?.staffEntries) {
-        staffEntriesFromData.push(
-          ...salesMetrics.staffEntries.slice(0, 2).map((e) => ({
-            staff_id: e.staff_id,
-            cash_on_hand: e.cash_on_hand || 0,
-            gcash: e.gcash || 0,
-            bill_500: 0,
-            bill_200: 0,
-            bill_100: 0,
-            bill_50: 0,
-            bill_20: 0,
-            coins: 0
-          }))
-        )
-      }
+        shouldPrefillStaffCash
+          ? (match?.staffCashEntries || match?.staff_cash_entries || [])
+              .slice(0, 2)
+              .map((entry) => ({
+                staff_id: entry.staff_id,
+                cash_on_hand: entry.cash_on_hand || 0,
+                gcash: entry.gcash || 0,
+                bill_500: entry.bill_500 || 0,
+                bill_200: entry.bill_200 || 0,
+                bill_100: entry.bill_100 || 0,
+                bill_50: entry.bill_50 || 0,
+                bill_20: entry.bill_20 || 0,
+                coins: entry.coins || 0
+              }))
+          : []
 
       const alignedEntries = shouldPrefillStaffCash
         ? alignEntriesToStaffOrder(staffEntriesFromData)
@@ -796,8 +785,8 @@ export default {
       Object.assign(targetRow, {
         record_date: key,
         total_sales: salesMetrics?.total_sales ?? match?.total_sales ?? 0,
-        total_cash_on_hand: salesMetrics?.total_cash_on_hand ?? match?.total_cash_on_hand ?? 0,
-        total_gcash: salesMetrics?.total_gcash ?? match?.total_gcash ?? 0,
+        total_cash_on_hand: match?.total_cash_on_hand ?? targetRow.total_cash_on_hand ?? 0,
+        total_gcash: match?.total_gcash ?? targetRow.total_gcash ?? 0,
         senior_discount: salesMetrics?.senior_discount ?? match?.senior_discount ?? 0,
         expense: match?.expense ?? 0,
         pos_cash_on_hand: salesMetrics?.pos_cash_on_hand ?? match?.pos_cash_on_hand ?? 0,
@@ -1104,6 +1093,10 @@ export default {
         }
         loading.value = true
         isStaffOnly.value = resolveRole()
+        if (isStaffOnly.value) {
+          viewMode.value = 'daily'
+          baseDate.value = new Date()
+        }
         await fetchStaff()
         await fetchSettings()
         await fetchDailySales()
