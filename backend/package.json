@@ -2,13 +2,13 @@
   "name": "takoyaki",
   "version": "0.1.0",
   "description": "takoyaki backend API",
-  "main": "index.js",
+  "main": "dist/index.js",
   "engines": {
     "node": ">=22 <25"
   },
   "scripts": {
     "build": "npx prisma generate && npx tsc",
-    "start": "node index.js",
+    "start": "node dist/index.js",
     "prod": "concurrently \"npx tsc --watch\" \"nodemon -q dist/index.js\"",
     "dev": "cross-env NODE_ENV=development nodemon index.ts",
     "test": "echo \"Error: no test specified\" && exit 1",
