@@ -1,5 +1,3 @@
-import { ProductPackaging } from './../../node_modules/.prisma/client/index.d';
-import { stringify } from './../../../frontend/node_modules/postcss/lib/postcss.d';
 import { ExtendedRequest } from '../../extendedRequest'
 import prisma from '../../lib/prisma'
 
