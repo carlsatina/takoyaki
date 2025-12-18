@@ -28,8 +28,19 @@ dotenv.config();
 
 const app: Express = express();
 const port = process.env.PORT;
+const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:5173,http://localhost:8080,https://takpos-web.arshii.net')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean)
 
-app.use(cors())
+app.use(cors({
+  origin: allowedOrigins,
+  methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true,
+  preflightContinue: false,
+  optionsSuccessStatus: 204
+}))
 app.use(express.static('public'))
 app.use(express.json())
 
