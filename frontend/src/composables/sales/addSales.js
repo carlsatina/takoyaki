@@ -17,7 +17,7 @@ const addSales = async(cart_items, total, payment_mode, dine_mode, token) => {
             })
         }
         // const data = await fetch("http://localhost:5000/services", reqOptions)
-        const data = await fetch(process.env.VUE_APP_BACKEND_API + '/api/v1/sales/', reqOptions)
+        const data = await fetch(import.meta.env.VITE_BACKEND_API + '/api/v1/sales/', reqOptions)
 
         response.value = await data.json()
 

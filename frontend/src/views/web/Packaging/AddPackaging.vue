@@ -116,7 +116,6 @@ import getAllPackaging from '@/composables/packaging/getAllPackaging'
 import getPackagingById from '@/composables/packaging/getPackagingById'
 import editPackaging from '@/composables/packaging/editPackaging'
 import store from '@/store'
-import Datepicker from 'vuejs3-datepicker'
 import Pagination from '@/components/Table/Pagination.vue'
 import TableTopMenu from '@/components/Table/TableTopMenu.vue'
 export default {
@@ -124,7 +123,6 @@ export default {
     components: {
         Modal,
         Loading,
-        Datepicker,
         Pagination,
         TableTopMenu
     },

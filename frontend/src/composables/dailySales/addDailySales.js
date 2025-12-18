@@ -12,7 +12,7 @@ const addDailySales = async (payload, token) => {
       body: JSON.stringify(payload)
     }
 
-    const data = await fetch(process.env.VUE_APP_BACKEND_API + '/api/v1/daily-sales', reqOptions)
+    const data = await fetch(import.meta.env.VITE_BACKEND_API + '/api/v1/daily-sales', reqOptions)
     response.value = await data.json()
   } catch (err) {
     error.value = err

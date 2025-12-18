@@ -140,14 +140,12 @@ import addProduct from '@/composables/products/addProduct'
 import getAllRecipe from '@/composables/recipe/getAllRecipe'
 import getAllPackaging from '@/composables/packaging/getAllPackaging'
 import store from '@/store'
-import Datepicker from 'vuejs3-datepicker'
 
 export default {
     name: "AddProductMobile",
     components: {
         Modal,
         Loading,
-        Datepicker
     },
     setup() {
         const services = ref(null)

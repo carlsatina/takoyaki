@@ -12,7 +12,7 @@ const register = async(userInfo) => {
                 ...userInfo
             })
         }
-        const data = await fetch(process.env.VUE_APP_BACKEND_API + '/api/v1/auth/register', reqOptions)
+        const data = await fetch(import.meta.env.VITE_BACKEND_API + '/api/v1/auth/register', reqOptions)
         response.value = await data.json()
 
     } catch (err) {

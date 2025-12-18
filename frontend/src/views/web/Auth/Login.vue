@@ -69,17 +69,12 @@
 </template>
 
 <script>
-import { ref, onMounted } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import login from '@/composables/auth/login'
-import fbLogin from '@/composables/auth/fbLogin'
-import googleLogin from '@/composables/auth/googleLogin'
 import store from '@/store'
 import getProfile from '@/composables/getProfile'
-import { googleOneTap, decodeCredential } from 'vue3-google-login'
 import Loading from '@/components/Loading.vue'
-import { Device } from '@capacitor/device'
-import { GoogleAuth, User } from '@codetrix-studio/capacitor-google-auth';
 
 export default {
     name: "LoginWeb",
@@ -92,17 +87,7 @@ export default {
         const password = ref('')
         const hasError = ref(false)
         const errorMsg = ref('')
-        const fbAccesstoken = ref('')
         const loadingModal = ref(false)
-
-        onMounted(async() => {
-            // Initialize Android GoogleAuth.
-            // GoogleAuth.initialize({
-            //     clientId: process.env.VUE_APP_GOOGLE_CLIENT_ID,
-            //     grantOfflineAccess: true,
-            //     scopes: ['profile', 'email'],
-            // });
-        })
 
         const handleLogin = async() => {
             hasError.value = false

@@ -135,7 +135,6 @@ import getAllExpense from '@/composables/expense/getAllExpense'
 import getExpenseById from '@/composables/expense/getExpenseById'
 import editExpense from '@/composables/expense/editExpense'
 import store from '@/store'
-import Datepicker from 'vuejs3-datepicker'
 import Pagination from '@/components/Table/Pagination.vue'
 import TableTopMenu from '@/components/Table/TableTopMenu.vue'
 import FlatPickr from 'vue-flatpickr-component';
@@ -146,7 +145,6 @@ export default {
     components: {
         Modal,
         Loading,
-        Datepicker,
         Pagination,
         TableTopMenu,
         FlatPickr

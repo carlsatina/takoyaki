@@ -11,7 +11,7 @@ const updateInventoryStock = async (id, current_stock, token) => {
       headers: { 'Content-Type': 'application/json', Authorization: bearer },
       body: JSON.stringify({ current_stock })
     }
-    const data = await fetch(`${process.env.VUE_APP_BACKEND_API}/api/v1/inventory/${id}/stock`, reqOptions)
+    const data = await fetch(`${import.meta.env.VITE_BACKEND_API}/api/v1/inventory/${id}/stock`, reqOptions)
     response.value = await data.json()
   } catch (err) {
     error.value = err

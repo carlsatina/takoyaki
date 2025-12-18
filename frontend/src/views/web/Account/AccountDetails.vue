@@ -43,7 +43,6 @@ import { useRoute, useRouter } from 'vue-router'
 import store from '@/store'
 import Loading from '@/components/Loading.vue'
 import getProfile from '@/composables/getProfile'
-import { googleLogout } from 'vue3-google-login'
 
 export default {
     name: "AccountDetailsWeb",
@@ -70,10 +69,6 @@ export default {
 
         const logout = () => {
             store.methods.logoutUser()
-            FB.logout(function(reponse) {
-                console.log("FB Logout")
-            })
-            googleLogout()
             router.push('/login')
         }
 

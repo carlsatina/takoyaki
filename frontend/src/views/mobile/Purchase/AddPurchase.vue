@@ -232,7 +232,6 @@ import Loading from '@/components/Loading.vue'
 import getProfile from '@/composables/getProfile'
 import addPurchase from '@/composables/purchase/addPurchase'
 import store from '@/store'
-// import Datepicker from 'vuejs3-datepicker'
 import getAllSupplier from '@/composables/supplier/getAllSupplier'
 import getAllIngredient from '@/composables/ingredients/getAllIngredient'
 import getAllPackaging from '@/composables/packaging/getAllPackaging'
@@ -466,15 +465,6 @@ select option {
     flex-direction: column;
     gap: 10px;
   }
-}
-/* 🔥 Target the internal input using deep selector */
-:deep(.vuejs3-datepicker__input) {
-  border: none !important;
-  outline: none !important;
-  box-shadow: none !important;
-  background-color: transparent;
-  padding: 4px 6px;
-  font-size: 14px;
 }
 
 .tight-table {

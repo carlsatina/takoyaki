@@ -11,7 +11,7 @@ const getNumberOfReceipts = async(startDate, endDate, token) => {
             headers: {"Content-Type":"application/json", "Authorization":bearer}
         }
         // const data = await fetch("http://localhost:5000/services", reqOptions)
-        const data = await fetch(process.env.VUE_APP_BACKEND_API + `/api/v1/reports/receipts?startDate=${startDate}&endDate=${endDate}`, reqOptions)
+        const data = await fetch(import.meta.env.VITE_BACKEND_API + `/api/v1/reports/receipts?startDate=${startDate}&endDate=${endDate}`, reqOptions)
         response.value = await data.json()
 
     } catch (err) {

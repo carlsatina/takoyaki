@@ -10,7 +10,7 @@ const getSettings = async (token) => {
       method: 'GET',
       headers: { 'Content-Type': 'application/json', Authorization: bearer }
     }
-    const data = await fetch(process.env.VUE_APP_BACKEND_API + '/api/v1/settings', reqOptions)
+    const data = await fetch(import.meta.env.VITE_BACKEND_API + '/api/v1/settings', reqOptions)
     response.value = await data.json()
   } catch (err) {
     error.value = err

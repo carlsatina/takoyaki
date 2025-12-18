@@ -121,7 +121,6 @@ import getAllSupplier from '@/composables/supplier/getAllSupplier'
 import getSupplierById from '@/composables/supplier/getSupplierById'
 import editSupplier from '@/composables/supplier/editSupplier'
 import store from '@/store'
-import Datepicker from 'vuejs3-datepicker'
 import Pagination from '@/components/Table/Pagination.vue'
 import TableTopMenu from '@/components/Table/TableTopMenu.vue'
 import { objectEntries } from '@vueuse/core'
@@ -131,7 +130,6 @@ export default {
     components: {
         Modal,
         Loading,
-        Datepicker,
         Pagination,
         TableTopMenu
     },

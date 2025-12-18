@@ -15,7 +15,7 @@ const getDailySales = async (token, staffId = null) => {
       headers: { 'Content-Type': 'application/json', Authorization: bearer }
     }
 
-    const data = await fetch(process.env.VUE_APP_BACKEND_API + '/api/v1/daily-sales' + query, reqOptions)
+    const data = await fetch(import.meta.env.VITE_BACKEND_API + '/api/v1/daily-sales' + query, reqOptions)
     response.value = await data.json()
   } catch (err) {
     error.value = err

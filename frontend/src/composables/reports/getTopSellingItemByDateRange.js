@@ -12,7 +12,7 @@ const getTopSellingItemByDateRange = async(startDate, endDate, token) => {
         }
         
         const data = await fetch(
-            process.env.VUE_APP_BACKEND_API + `/api/v1/reports/top-selling-item?startDate=${startDate}&endDate=${endDate}`, 
+            import.meta.env.VITE_BACKEND_API + `/api/v1/reports/top-selling-item?startDate=${startDate}&endDate=${endDate}`, 
             reqOptions
         )
         response.value = await data.json()

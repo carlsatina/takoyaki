@@ -46,7 +46,7 @@ export default {
             type: Number
         }
     },
-    emit: ['update-page']
+    emits: ['update-page']
 
 }
 </script>

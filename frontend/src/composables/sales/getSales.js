@@ -21,7 +21,7 @@ const getSales = async(token, limit = null, includeItems = false, startDate = nu
             headers: {"Content-Type":"application/json", "Authorization":bearer}
         }
         
-        const data = await fetch(process.env.VUE_APP_BACKEND_API + '/api/v1/sales/getSales' + queryString, reqOptions)
+        const data = await fetch(import.meta.env.VITE_BACKEND_API + '/api/v1/sales/getSales' + queryString, reqOptions)
         response.value = await data.json()
 
     } catch (err) {

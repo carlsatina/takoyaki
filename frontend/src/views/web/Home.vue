@@ -74,7 +74,7 @@
             <div class="sales-list">
                 <div class="sales-item" v-for="item in salesReport" :key="item.product_id" @click="router.push('/salesByItem')">
                     <div class="item-image">
-                        <img :src="item.category === 'Takoyaki' ? require('@/assets/takoyaki-circle.png') : require('@/assets/Buko.png')" alt="">
+                        <img :src="item.category === 'Takoyaki' ? takoyakiImg : bukoImg" alt="">
                     </div>
                     <div class="item-details">
                         <div class="item-name">{{item.name}}</div>
@@ -289,6 +289,8 @@ import RevenueChart from '@/components/Chart/RevenueChart.vue'
 import getProfile from '@/composables/getProfile'
 import {format} from 'date-fns'
 import AccountTop from '@/components/Accounts/AccountTop.vue'
+import takoyakiImg from '@/assets/takoyaki-circle.png'
+import bukoImg from '@/assets/Buko.png'
 
 export default {
     name: "HomeWeb",
@@ -620,7 +622,9 @@ export default {
             selectViewMode,
             selectToday,
             applyCustomRange,
-            topSellingItem
+            topSellingItem,
+            takoyakiImg,
+            bukoImg
         }
     }
 }

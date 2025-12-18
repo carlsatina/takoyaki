@@ -135,18 +135,15 @@
 </template>
 
 <script>
-import { ref, provide, onBeforeMount } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import Modal from '@/components/Modal.vue'
 import Loading from '@/components/Loading.vue'
 import getProfile from '@/composables/getProfile'
 import getAllProduct from '@/composables/products/getAllProduct'
-import getLatestSalesId from '@/composables/sales/getLatestSalesId'
 import addSales from '@/composables/sales/addSales'
 import getSales from '@/composables/sales/getSales'
 import store from '@/store'
 import AccountTop from '@/components/Accounts/AccountTop.vue'
-import TableTopMenu from '@/components/Table/TableTopMenu.vue'
 
 export default {
     name: "SalesMobile",
@@ -157,13 +154,9 @@ export default {
     setup() {
         const router = useRouter()
         const loading = ref(false)
-        const user = ref(null)
         const productLists = ref(null);
-        const userToken = localStorage.getItem('token')
         const cartItems = ref([])
         const total = ref(0)
-        const cashPaid = ref(0)
-        const change = ref(0)
         const currentDate = ref(new Date().toLocaleDateString());
         const payment_mode = ref('Cash')
         const dine_mode = ref('Dine-in')
@@ -172,37 +165,40 @@ export default {
         const showLastSalesModal = ref(false)
         const lastSales = ref([])
 
-        onBeforeMount(async() => {
-
-            loading.value = true
-            const userToken = localStorage.getItem('token')
-            if (userToken) {
-                store.methods.loginUser(userToken)
-                getProfile(userToken)
-                .then((data) => {
-                    if (data.error.value === null) {
-                        store.methods.setUserAdmin(data.response.value.userInfo.is_admin)
-
-                        if (data.response.value.userInfo.is_admin) {
-                            router.push('/admin')
-                        } else if (data.response.value.userInfo.role === "Guest"){
-                            store.methods.setUserGuest(true)
-                            router.push('/guest')
-                        } else {
-                            store.methods.setUserStaff(true)
-                            router.push('/')
-                        }
-                    }
-                })
-            } else {
+        const loadProfileAndRoute = async () => {
+            const token = localStorage.getItem('token')
+            if (!token) {
                 router.push('/login')
+                return
             }
+            store.methods.loginUser(token)
+            const { response, error } = await getProfile(token)
+            if (error.value !== null || !response.value?.userInfo) return
 
-            const { response, error } = await getAllProduct(userToken)
+            const userInfo = response.value.userInfo
+            store.methods.setUserAdmin(userInfo.is_admin)
+            if (userInfo.is_admin) {
+                router.push('/admin')
+            } else if (userInfo.role === 'Guest') {
+                store.methods.setUserGuest(true)
+                router.push('/guest')
+            } else {
+                store.methods.setUserStaff(true)
+            }
+        }
+
+        const loadProducts = async () => {
+            const token = localStorage.getItem('token')
+            if (!token) return
+            const { response, error } = await getAllProduct(token)
             if (error.value === null) {
                 productLists.value = response.value
             }
+        }
 
+        onMounted(async () => {
+            loading.value = true
+            await Promise.allSettled([loadProfileAndRoute(), loadProducts()])
             loading.value = false
         })
 
@@ -250,7 +246,13 @@ export default {
 
         const handleSubmit = async () => {
             loading.value = true
-            const { response, error } = await addSales(cartItems.value, (total.value - seniorDiscountAmount.value), payment_mode.value, dine_mode.value, userToken)
+            const token = localStorage.getItem('token')
+            if (!token) {
+                router.push('/login')
+                loading.value = false
+                return
+            }
+            const { response, error } = await addSales(cartItems.value, (total.value - seniorDiscountAmount.value), payment_mode.value, dine_mode.value, token)
             if (error.value === null) {
                 router.go(0)
             }
@@ -268,7 +270,12 @@ export default {
 
         const fetchLastSales = async () => {
             loading.value = true
-            const { response, error } = await getSales(userToken, 2, true)
+            const token = localStorage.getItem('token')
+            if (!token) {
+                loading.value = false
+                return
+            }
+            const { response, error } = await getSales(token, 2, true)
             if (error.value === null) {
                 lastSales.value = response.value
             }
@@ -289,10 +296,7 @@ export default {
         // Watch for modal opening to fetch data
         const openModal = async () => {
             showLastSalesModal.value = true
-            const { response, error } = await getSales(userToken)
-            if (error.value === null && response.value) {
-                lastSales.value = response.value.slice(0, 2)
-            }
+            await fetchLastSales()
         }
 
         const refresh = async (loaded) => {
@@ -305,7 +309,13 @@ export default {
                 }
 
                 // Reload product list
-                const { response, error } = await getAllProduct(userToken)
+                const token = localStorage.getItem('token')
+                if (!token) {
+                    router.push('/login')
+                    loaded('done')
+                    return
+                }
+                const { response, error } = await getAllProduct(token)
                 if (error.value === null) {
                     productLists.value = response.value
                 }
@@ -324,8 +334,6 @@ export default {
             cartItems,
             total,
             deleteItem,
-            cashPaid,
-            change,
             currentDate,
             handleSubmit,
             payment_mode,
