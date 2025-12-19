@@ -1,66 +1,61 @@
-## For Takoyaki
+## Takoyaki
 
+Takoyaki is split into two git submodules:
+- `backend` → `git@github.com:carlsatina/takoyaki-api.git`
+- `frontend` → `git@github.com:carlsatina/takoyaki-ui.git`
 
 ### Requirements
+Install:
+- `postgresql`
+- `nodejs`
+- `vue-cli`
 
-The following must be installed on your machine:
-* `postgresql` 
-* `nodejs` 
-* `vue-cli`
+### Repository layout
+- `backend/` (git submodule) — Node/Express API with Prisma
+- `frontend/` (git submodule) — Vue client (web + capacitor)
 
-### File Structure
+### Getting the code with submodules
+- Fresh clone: `git clone <takoyaki-repo-url> --recurse-submodules && cd takoyaki`
+- Existing clone: `git submodule update --init --recursive`
+- Pull latest from root + submodules: `git pull --recurse-submodules && git submodule update --init --recursive`
+- Move a submodule to its latest remote commit (when needed): `git submodule update --remote backend frontend`
+- When you change code inside a submodule, commit/push from that submodule repo, then commit the new submodule pointer in this root repo.
 
-|─ **backend** \
-│   |─ apis \
-│   |─ lib  \
-│   |─ prisma\
-│   |─ src\
-|─ **frontend**\
-|   |─ android\
-|   |─ src
-
-**`backend`** folder contains the source code for the webapi and also the prisma orm database as well. It uses `nodejs` and `express` framework.
-
-### How to compile backend
-You must be in the root folder of the `backend` directory.
-
+### Backend
+From `backend/`:
 ```
-npm install 
+npm install
 ```
-#### Run the build the Prisma
+Prisma (run after installing deps and configuring env):
 ```
 npx prisma migrate dev
 npx prisma db push
 npx prisma generate
 ```
 
-### How to compile frontend
-You must be in the root folder of the `frontend` directory.
+### Frontend
+From `frontend/`:
 ```
 npm install
 npm run serve
 ```
 
-### Environment Variables
-For directories `backend`, `prisma` and `frontend` and a `.env` variable has to be created.
+### Environment variables
+Create a `.env` in each directory (`backend`, `backend/prisma`, and `frontend`).
 
-#### For `backend`
-The `.env` file must be in the root folder and the variables are the following:
+`backend/.env`
 ```
 PORT=9000
 ACCESS_TOKEN_SECRET="xxxxx"
 API_DOC_URL='http://localhost'
 ```
 
-#### For `prisma`
-The .env file must be in the root folder and the variables are the following:
+`backend/prisma/.env`
 ```
 DATABASE_URL="postgresql://<user>:<password>@<host>:<port>/<dbname>"
 ```
 
-#### For `frontend`
-
-The .env file must be in the root folder and the variables are the following:
+`frontend/.env`
 ```
 VUE_APP_BACKEND_API=http://localhost:9000
 
@@ -73,22 +68,15 @@ VUE_APP_GOOGE_CLIENT_SECRET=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
 ```
 
 ### Deployment
-
-#### For `Frontend`
-* Just copy the generated `dist` folder into the VPS `/var/www/html/takoyaki/frontend/` to update the contents.
-
-#### For `Backend`
-* Update the code located in `/var/www/html/takoyaki/backend` and restart the pm2
+`frontend`: copy the built `dist` to `/var/www/html/takoyaki/frontend/`.  
+`backend`: update `/var/www/html/takoyaki/backend` and restart pm2:
 ```
 pm2 status
 pm2 restart <id>
 ```
 
 ### Capacitor
-Before running the commands below make sure that you have compile the frontend and the backend as production.
-
-
-#### Compile and build for android
+After building frontend and backend for production:
 ```
 npx cap sync <ios or android>
 npx cap copy <ios or android>
